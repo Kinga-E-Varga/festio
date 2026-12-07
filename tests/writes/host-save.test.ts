@@ -7,7 +7,7 @@ import { newId } from "@/lib/id";
 
 const signedIn = vi.hoisted(() => ({ hostId: "" }));
 vi.mock("@/db/reads/session", () => ({
-  requireHostId: async () => signedIn.hostId,
+  requireActiveHostId: async () => signedIn.hostId,
 }));
 vi.mock("next/cache", () => ({ refresh: () => {} }));
 

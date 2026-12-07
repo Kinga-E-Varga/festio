@@ -2,22 +2,22 @@
   "page: landing (signed in)": {
     "reads": 14,
     "writes": 0,
-    "authChecks": 1
+    "authChecks": 0
   },
   "page: dashboard home": {
     "reads": 14,
     "writes": 0,
-    "authChecks": 1
+    "authChecks": 0
   },
   "page: event overview": {
     "reads": 27,
     "writes": 0,
-    "authChecks": 1
+    "authChecks": 0
   },
   "page: event overview, again": {
     "reads": 14,
     "writes": 0,
-    "authChecks": 1
+    "authChecks": 0
   },
   "page: guest list": {
     "reads": 57,
@@ -27,17 +27,17 @@
   "page: event editor": {
     "reads": 15,
     "writes": 0,
-    "authChecks": 1
+    "authChecks": 0
   },
   "page: invitation editor": {
     "reads": 8,
     "writes": 0,
-    "authChecks": 1
+    "authChecks": 0
   },
   "page: print": {
     "reads": 8,
     "writes": 0,
-    "authChecks": 1
+    "authChecks": 0
   },
   "guest: public invitation": {
     "reads": 2,
@@ -62,7 +62,7 @@
   "panel: latest replies": {
     "reads": 67,
     "writes": 0,
-    "authChecks": 2
+    "authChecks": 1
   },
   "save: event settings": {
     "reads": 2,

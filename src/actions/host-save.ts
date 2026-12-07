@@ -1,6 +1,6 @@
 import { refresh } from "next/cache";
 import type { z } from "zod";
-import { requireHostId } from "@/db/reads/session";
+import { requireActiveHostId } from "@/db/reads/session";
 import { countHostSave, type HostLimit } from "@/db/writes/rate-limit";
 import { refusal, type SaveError } from "@/db/writes/save";
 import type { ActionResult } from "@/types/actions";
@@ -30,7 +30,7 @@ export async function hostSave<S extends z.ZodType, T>(
     limit = "save",
   }: { refresh?: boolean; limit?: HostLimit | false } = {},
 ): Promise<ActionResult<Saved<T>, SaveError>> {
-  const hostId = await requireHostId();
+  const hostId = await requireActiveHostId();
 
   try {
     if (limit && (await countHostSave(hostId, new Date(), limit)) === "tooMany")

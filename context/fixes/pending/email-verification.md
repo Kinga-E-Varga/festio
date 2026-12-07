@@ -15,6 +15,11 @@ with Google" on the same email:
 With a **verified** email, Firebase adds Google to the account instead and keeps the
 password. Seen on the seed host before the seed marked her email verified.
 
+**Confirmed on `festio-staging` (2026-11-27):** a Gmail password account, unverified, then
+"Continue with Google": signed in, password removed, `passwordAccount` never showed. Once
+this is built, check there that Google is linked and the password kept
+(`database.md` → Do later, item 9).
+
 Verifying also proves the host owns the address that Festio's emails (and the DPA) go to.
 
 ## Goals
@@ -49,6 +54,9 @@ Verifying also proves the host owns the address that Festio's emails (and the DP
 ## Open — ask, don't assume
 
 - Must a host verify before anything: paying, making an invitation Public, or not at all?
+  **The owner's answer (2026-11-27):** no paying and no sensitive steps without a verified
+  email. That moves blocking into scope (see Not in scope); which steps count as sensitive
+  is still to decide.
 - The verify page: Firebase's default hosted page, or Festio's own (`/verify`, a reserved
   slug), which looks like the app and speaks the host's language?
 - The email's wording and sender name (Firebase's templates, set per project in the

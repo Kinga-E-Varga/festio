@@ -556,7 +556,7 @@ Steps 1–5 run fully on your machine; the first big handoff is step 6.
      `festio-staging` (`europe-west4`, Node 24, automatic rollouts off, environment
      `staging`), `apphosting.yaml` + `apphosting.staging.yaml`, `FESTIO_SECRET` in Secret
      Manager, the backend's service account Token Creator on itself. Sign-up and live
-     updates work at the backend URL. Its live branch moves to `develop`.
+     updates work at the backend URL. Its live branch is `main`.
    - **Results of the checks below (2026-11-27):** Google on a Gmail password account with
      an unverified email: Firebase lets Google in and removes the password (same uid),
      `passwordAccount` never shows; Firebase's rule, left to email verification. Login check:
@@ -683,7 +683,7 @@ Work steps 1–5 left open, in the order to build them. Load one at a time
 7. **Done (`fix: host-side limits`) — host-side limits** (`fix/`, any time before `festio-prod`): a ceiling on
    replies per event and a rate limit on host saves per account, so one account can't run
    up unbounded reads. See Rate limiting → Host side.
-8. **To do — the login check's cost** (`chore/`, before `festio-prod`). Measured on
+8. **Done (`chore: login check only where it matters`) — the login check's cost** (`chore/`, before `festio-prod`). Pages check the cookie locally; saves, `markRepliesSeen`, `firebaseToken`, `freshSignIn`, the sign-in page, the guest list page and the latest replies also check revocation. Measured on
    `festio-staging`: `verifySessionCookie(…, true)` in `loadHostId` takes a median 161 ms
    (21 dashboard loads; 329 cold), as the revocation check (`true`) asks Firebase Auth over
    the network on every host page. Without it the cookie is checked on the server. Check

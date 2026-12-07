@@ -8,7 +8,7 @@ import { auth, db } from "@/db/admin";
 import { paths } from "@/db/paths";
 import {
   FRESH_SIGN_IN_SECONDS,
-  loadHostId,
+  loadActiveHostId,
   PRIVATE_COOKIE,
   SESSION_COOKIE,
 } from "@/db/reads/session";
@@ -115,7 +115,7 @@ export async function signOut(): Promise<void> {
  */
 export async function firebaseToken(): Promise<string | null> {
   try {
-    const uid = await loadHostId();
+    const uid = await loadActiveHostId();
     return uid ? await auth.createCustomToken(uid) : null;
   } catch (error) {
     console.error("Making the Firebase token failed", error);

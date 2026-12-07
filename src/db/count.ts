@@ -10,7 +10,7 @@ import {
 
 /*
  * Dev only: counts what the server asks of Firestore, the way Firestore bills
- * it, plus the session checks that ask Firebase Auth. Switched on by
+ * it, plus the session checks that ask Firebase Auth (revocation). Switched on by
  * `FESTIO_COUNT_DB=true` on the emulators (`src/db/admin.ts`), which only the
  * cost check and the page tests set; production never counts.
  *
@@ -121,11 +121,15 @@ export function countDbUse(firestore: Firestore, auth: Auth): void {
   for (const name of ["create", "set", "update", "delete"]) {
     wrap(WriteBatch.prototype, name, addWrite);
   }
-  /* Counted when asked, not answered: a rejected cookie still asked Firebase. */
+  /*
+   * Only a check for revocation asks Firebase over the network; without it the
+   * cookie is checked on the server. Counted when asked, not answered: a
+   * rejected cookie still asked Firebase.
+   */
   const verify = auth.verifySessionCookie as Method;
   if (verify[WRAPPED]) return;
   const checking: Method = (...args) => {
-    counted.authChecks += 1;
+    if (args[1] === true) counted.authChecks += 1;
     return verify.apply(auth, args);
   };
   checking[WRAPPED] = true;

@@ -20,24 +20,47 @@ export const PRIVATE_COOKIE = {
 export const FRESH_SIGN_IN_SECONDS = 5 * 60;
 
 /**
- * The signed-in host's uid, or null: no cookie, or one that is expired,
- * revoked or not Firebase's. Checked once per request.
+ * The session cookie's uid, or null: no cookie, or one that is expired or not
+ * Firebase's. `revoked` also asks Firebase, over the network, whether the
+ * session was revoked or the account disabled.
  */
-export const loadHostId = cache(async (): Promise<string | null> => {
+async function sessionUid(revoked: boolean): Promise<string | null> {
   await connection();
   const value = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!value) return null;
   try {
-    return (await auth.verifySessionCookie(value, true)).uid;
+    return (await auth.verifySessionCookie(value, revoked)).uid;
   } catch {
     return null;
   }
-});
+}
 
-/** The signed-in host's uid; signed out, the page goes to sign-in instead. */
+/**
+ * The signed-in host's uid, or null, for showing a page: the cookie is
+ * checked on the server alone, so a revoked session still sees pages until
+ * the cookie expires. Anything that writes uses `loadActiveHostId`. Once per request.
+ */
+export const loadHostId = cache(() => sessionUid(false));
+
+/**
+ * The signed-in host's uid, or null, for anything that changes data or hands
+ * out access: also refused when the session was revoked or the account disabled.
+ */
+export const loadActiveHostId = cache(() => sessionUid(true));
+
+/** Signed out, to sign-in instead. */
+async function toSignIn(): Promise<never> {
+  return redirect({ href: "/sign-in", locale: await getLocale() });
+}
+
+/** The signed-in host's uid for a page; signed out, the page goes to sign-in instead. */
 export async function requireHostId(): Promise<string> {
-  const uid = await loadHostId();
-  return uid ?? redirect({ href: "/sign-in", locale: await getLocale() });
+  return (await loadHostId()) ?? toSignIn();
+}
+
+/** The signed-in host's uid for an action, revocation checked; else to sign-in. */
+export async function requireActiveHostId(): Promise<string> {
+  return (await loadActiveHostId()) ?? toSignIn();
 }
 
 /**
@@ -45,7 +68,7 @@ export async function requireHostId(): Promise<string> {
  * browser): the token is valid, it's the signed-in host's, and fresh.
  */
 export async function freshSignIn(idToken: string): Promise<boolean> {
-  const uid = await loadHostId();
+  const uid = await loadActiveHostId();
   if (!uid) return false;
   try {
     const decoded = await auth.verifyIdToken(idToken, true);

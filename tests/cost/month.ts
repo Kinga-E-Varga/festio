@@ -103,6 +103,6 @@ export function monthInWords(result: MonthResult): string {
     `One event like the seed's big one costs about ${result.reads.toLocaleString("en")} reads and ${result.writes.toLocaleString("en")} writes a month.`,
     `About ${result.eventsFreePerDay.toLocaleString("en")} such events can be active at once before Festio pays.`,
     `After that, one costs about $${result.costPerEventUsd.toFixed(3)} a month (europe-west4 prices).`,
-    "Saves include the page they reload; not counted: what the Server Actions read before a save (e.g. a guest reply's link lookup, 1 read).",
+    "Saves include the page they reload; not counted: what the Server Actions read before a save (e.g. a guest reply's link lookup, 1 read), nor a host save's own session check (1 per save).",
   ].join("\n");
 }

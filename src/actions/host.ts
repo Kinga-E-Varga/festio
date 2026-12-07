@@ -5,7 +5,7 @@ import { db } from "@/db/admin";
 import { paths } from "@/db/paths";
 import { loadRecentReplies } from "@/db/reads/activity";
 import { eventsOfHost } from "@/db/reads/events";
-import { requireHostId } from "@/db/reads/session";
+import { requireActiveHostId } from "@/db/reads/session";
 import type { ActionResult } from "@/types/actions";
 import type { RsvpActivity } from "@/types/dashboard";
 
@@ -16,8 +16,8 @@ const LATEST_REPLIES = 20;
 export async function loadLatestReplies(): Promise<
   ActionResult<RsvpActivity[]>
 > {
-  /* Outside the `try`: signed out, its redirect must reach Next. One check, passed on: `cache` doesn't hold in an action. */
-  const hostId = await requireHostId();
+  /* Outside the `try`: signed out, its redirect must reach Next. One check, passed on: `cache` doesn't hold in an action. Guests' personal data: revocation checked. */
+  const hostId = await requireActiveHostId();
   try {
     const events = await eventsOfHost(hostId);
     return {
@@ -32,7 +32,7 @@ export async function loadLatestReplies(): Promise<
 
 /** Marks the latest replies as seen now: the badge counts guests' replies after this. */
 export async function markRepliesSeen(): Promise<ActionResult> {
-  const hostId = await requireHostId();
+  const hostId = await requireActiveHostId();
   try {
     await db.doc(paths.user(hostId)).update({ lastVisit: Timestamp.now() });
     return { success: true, data: undefined };

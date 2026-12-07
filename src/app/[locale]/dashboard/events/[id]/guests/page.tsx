@@ -8,6 +8,7 @@ import { GUEST_DATA_RETENTION_DAYS } from "@/lib/config";
 import { eventPath } from "@/lib/event";
 import { loadGuests } from "@/db/reads/guests";
 import { eventMetadata, openEvent } from "@/db/reads/access";
+import { requireActiveHostId } from "@/db/reads/session";
 import { repairCounts } from "@/db/writes/counts";
 
 type Props = PageProps<"/[locale]/dashboard/events/[id]/guests">;
@@ -17,7 +18,11 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function GuestsPage({ params }: Props) {
-  const event = await openEvent((await params).id);
+  /* Guests' personal data: a revoked session goes to sign-in. Checked alongside the reads. */
+  const [, event] = await Promise.all([
+    requireActiveHostId(),
+    openEvent((await params).id),
+  ]);
   /* Read alongside the page's words; a deleted event has none left to read. */
   const [t, tNav, initial] = await Promise.all([
     getTranslations("GuestList"),

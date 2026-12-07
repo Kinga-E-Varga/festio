@@ -82,10 +82,17 @@ test("writes count per card", async () => {
   expect(takeDbCount()).toEqual({ ...NONE, writes: 2 });
 });
 
-test("a session check is counted", async () => {
+test("a session check that asks Firebase (revocation) is counted", async () => {
   takeDbCount();
   await auth.verifySessionCookie("not-a-cookie", true).catch(() => null);
   expect(takeDbCount()).toEqual({ ...NONE, authChecks: 1 });
+});
+
+test("a local session check (no revocation) is not counted", async () => {
+  takeDbCount();
+  await auth.verifySessionCookie("not-a-cookie").catch(() => null);
+  await auth.verifySessionCookie("not-a-cookie", false).catch(() => null);
+  expect(takeDbCount()).toEqual(NONE);
 });
 
 /** Reads a query by `stream()`, to its end. */
