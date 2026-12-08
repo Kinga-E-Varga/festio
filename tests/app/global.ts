@@ -42,7 +42,7 @@ async function run(command: string, args: string[], env: NodeJS.ProcessEnv) {
 
 /** Whether anything answers on the app copy's port. */
 async function answers(): Promise<boolean> {
-  const answer = await fetch(`${APP_URL}/api/dev/db-count`).catch(() => null);
+  const answer = await fetch(`${APP_URL}/api/test/db-count`).catch(() => null);
   return Boolean(answer?.ok);
 }
 

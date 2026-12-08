@@ -595,7 +595,10 @@ Steps 1–5 run fully on your machine; the first big handoff is step 6.
 7. **CI:** on every push to `main` only (see Deploying): lint, build, rules tests,
    `npm test`, `npm run test:app` (page tests) and `npm run cost`, then the deploy to
    `festio-staging`. A cost rise fails until fixed or accepted with
-   `COST_UPDATE=1 npm run cost`. Pushes that only change notes are skipped.
+   `COST_UPDATE=1 npm run cost`. Pushes that only change notes are skipped. After the
+   rollout, a smoke check requests a few `public/` files on the backend (the logo, a
+   modular cover) and fails unless each is 200: the page tests run Next locally and can't
+   see what App Hosting's build leaves out (`context/fixes/staging-public-files.md`).
 8. **GDPR cleanup.** The nightly deletion job and account deletion.
    - The job reuses `src/db/writes/`. Move the rules that live only in the actions today
      (past, cancelled: `eventForRules` in `src/actions/event.ts`, the last `hostEvent` reads
@@ -689,14 +692,23 @@ Work steps 1–5 left open, in the order to build them. Load one at a time
    the network on every host page. Without it the cookie is checked on the server. Check
    revocation only on saves and steps that can't be undone, or remember the answer per uid
    for a minute.
-9. **To do — Google on a password account** (with
+9. **Done (2026-12-08) — Google on a password account** (with
    `context/fixes/email-verification.md`). Today a Gmail password account with an
    unverified email loses its password on its first Google sign-in (Firebase's rule), and
    the old password then fails as "wrong email or password" with no hint. Once emails are
    verified, check that Google is linked and the password kept. The owner wants purchases
    and sensitive steps to need a verified email.
    **Built 2026-12-08** (email verification and password reset; leaving Hidden needs a
-   verified email, paying will at step 11). Console set up on `festio-staging` (sender name,
-   custom action URL). **Left to do after the release:** on staging, a real email arrives,
-   its link opens `/auth/action`, then "Continue with Google" on that verified Gmail
-   account keeps the password. Mark done then.
+   verified email, paying will at step 11). Console on `festio-staging`: sender name
+   Festio. **Checked on staging (2026-12-08):** a real email arrives; its code,
+   opened on `/auth/action`, confirms the email; then "Continue with Google" on that
+   verified Gmail account links Google and the password still signs in. **The custom action
+   URL couldn't be set:** the console's save fails and the Admin API answers
+   `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`, so the emails still open Firebase's own page
+   (`firebaseapp.com/__/auth/action`), which confirms on a press too.
+10. **To do — the email links' action URL, with Firebase support** (once `festio-prod` exists,
+    step 12). Firebase lets no project set the custom action URL itself any more
+    (`EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`); its support sets it on request. Ask once for
+    both projects: the steps and the message are in
+    `context/fixes/pending/email-links-firebase-page.md`. Then check each project's email
+    opens `/auth/action`, and mark this done.

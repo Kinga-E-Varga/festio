@@ -45,7 +45,7 @@ one) — see the comments in `[locale]/layout.tsx` and `invite/[invite]/layout.t
 | `invite/[invite]/layout.tsx` | Its own root layout — same fonts/chrome; `lang` and the message catalog come from the invitation's own `language`             |
 | `invite/[invite]/page.tsx`   | Public guest-facing invitation. URL is its subdomain (`maria-birthday.festio.eu`) — `src/proxy.ts` rewrites it here invisibly |
 
-**Dev only:** `api/dev/db-count/route.ts` — the read and write counts `npm run cost` takes after each page (`src/db/count.ts`); 404 unless counting is on, which needs the emulators. `api/dev/template-draft/route.ts` — the template preview's Finalize: writes `drafts/templates/<id>.json` (git-ignored) for the `template` skill; `api/dev/sample-photo/route.ts` — the preview's Change photo: saves a picked photo into `public/modular/samples/`, answers its path; both 404 outside development.
+**Never on a live site** (`pageExtensions` in `next.config.ts`): a `route.dev.ts` is a route only on `npm run dev`, a `route.testing.ts` only in the test builds. Dev: `api/dev/template-draft/route.dev.ts` — the template preview's Finalize: writes `drafts/templates/<id>.json` (git-ignored) for the `template` skill; `api/dev/sample-photo/route.dev.ts` — the preview's Change photo: saves a picked photo into `public/modular/samples/`, answers its path. Tests: `api/test/db-count/route.testing.ts` — the read and write counts `npm run cost` takes after each page (`src/db/count.ts`); 404 unless counting is on, which needs the emulators.
 
 `[locale]/not-found.tsx` — a host page's `notFound()` (`MissingPage`, in the host's language).
 

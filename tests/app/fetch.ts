@@ -85,7 +85,7 @@ export function guestPage(slug: string, cookie?: string) {
 
 /** What the app copy asked of Firestore since the last take, then zero again. */
 export async function appDbCount(): Promise<DbCount> {
-  const answer = await fetch(`${APP_URL}/api/dev/db-count`);
+  const answer = await fetch(`${APP_URL}/api/test/db-count`);
   return (await answer.json()) as DbCount;
 }
 
