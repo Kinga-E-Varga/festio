@@ -629,6 +629,7 @@
     "addedByHost": "adăugat de gazdă"
   },
   "Meta": {
+    "authAction": "Contul tău · Festio",
     "description": "Invitații, răspunsuri și tot ce urmează.",
     "dashboard": "Panou · Festio",
     "event": "{title} · Festio",
@@ -797,6 +798,13 @@
     "emailTaken": "Acest email are deja un cont. Autentifică-te sau continuă cu Google.",
     "tooMany": "Prea multe încercări. Te rugăm să aștepți câteva minute și să încerci din nou.",
     "offline": "Nu există conexiune. Verifică internetul și încearcă din nou.",
+    "forgot": "Ai uitat parola?",
+    "forgotTitle": "Resetează-ți parola",
+    "resetIntro": "Scrie adresa de email și îți trimitem un link ca să alegi o parolă nouă.",
+    "resetSend": "Trimite linkul",
+    "resetSent": "Dacă există un cont cu această adresă, ți-am trimis un link pentru resetarea parolei. Verifică-ți căsuța de email.",
+    "backToSignIn": "Înapoi la autentificare",
+    "expired": "Acest link a expirat sau a fost deja folosit.",
     "failed": "Ceva nu a mers. Te rugăm să încerci din nou.",
     "passwordAccount": "Acest email are deja un cont Festio cu parolă. Autentifică-te cu parola.",
     "again": "A trecut ceva timp, așa că te rugăm să te autentifici din nou."
@@ -818,8 +826,35 @@
     "closeTooLate": "Răspunsurile trebuie să se închidă cel târziu în ziua dinaintea evenimentului.",
     "wrongPassword": "Parola nu este corectă.",
     "notAllowed": "Acest lucru nu se poate face pentru acest eveniment.",
+    "unverified": "Confirmă-ți adresa de email ca să poți distribui invitația. Ți-am trimis un link; îl poți retrimite din panou.",
     "full": "Evenimentul a atins limita de răspunsuri. Verifică dacă sunt răspunsuri false sau mărește numărul de invitați în Setările evenimentului (până la {max}; pentru mai mult, contactează-ne).",
     "tooMany": "Prea multe salvări într-un timp scurt. Te rugăm să încerci din nou în câteva minute."
+  },
+  "VerifyEmail": {
+    "banner": "Verifică-ți căsuța de email ca să-ți confirmi adresa.",
+    "resend": "Retrimite linkul",
+    "confirmed": "Am confirmat",
+    "sent": "Trimis. Îl poți retrimite peste un minut.",
+    "notYet": "Încă nu e confirmat. Verifică-ți căsuța de email sau retrimite linkul.",
+    "toShare": "Confirmă-ți adresa de email ca să poți distribui invitația."
+  },
+  "AuthAction": {
+    "verifyTitle": "Confirmă-ți adresa de email",
+    "verifyText": "Apasă butonul ca să confirmi că această adresă de email este a ta.",
+    "verifyTextFor": "Apasă butonul ca să confirmi că adresa <b>{email}</b> este a ta.",
+    "verifyButton": "Confirmă",
+    "confirmedTitle": "Adresă confirmată",
+    "confirmedText": "Adresa ta de email este confirmată. Acum îți poți distribui invitațiile.",
+    "resetTitle": "Alege o parolă nouă",
+    "resetFor": "Pentru {email}",
+    "newPassword": "Parola nouă",
+    "savePassword": "Salvează parola nouă",
+    "changedTitle": "Parolă schimbată",
+    "changedText": "Parola ta a fost schimbată. Autentifică-te cu cea nouă.",
+    "expiredTitle": "Acest link nu mai poate fi folosit",
+    "expiredText": "Acest link a expirat sau a fost deja folosit. Cere unul nou: retrimite confirmarea din panou sau folosește Ai uitat parola? pe pagina de autentificare.",
+    "toDashboard": "Mergi la panou",
+    "toSignIn": "Autentifică-te"
   },
   "Contact": {
     "title": "Contactează-ne",

@@ -10,7 +10,13 @@ import type { GuestChanges } from "@/db/schemas/guest-changes";
 import { writeEventSettings } from "@/db/writes/event";
 import { writeGuestChanges } from "@/db/writes/guests";
 import { writeInvitation } from "@/db/writes/invitation";
-import { createEvent, NOW, refusedWith, TEST_HOST } from "../helpers/events";
+import {
+  CONFIRMED,
+  createEvent,
+  NOW,
+  refusedWith,
+  TEST_HOST,
+} from "../helpers/events";
 
 /** What Event settings sends for this card, from the version it read: the form's own fields only. */
 function settingsOf(doc: EventDoc, version = doc.version): EventSettings {
@@ -21,11 +27,15 @@ test("event settings saved from an old version are refused", async () => {
   const { id, doc } = await createEvent();
   const first = { ...settingsOf(doc, 0), title: "First device" };
   const second = { ...settingsOf(doc, 0), title: "Second device" };
-  expect(await writeEventSettings(TEST_HOST, id, first, NOW)).toEqual({
+  expect(
+    await writeEventSettings(TEST_HOST, id, first, NOW, CONFIRMED),
+  ).toEqual({
     version: 1,
   });
   expect(
-    await refusedWith(writeEventSettings(TEST_HOST, id, second, NOW)),
+    await refusedWith(
+      writeEventSettings(TEST_HOST, id, second, NOW, CONFIRMED),
+    ),
   ).toBe("stale");
   const stored = (await db.doc(paths.event(id)).get()).data();
   expect(stored?.title).toBe("First device");
@@ -67,7 +77,7 @@ test("another host's event answers not found", async () => {
   const { id, doc } = await createEvent();
   expect(
     await refusedWith(
-      writeEventSettings("someone-else", id, settingsOf(doc), NOW),
+      writeEventSettings("someone-else", id, settingsOf(doc), NOW, CONFIRMED),
     ),
   ).toBe("notFound");
 });
@@ -79,7 +89,9 @@ test("the date can't move from the event day on, on the event's clock", async ()
   const moveDate = async (now: Date) => {
     const { id, doc } = await createEvent(event);
     const moved = { ...settingsOf(doc), date: "2029-02-01" };
-    return refusedWith(writeEventSettings(TEST_HOST, id, moved, now));
+    return refusedWith(
+      writeEventSettings(TEST_HOST, id, moved, now, CONFIRMED),
+    );
   };
   expect(await moveDate(new Date("2029-01-10T10:00:00Z"))).toBe("ok");
   expect(await moveDate(new Date("2029-01-10T11:00:00Z"))).toBe("dateLocked");

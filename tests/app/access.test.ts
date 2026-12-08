@@ -9,7 +9,7 @@ import { writeGuestReply } from "@/db/writes/guest-reply";
 import { writeInvitation } from "@/db/writes/invitation";
 import ro from "../../messages/ro.json";
 import { SEED_HOST } from "../../seed/build";
-import { guestInput, newVisitor } from "../helpers/events";
+import { CONFIRMED, guestInput, newVisitor } from "../helpers/events";
 import { mentions } from "../helpers/page-text";
 import { seedEvent } from "../helpers/seed";
 import { action, guestPage, page } from "./fetch";
@@ -224,6 +224,7 @@ test("a cached link that no longer matches is read again", async () => {
       CACHED.id,
       eventSettingsSchema.parse({ ...event, slug: newSlug }),
       new Date(),
+      CONFIRMED,
     );
     expect((await guestPage(oldSlug)).status).toBe(404);
     const moved = await guestPage(newSlug);

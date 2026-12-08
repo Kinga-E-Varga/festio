@@ -7,7 +7,13 @@ import {
   type EventDoc,
 } from "@/db/schemas/event";
 import { writeEventSettings } from "@/db/writes/event";
-import { createEvent, NOW, refusedWith, TEST_HOST } from "../helpers/events";
+import {
+  CONFIRMED,
+  createEvent,
+  NOW,
+  refusedWith,
+  TEST_HOST,
+} from "../helpers/events";
 
 /*
  * Spec (`subdomain-links.md`): adding a name to the reserved subdomains only
@@ -31,6 +37,7 @@ test("an event keeps a link that was reserved after it took it", async () => {
         id,
         { ...settingsOf(doc), title: "Renamed" },
         NOW,
+        CONFIRMED,
       ),
     ),
   ).toBe("ok");
@@ -45,6 +52,7 @@ test("a reserved link can't be taken", async () => {
         id,
         { ...settingsOf(doc), slug: "billing" },
         NOW,
+        CONFIRMED,
       ),
     ),
   ).toBe("invalid");

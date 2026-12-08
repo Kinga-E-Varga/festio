@@ -10,7 +10,7 @@ import {
   type UserCredential,
 } from "firebase/auth";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useState, type ComponentProps } from "react";
 import { useForm } from "react-hook-form";
 import { startSession } from "@/actions/auth";
 import {
@@ -21,8 +21,12 @@ import {
   INPUT,
 } from "@/components/dashboard/styles";
 import { Checkbox } from "@/components/dashboard/event-editor/Checkbox";
+import { AuthTitle, Field } from "@/components/auth/AuthShell";
+import { ForgotPassword } from "@/components/auth/ForgotPassword";
 import { ACCOUNT_PASSWORD_MIN, HOST_NAME_MAX } from "@/db/limits";
 import { Link, useRouter } from "@/i18n/navigation";
+import { EMAIL_PATTERN, problemOf, type Problem } from "@/lib/auth-problems";
+import { sendVerificationTo } from "@/lib/email-actions";
 import { clientAuth } from "@/lib/firebase-client";
 import type { Language } from "@/lib/language";
 
@@ -33,67 +37,6 @@ interface AuthFields {
   email: string;
   password: string;
   terms: boolean;
-}
-
-/** Keys into `Auth` for what went wrong, in words a host can act on. */
-type Problem =
-  | "wrongLogin"
-  | "emailTaken"
-  | "passwordAccount"
-  | "again"
-  | "tooMany"
-  | "offline"
-  | "failed";
-
-/** Firebase's error codes, as the host's problem; null for a popup they closed. */
-function problemOf(error: unknown): Problem | null {
-  switch ((error as { code?: unknown }).code) {
-    case "auth/invalid-credential":
-    case "auth/wrong-password":
-    case "auth/user-not-found":
-      return "wrongLogin";
-    case "auth/email-already-in-use":
-      return "emailTaken";
-    case "auth/account-exists-with-different-credential":
-      return "passwordAccount";
-    case "auth/too-many-requests":
-      return "tooMany";
-    case "auth/network-request-failed":
-      return "offline";
-    case "auth/popup-closed-by-user":
-    case "auth/cancelled-popup-request":
-      return null;
-    default:
-      return "failed";
-  }
-}
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function Field({
-  id,
-  label,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  error?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="label-caps">
-        {label}
-      </label>
-      {children}
-      {error ? (
-        <p id={`${id}-error`} className={ERROR}>
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
 }
 
 /** The Terms box, on sign-up and on the step a new Google account gets. */
@@ -128,6 +71,14 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   /* A Google sign-in with no account yet, waiting for the Terms. */
   const [waiting, setWaiting] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
+  /* Sign-in only: the form swapped for "send me a reset link". */
+  const [forgot, setForgot] = useState(false);
+  /* The card's title follows the view: sign in, sign up or the reset link. */
+  const title = (
+    <AuthTitle>
+      {forgot ? t("forgotTitle") : signUp ? t("signUpTitle") : t("signInTitle")}
+    </AuthTitle>
+  );
   const { register, handleSubmit, trigger, getValues, formState } =
     useForm<AuthFields>({
       defaultValues: { name: "", email: "", password: "", terms: false },
@@ -198,6 +149,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       password,
     );
     await updateProfile(credential.user, { displayName: name.trim() });
+    /* A failed send doesn't stop the sign-up: the dashboard's banner sends it again. */
+    await sendVerificationTo(credential.user, language).catch(() => {});
     return credential;
   }
 
@@ -219,126 +172,161 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     );
   }
 
+  if (forgot) {
+    return (
+      <>
+        {title}
+        <ForgotPassword
+          email={getValues("email")}
+          onBack={() => setForgot(false)}
+        />
+      </>
+    );
+  }
+
   if (waiting) {
     return (
-      <div className="flex flex-col gap-4">
-        <p className="body-text">{t("termsStep")}</p>
-        <TermsBox
-          checked={accepted}
-          onChange={(control) => setAccepted(control.target.checked)}
-        />
-        {problem ? <p className={ERROR}>{t(problem)}</p> : null}
-        <button
-          type="button"
-          disabled={!accepted || busy}
-          onClick={() => void run(() => finish(waiting, true))}
-          className={BTN_PRIMARY}
-        >
-          {t("createAccount")}
-        </button>
-      </div>
+      <>
+        {title}
+        <div className="flex flex-col gap-4">
+          <p className="body-text">{t("termsStep")}</p>
+          <TermsBox
+            checked={accepted}
+            onChange={(control) => setAccepted(control.target.checked)}
+          />
+          {problem ? <p className={ERROR}>{t(problem)}</p> : null}
+          <button
+            type="button"
+            disabled={!accepted || busy}
+            onClick={() => void run(() => finish(waiting, true))}
+            className={BTN_PRIMARY}
+          >
+            {t("createAccount")}
+          </button>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        {signUp ? (
-          <Field id="auth-name" label={t("name")} error={errors.name?.message}>
-            <input
+    <>
+      {title}
+      <div className="flex flex-col gap-5">
+        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+          {signUp ? (
+            <Field
               id="auth-name"
-              type="text"
-              autoComplete="name"
-              maxLength={HOST_NAME_MAX}
-              aria-invalid={errors.name ? true : undefined}
-              {...register("name", {
-                validate: (value) => value.trim() !== "" || t("nameRequired"),
+              label={t("name")}
+              error={errors.name?.message}
+            >
+              <input
+                id="auth-name"
+                type="text"
+                autoComplete="name"
+                maxLength={HOST_NAME_MAX}
+                aria-invalid={errors.name ? true : undefined}
+                {...register("name", {
+                  validate: (value) => value.trim() !== "" || t("nameRequired"),
+                })}
+                className={INPUT}
+              />
+            </Field>
+          ) : null}
+
+          <Field
+            id="auth-email"
+            label={t("email")}
+            error={errors.email?.message}
+          >
+            <input
+              id="auth-email"
+              type="email"
+              autoComplete="email"
+              aria-invalid={errors.email ? true : undefined}
+              {...register("email", {
+                pattern: { value: EMAIL_PATTERN, message: t("emailInvalid") },
+                required: t("emailInvalid"),
               })}
               className={INPUT}
             />
           </Field>
-        ) : null}
 
-        <Field id="auth-email" label={t("email")} error={errors.email?.message}>
-          <input
-            id="auth-email"
-            type="email"
-            autoComplete="email"
-            aria-invalid={errors.email ? true : undefined}
-            {...register("email", {
-              pattern: { value: EMAIL_PATTERN, message: t("emailInvalid") },
-              required: t("emailInvalid"),
-            })}
-            className={INPUT}
-          />
-        </Field>
-
-        <Field
-          id="auth-password"
-          label={t("password")}
-          error={errors.password?.message}
-        >
-          <input
+          <Field
             id="auth-password"
-            type="password"
-            autoComplete={signUp ? "new-password" : "current-password"}
-            aria-invalid={errors.password ? true : undefined}
-            {...register("password", {
-              required: t("passwordRequired"),
-              ...(signUp && {
-                minLength: {
-                  value: ACCOUNT_PASSWORD_MIN,
-                  message: t("passwordShort", { min: ACCOUNT_PASSWORD_MIN }),
-                },
-              }),
-            })}
-            className={INPUT}
-          />
-        </Field>
-
-        {signUp ? (
-          <div className="flex flex-col gap-1.5">
-            <TermsBox
-              {...register("terms", { required: t("termsRequired") })}
+            label={t("password")}
+            error={errors.password?.message}
+          >
+            <input
+              id="auth-password"
+              type="password"
+              autoComplete={signUp ? "new-password" : "current-password"}
+              aria-invalid={errors.password ? true : undefined}
+              {...register("password", {
+                required: t("passwordRequired"),
+                ...(signUp && {
+                  minLength: {
+                    value: ACCOUNT_PASSWORD_MIN,
+                    message: t("passwordShort", { min: ACCOUNT_PASSWORD_MIN }),
+                  },
+                }),
+              })}
+              className={INPUT}
             />
-            {errors.terms ? (
-              <p className={ERROR}>{errors.terms.message}</p>
-            ) : null}
-          </div>
-        ) : null}
+            {signUp ? null : (
+              <button
+                type="button"
+                onClick={() => setForgot(true)}
+                className={`self-end ${LINK_TEXT}`}
+              >
+                {t("forgot")}
+              </button>
+            )}
+          </Field>
 
-        {problem ? (
-          <p role="alert" className={ERROR}>
-            {t(problem)}
-          </p>
-        ) : null}
+          {signUp ? (
+            <div className="flex flex-col gap-1.5">
+              <TermsBox
+                {...register("terms", { required: t("termsRequired") })}
+              />
+              {errors.terms ? (
+                <p className={ERROR}>{errors.terms.message}</p>
+              ) : null}
+            </div>
+          ) : null}
 
-        <button type="submit" disabled={busy} className={BTN_PRIMARY}>
-          {signUp ? t("createAccount") : t("signIn")}
+          {problem ? (
+            <p role="alert" className={ERROR}>
+              {t(problem)}
+            </p>
+          ) : null}
+
+          <button type="submit" disabled={busy} className={BTN_PRIMARY}>
+            {signUp ? t("createAccount") : t("signIn")}
+          </button>
+        </form>
+
+        <div className="flex items-center gap-3 hint-text text-neutral-700">
+          <span className="h-px flex-1 bg-neutral-300" />
+          {t("or")}
+          <span className="h-px flex-1 bg-neutral-300" />
+        </div>
+
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void google()}
+          className={BTN_GHOST_LIGHT}
+        >
+          {t("google")}
         </button>
-      </form>
 
-      <div className="flex items-center gap-3 hint-text text-neutral-700">
-        <span className="h-px flex-1 bg-neutral-300" />
-        {t("or")}
-        <span className="h-px flex-1 bg-neutral-300" />
+        <p className="text-center meta-text">
+          {signUp ? t("haveAccount") : t("noAccount")}{" "}
+          <Link href={signUp ? "/sign-in" : "/sign-up"} className={LINK_TEXT}>
+            {signUp ? t("toSignIn") : t("toSignUp")}
+          </Link>
+        </p>
       </div>
-
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => void google()}
-        className={BTN_GHOST_LIGHT}
-      >
-        {t("google")}
-      </button>
-
-      <p className="text-center meta-text">
-        {signUp ? t("haveAccount") : t("noAccount")}{" "}
-        <Link href={signUp ? "/sign-in" : "/sign-up"} className={LINK_TEXT}>
-          {signUp ? t("toSignIn") : t("toSignUp")}
-        </Link>
-      </p>
-    </div>
+    </>
   );
 }

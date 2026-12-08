@@ -214,7 +214,8 @@ export const BTN_WARN = `${BUTTON} ${WARN_SOLID}`;
 export const BTN_WARN_OUTLINE = `${BUTTON} ${WARN_OUTLINE}`;
 /** …and small, on a warning prompt (`ALERT`). */
 export const SMALL_BTN_WARN_SOLID = `${SMALL_BTN_SHAPE} ${WARN_SOLID}`;
-export const SMALL_BTN_WARN = `${SMALL_BTN_SHAPE} ${WARN_OUTLINE}`;
+/** Its edge and hover a shade lighter than the full-size one, on the prompt's pale fill. */
+export const SMALL_BTN_WARN = `${SMALL_BTN_SHAPE} border-warning-600 text-warning-700 hover:border-warning-800 hover:text-warning-800`;
 
 /** The quiet icon-only actions at the end of a row; a `data-tip` gives one its quick label. */
 const ICON_BASE =

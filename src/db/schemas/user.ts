@@ -13,6 +13,11 @@ export const userSchema = z.object({
   joinedAt: momentSchema,
   /** When the host last looked at the latest replies; missing = never. */
   lastVisit: momentSchema.optional(),
+  /**
+   * Set once Firebase says the email is confirmed (a Google sign-up: at once).
+   * Only the dashboard's banner reads it; leaving Hidden asks Firebase itself.
+   */
+  emailVerified: z.literal(true).optional(),
   /** Proof of the DPA; a new version can be asked for again. */
   terms: z.object({ version: z.string().min(1), acceptedAt: momentSchema }),
 });

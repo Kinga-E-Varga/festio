@@ -9,6 +9,11 @@ import { eventStamp, stampWithoutData } from "@/lib/event-stamp";
 import { orderEvents } from "@/lib/event";
 import { PICKED_EVENT_COOKIE, toPickerEvent } from "@/lib/picked-event";
 import { loadHostSummary } from "@/db/reads/dashboard";
+import { loadHost } from "@/db/reads/host";
+import {
+  EmailConfirmedToast,
+  VerifyEmailBanner,
+} from "@/components/dashboard/VerifyEmail";
 
 /**
  * The shell owns the drawer state, so it is a client component — but the nav
@@ -20,7 +25,11 @@ export default async function DashboardLayout({
 }: LayoutProps<"/[locale]/dashboard">) {
   // The event picked on an earlier visit, so the nav draws it straight away.
   const storedEventId = (await cookies()).get(PICKED_EVENT_COOKIE)?.value;
-  const { events: all, notices, bar } = await loadHostSummary();
+  /* `loadHost` is the summary's own read (cached): the banner costs nothing. */
+  const [{ events: all, notices, bar }, host] = await Promise.all([
+    loadHostSummary(),
+    loadHost(),
+  ]);
   const events = orderEvents(all, "active").map(toPickerEvent);
 
   return (
@@ -39,6 +48,8 @@ export default async function DashboardLayout({
           ]),
         )}
       />
+      {host.emailVerified ? null : <VerifyEmailBanner />}
+      <EmailConfirmedToast />
       {children}
     </DashboardShell>
   );

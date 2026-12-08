@@ -629,6 +629,7 @@
     "addedByHost": "a házigazda rögzítette"
   },
   "Meta": {
+    "authAction": "Fiókod · Festio",
     "description": "Meghívók, válaszok és minden, ami utána jön.",
     "dashboard": "Vezérlőpult · Festio",
     "event": "{title} · Festio",
@@ -797,6 +798,13 @@
     "emailTaken": "Ehhez az e-mail-címhez már tartozik fiók. Jelentkezz be, vagy folytasd Google-fiókkal.",
     "tooMany": "Túl sok próbálkozás. Várj néhány percet, és próbáld újra.",
     "offline": "Nincs kapcsolat. Ellenőrizd az internetet, és próbáld újra.",
+    "forgot": "Elfelejtett jelszó?",
+    "forgotTitle": "Jelszó visszaállítása",
+    "resetIntro": "Add meg az e-mail-címed, és küldünk egy linket, amellyel új jelszót választhatsz.",
+    "resetSend": "Link küldése",
+    "resetSent": "Ha ehhez az e-mail-címhez tartozik fiók, elküldtük a jelszó-visszaállító linket. Nézd meg a postafiókodat.",
+    "backToSignIn": "Vissza a bejelentkezéshez",
+    "expired": "Ez a link lejárt, vagy már felhasználták.",
     "failed": "Valami hiba történt. Próbáld újra.",
     "passwordAccount": "Ehhez az e-mail-címhez már tartozik jelszavas Festio-fiók. Jelentkezz be a jelszavaddal.",
     "again": "Eltelt egy kis idő, ezért jelentkezz be újra."
@@ -818,8 +826,35 @@
     "closeTooLate": "A válaszadásnak legkésőbb az esemény előtti napon le kell zárulnia.",
     "wrongPassword": "A jelszó nem helyes.",
     "notAllowed": "Ez ennél az eseménynél nem lehetséges.",
+    "unverified": "Erősítsd meg az e-mail-címed, hogy megoszthasd a meghívót. Küldtünk egy linket; a vezérlőpultról újra elküldheted.",
     "full": "Az esemény elérte a válaszok felső határát. Nézd meg, nincsenek-e hamis válaszok, vagy emeld meg a meghívott vendégek számát az Esemény beállításaiban (legfeljebb {max}; ennél többhöz írj nekünk).",
     "tooMany": "Túl sok mentés rövid idő alatt. Kérjük, próbáld újra néhány perc múlva."
+  },
+  "VerifyEmail": {
+    "banner": "Nézd meg a postafiókodat, és erősítsd meg az e-mail-címed.",
+    "resend": "Link újraküldése",
+    "confirmed": "Megerősítettem",
+    "sent": "Elküldtük. Egy perc múlva újra elküldheted.",
+    "notYet": "Még nincs megerősítve. Nézd meg a postafiókodat, vagy küldd el újra a linket.",
+    "toShare": "Erősítsd meg az e-mail-címed, hogy megoszthasd a meghívót."
+  },
+  "AuthAction": {
+    "verifyTitle": "Erősítsd meg az e-mail-címed",
+    "verifyText": "Nyomd meg a gombot, hogy megerősítsd: ez az e-mail-cím a tiéd.",
+    "verifyTextFor": "Nyomd meg a gombot, és erősítsd meg, hogy a(z) <b>{email}</b> cím a tiéd.",
+    "verifyButton": "Megerősítés",
+    "confirmedTitle": "E-mail-cím megerősítve",
+    "confirmedText": "Az e-mail-címed meg van erősítve. Most már megoszthatod a meghívóidat.",
+    "resetTitle": "Válassz új jelszót",
+    "resetFor": "Fiók: {email}",
+    "newPassword": "Új jelszó",
+    "savePassword": "Új jelszó mentése",
+    "changedTitle": "Jelszó megváltoztatva",
+    "changedText": "A jelszavad megváltozott. Jelentkezz be az újjal.",
+    "expiredTitle": "Ez a link nem használható",
+    "expiredText": "Ez a link lejárt, vagy már felhasználták. Kérj újat: küldd el újra a megerősítést a vezérlőpultról, vagy használd az Elfelejtett jelszó? lehetőséget a bejelentkezésnél.",
+    "toDashboard": "Tovább a vezérlőpultra",
+    "toSignIn": "Bejelentkezés"
   },
   "Contact": {
     "title": "Írj nekünk",

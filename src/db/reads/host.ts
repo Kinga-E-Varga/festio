@@ -12,6 +12,8 @@ export interface Host {
   initials: string;
   /** When they last opened the latest replies; undefined = never. */
   lastVisit?: Date;
+  /** Their email confirmed, as their card last heard: the banner only, never a check. */
+  emailVerified: boolean;
 }
 
 /** "Maria Ionescu" → "MI": the first letter of the first two words. */
@@ -37,13 +39,18 @@ export const loadHost = cache(async (): Promise<Host> => {
     name: user.name,
     initials: initials(user.name),
     lastVisit: user.lastVisit?.toDate(),
+    emailVerified: user.emailVerified === true,
   };
 });
 
-/** How the host signs in: their email, and whether they have a password (else Google only). */
+/**
+ * How the host signs in: their email, whether they have a password (else
+ * Google only), and whether Firebase says the email is confirmed, as of now.
+ */
 export interface HostLogin {
   email: string;
   password: boolean;
+  emailVerified: boolean;
 }
 
 /** The signed-in host's login, so a step that asks "is it you?" knows which way to ask. */
@@ -55,5 +62,6 @@ export const loadHostLogin = cache(async (): Promise<HostLogin> => {
     password: user.providerData.some(
       (provider) => provider.providerId === "password",
     ),
+    emailVerified: user.emailVerified,
   };
 });

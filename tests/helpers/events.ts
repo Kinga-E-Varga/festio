@@ -26,6 +26,10 @@ export const TEST_HOST = "host-test";
 /** The moment the tests' saves happen at, unless a test needs its own. */
 export const NOW = new Date("2029-01-10T12:00:00Z");
 
+/** Firebase's answer to `writeEventSettings`'s email check, leaving Hidden: confirmed or not. */
+export const CONFIRMED = () => Promise.resolve(true);
+export const UNCONFIRMED = () => Promise.resolve(false);
+
 /** A link no other test uses: `test-` and 8 random letters or digits. */
 function freshSlug(): string {
   return `test-${newId().replaceAll("-", "").slice(0, 8)}`;

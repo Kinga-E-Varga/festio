@@ -22,8 +22,12 @@ export const OTHER_HOST = {
 
 type Host = typeof SEED_HOST;
 
-/** The host's login and `users` card, made once if missing. */
+/**
+ * The host's login and `users` card, made once if missing. The seed host's
+ * email is confirmed; `OTHER_HOST`'s isn't, for the banner's tests.
+ */
 async function ensureHost(host: Host): Promise<void> {
+  const verified = host.uid !== OTHER_HOST.uid;
   const exists = await auth.getUser(host.uid).then(
     () => true,
     () => false,
@@ -34,13 +38,14 @@ async function ensureHost(host: Host): Promise<void> {
     email: host.email,
     password: host.password,
     displayName: host.name,
-    emailVerified: true,
+    emailVerified: verified,
   });
   const card = userSchema.parse({
     name: host.name,
     language: "en",
     joinedAt: Timestamp.now(),
     terms: { version: TERMS_VERSION, acceptedAt: Timestamp.now() },
+    ...(verified && { emailVerified: true }),
   });
   await db.doc(paths.user(host.uid)).set(card);
 }

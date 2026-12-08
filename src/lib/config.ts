@@ -66,3 +66,6 @@ export const SAMPLE_PHOTO_MAX_MB = 10;
 
 /** How long the dashboard waits after a change from another tab or a guest before it asks the server again. */
 export const LIVE_REFRESH_QUIET_MS = 1000;
+
+/** Seconds the "send the link again" button waits after a send (Firebase limits it too). */
+export const RESEND_WAIT_SECONDS = 60;

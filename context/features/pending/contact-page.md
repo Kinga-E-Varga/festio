@@ -30,7 +30,7 @@ Guests invited (600), and an event that reached its reply limit. Later, any ques
 ## Notes
 
 - **Needs email sending,** which Festio doesn't have yet. Email verification
-  (`context/fixes/pending/email-verification.md`) needs it too: one email setup for both,
+  (`context/fixes/email-verification.md`) needs it too: one email setup for both,
   ideally a provider that sends from the EU.
 - The service's key goes into Secret Manager, never into the repo.
 - Locally (emulators), the message is logged instead of sent, so no real email goes out.

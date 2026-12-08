@@ -20,22 +20,23 @@ one) — see the comments in `[locale]/layout.tsx` and `invite/[invite]/layout.t
 **Host app**, locale-routed via `next-intl` (EN unprefixed, RO/HU under
 `/ro`, `/hu`):
 
-| Path                                              | Purpose                                                                             |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `[locale]/layout.tsx`                             | Root layout for the host app — fonts, `NextIntlClientProvider`, global chrome       |
-| `[locale]/page.tsx`                               | Landing page                                                                        |
-| `globals.css`                                     | **All** Tailwind v4 theme config lives here (`@theme`). No JS config file.          |
-| `[locale]/invitations/[id]/page.tsx`              | Host-side invitation view/editor                                                    |
-| `[locale]/prints/[id]/page.tsx`                   | Host-side printable invitation                                                      |
-| `[locale]/templates/[id]/page.tsx`                | Template preview                                                                    |
-| `[locale]/dashboard/page.tsx`                     | Dashboard home                                                                      |
-| `[locale]/dashboard/layout.tsx`                   | Dashboard shell wrapper                                                             |
-| `[locale]/dashboard/events/[id]/page.tsx`         | Event Overview — the event's own home (no events list: Home lists them all)         |
-| `[locale]/dashboard/events/[id]/details/page.tsx` | Event editor (Event details)                                                        |
-| `[locale]/dashboard/events/[id]/guests/page.tsx`  | Event guest list                                                                    |
-| `[locale]/dashboard/events/[id]/report/page.tsx`  | Draft: report a flood of unexpected replies                                         |
-| `[locale]/sign-in/page.tsx`, `sign-up/page.tsx`   | Sign in / sign up (`AuthPage`); signed in, they go to the dashboard                 |
-| `[locale]/contact/page.tsx`                       | Contact: a "coming soon" notice until the form (`features/pending/contact-page.md`) |
+| Path                                              | Purpose                                                                                                                                         |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[locale]/layout.tsx`                             | Root layout for the host app — fonts, `NextIntlClientProvider`, global chrome                                                                   |
+| `[locale]/page.tsx`                               | Landing page                                                                                                                                    |
+| `globals.css`                                     | **All** Tailwind v4 theme config lives here (`@theme`). No JS config file.                                                                      |
+| `[locale]/invitations/[id]/page.tsx`              | Host-side invitation view/editor                                                                                                                |
+| `[locale]/prints/[id]/page.tsx`                   | Host-side printable invitation                                                                                                                  |
+| `[locale]/templates/[id]/page.tsx`                | Template preview                                                                                                                                |
+| `[locale]/dashboard/page.tsx`                     | Dashboard home                                                                                                                                  |
+| `[locale]/dashboard/layout.tsx`                   | Dashboard shell wrapper                                                                                                                         |
+| `[locale]/dashboard/events/[id]/page.tsx`         | Event Overview — the event's own home (no events list: Home lists them all)                                                                     |
+| `[locale]/dashboard/events/[id]/details/page.tsx` | Event editor (Event details)                                                                                                                    |
+| `[locale]/dashboard/events/[id]/guests/page.tsx`  | Event guest list                                                                                                                                |
+| `[locale]/dashboard/events/[id]/report/page.tsx`  | Draft: report a flood of unexpected replies                                                                                                     |
+| `[locale]/sign-in/page.tsx`, `sign-up/page.tsx`   | Sign in / sign up (`AuthPage`); signed in, they go to the dashboard                                                                             |
+| `[locale]/auth/action/page.tsx`                   | Where Firebase's email links open (console's custom action URL): confirm the email, or a new password (`AuthAction`); follows the link's `lang` |
+| `[locale]/contact/page.tsx`                       | Contact: a "coming soon" notice until the form (`features/pending/contact-page.md`)                                                             |
 
 **Guest invitation**, outside next-intl entirely, no language switch:
 
@@ -102,7 +103,8 @@ Geometry (`.sheet`, `.sheet-view`, `.leaf`, `.flip`, `.fold`, `.sheet-form`) liv
 
 ## Auth — `src/components/auth/`, `src/actions/auth.ts`, `src/lib/reauth.ts`
 
-- `AuthPage.tsx` — the sign-in and sign-up pages' card. `AuthForm.tsx` — email + password and Google, the Terms step for a new Google account.
+- `AuthPage.tsx` — the sign-in and sign-up pages' card, in `AuthShell.tsx` (the logo over one card; `AuthTitle`; `Field`, a form field of the auth cards). `AuthForm.tsx` — email + password and Google, the Terms step for a new Google account, Forgot password? (`ForgotPassword.tsx`). `AuthAction.tsx` — `/auth/action`'s card: confirm the email on a press, or a new password; `ExpiredCard` for a link that can't be used.
+- `src/lib/auth-problems.ts` — Firebase's errors as the host's problem (`problemOf`), `EMAIL_PATTERN`. `src/lib/email-actions.ts` — the emails sent from the browser (confirm, reset); `email-resend.ts` — the signed-in host's resend (signs the tab in, loads Firestore). `src/actions/email.ts` — `confirmEmail` (asks Firebase, sets the `users` card's `emailVerified`).
 - `src/actions/auth.ts` — `startSession` (ID token → `users` card if new → `__session` cookie), `signOut`.
 - The browser signs in through `src/lib/firebase-client.ts` (auth only; Firestore for live updates is `firebase-live.ts`), in memory only; the cookie keeps the host signed in.
 - `src/lib/reauth.ts` — `confirmIdentity(login)`: asks for the password (or Google's popup) before a step that can't be undone, returns a fresh ID token. The server checks it with `freshSignIn`.
@@ -117,6 +119,7 @@ Host actions go through `host-save.ts` (`hostSave`: signed in, within the accoun
 - `guests.ts` — `saveGuestChanges` (the replies), `saveGuestListOn` (the pre-loaded names), `markNameSent` (one name ticked sent, counted apart from saves).
 - `host.ts` — `markRepliesSeen` (sets `lastVisit`), `loadLatestReplies` (the side panel's latest replies, when it opens).
 - `auth.ts` — see Auth.
+- `email.ts` — `confirmEmail`, see Auth.
 - `guest.ts` — the guest's own, no sign-in: `unlockInvitation` (a Protected password → the `unlock-<slug>` cookie), `sendReply` (the reply, checked in `writeGuestReply`).
 
 ## Landing — `src/components/landing/`

@@ -18,7 +18,12 @@ import { writeInvitation } from "@/db/writes/invitation";
 import { fromGuestReplies, toGuestReplies } from "@/lib/guests";
 import { newId } from "@/lib/id";
 import type { ListName } from "@/types/guests";
-import { guestInput, newVisitor, readEvent } from "../helpers/events";
+import {
+  CONFIRMED,
+  guestInput,
+  newVisitor,
+  readEvent,
+} from "../helpers/events";
 import { action, appDbCount, inviteHost, page } from "../app/fetch";
 import { hostCookie, unlockHeader } from "../app/session";
 import { seedEvent } from "../helpers/seed";
@@ -138,6 +143,7 @@ test("what each page and save costs, against the baseline", async () => {
       BIG,
       eventSettingsSchema.parse({ ...event, title: `${event.title} ·` }),
       now,
+      CONFIRMED,
     ),
   );
   await hostHere("save: invitation", () =>

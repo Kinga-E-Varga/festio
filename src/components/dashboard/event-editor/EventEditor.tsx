@@ -92,7 +92,12 @@ export function EventEditor({ event, listCount, login }: EventEditorProps) {
           form={form}
           editing={editing("general")}
         />
-        <LinkSection event={event} form={form} editing={editing("link")} />
+        <LinkSection
+          event={event}
+          form={form}
+          editing={editing("link")}
+          emailVerified={login.emailVerified}
+        />
         <GuestsSection
           event={event}
           form={form}

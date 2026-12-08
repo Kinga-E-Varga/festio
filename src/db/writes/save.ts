@@ -15,6 +15,8 @@ export type SaveError =
   | "closeTooLate"
   | "wrongPassword"
   | "notAllowed"
+  /* Leaving Hidden before the host's email is confirmed. */
+  | "unverified"
   /* A host save past the reply cap. */
   | "full"
   /* Too many tries in an hour: a guest's reply (words in `Rsvp`) or any host save. */

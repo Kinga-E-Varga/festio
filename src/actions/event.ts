@@ -16,6 +16,7 @@ import {
   writePrintSettings,
   writeReopen,
 } from "@/db/writes/event";
+import { syncEmailVerified } from "@/db/writes/user";
 import { SaveRefused, type SaveError } from "@/db/writes/save";
 import { hostSave } from "@/actions/host-save";
 import { isPast } from "@/lib/event";
@@ -36,13 +37,19 @@ async function eventForRules(eventId: string): Promise<DashboardEvent> {
   return event;
 }
 
-/** Saves Event settings; on success, the card's new version, and the page is read again. */
+/**
+ * Saves Event settings; on success, the card's new version, and the page is
+ * read again. The save asks Firebase about the email only when it is
+ * leaving Hidden.
+ */
 export async function saveEventSettings(
   eventId: string,
   input: EventSettings,
 ): Promise<ActionResult<{ version: number }, SaveError>> {
   return hostSave(eventSettingsSchema, input, (hostId, data) =>
-    writeEventSettings(hostId, eventId, data, new Date()),
+    writeEventSettings(hostId, eventId, data, new Date(), () =>
+      syncEmailVerified(hostId),
+    ),
   );
 }
 

@@ -125,6 +125,7 @@ async function seedHost(writer: BulkWriter) {
     language: "en",
     joinedAt: momentFromNow(-120),
     terms: { version: TERMS_VERSION, acceptedAt: momentFromNow(-120) },
+    emailVerified: true,
   });
   writer.set(db.doc(paths.user(HOST.uid)), user);
 }

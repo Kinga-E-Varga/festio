@@ -42,13 +42,20 @@ type SessionInput = z.infer<typeof sessionInputSchema>;
 type SessionError = "terms" | "stale" | "failed";
 
 /** A new host's `users` card, with the Terms version they accepted just now. */
-async function createUserCard(uid: string, name: string, language: Language) {
+async function createUserCard(
+  uid: string,
+  name: string,
+  language: Language,
+  emailVerified: boolean,
+) {
   const now = Timestamp.now();
   const card = userSchema.parse({
     name,
     language,
     joinedAt: now,
     terms: { version: TERMS_VERSION, acceptedAt: now },
+    /* Google's email comes confirmed; a password sign-up's doesn't yet. */
+    ...(emailVerified && { emailVerified: true }),
   });
   try {
     await db.doc(paths.user(uid)).create(card);
@@ -86,7 +93,12 @@ export async function startSession(
         decoded.email?.split("@")[0] ||
         "Host"
       ).slice(0, HOST_NAME_MAX);
-      await createUserCard(decoded.uid, name ?? fallback, language);
+      await createUserCard(
+        decoded.uid,
+        name ?? fallback,
+        language,
+        decoded.email_verified === true,
+      );
     }
 
     const expiresIn = SESSION_DAYS * DAY_MS;

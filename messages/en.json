@@ -629,6 +629,7 @@
     "addedByHost": "added by host"
   },
   "Meta": {
+    "authAction": "Your account · Festio",
     "description": "Invitations, replies and everything after.",
     "dashboard": "Dashboard · Festio",
     "event": "{title} · Festio",
@@ -797,6 +798,13 @@
     "emailTaken": "This email already has an account. Sign in, or continue with Google.",
     "tooMany": "Too many tries. Please wait a few minutes and try again.",
     "offline": "No connection. Check your internet and try again.",
+    "forgot": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "resetIntro": "Type your email and we'll send you a link to choose a new password.",
+    "resetSend": "Send the link",
+    "resetSent": "If an account exists for that email, we've sent a link to reset the password. Check your inbox.",
+    "backToSignIn": "Back to sign in",
+    "expired": "This link has expired or was already used.",
     "failed": "Something went wrong. Please try again.",
     "passwordAccount": "This email already has a Festio account with a password. Sign in with your password.",
     "again": "That took a while, so please sign in again."
@@ -818,8 +826,35 @@
     "closeTooLate": "Replies must close by the day before the event.",
     "wrongPassword": "That password isn't right.",
     "notAllowed": "This can't be done for this event.",
+    "unverified": "Confirm your email to share your invitation. We sent you a link; you can send it again from the dashboard.",
     "full": "This event has reached its reply limit. Check for fake replies, or raise Guests invited in Event settings (up to {max}; for more, contact us).",
     "tooMany": "Too many saves in a short time. Please try again in a few minutes."
+  },
+  "VerifyEmail": {
+    "banner": "Check your inbox to confirm your email.",
+    "resend": "Send the link again",
+    "confirmed": "I've confirmed it",
+    "sent": "Sent. You can send it again in a minute.",
+    "notYet": "Not confirmed yet. Check your inbox, or send the link again.",
+    "toShare": "Confirm your email to share your invitation."
+  },
+  "AuthAction": {
+    "verifyTitle": "Confirm your email",
+    "verifyText": "Press the button to confirm this email address is yours.",
+    "verifyTextFor": "Press the button to confirm <b>{email}</b> is yours.",
+    "verifyButton": "Confirm",
+    "confirmedTitle": "Email confirmed",
+    "confirmedText": "Your email is confirmed. You can now share your invitations.",
+    "resetTitle": "Choose a new password",
+    "resetFor": "For {email}",
+    "newPassword": "New password",
+    "savePassword": "Save the new password",
+    "changedTitle": "Password changed",
+    "changedText": "Your password is changed. Sign in with the new one.",
+    "expiredTitle": "This link can't be used",
+    "expiredText": "This link has expired or was already used. Ask for a new one: send the confirmation again from the dashboard, or use Forgot password? on the sign-in page.",
+    "toDashboard": "Go to the dashboard",
+    "toSignIn": "Sign in"
   },
   "Contact": {
     "title": "Contact us",

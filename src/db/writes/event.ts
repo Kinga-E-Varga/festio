@@ -55,17 +55,27 @@ function ownedCard(snap: DocumentSnapshot, hostId: string): EventDoc {
 
 /**
  * Saves Event settings: the rules the form shows, checked again on the
- * event's own clock, then the ten fields and the next version.
+ * event's own clock, then the ten fields and the next version. Leaving
+ * Hidden needs the host's email confirmed: `emailVerified` asks Firebase
+ * (never the `users` card's flag), and only a save leaving Hidden calls it.
  */
 export async function writeEventSettings(
   hostId: string,
   eventId: string,
   input: EventSettings,
   now: Date,
+  emailVerified: () => Promise<boolean>,
 ): Promise<{ version: number }> {
   return db.runTransaction(async (tx) => {
     const { ref, doc } = await ownEvent(tx, hostId, eventId);
     expectVersion(doc, input.version);
+    if (
+      doc.visibility === "hidden" &&
+      input.visibility !== "hidden" &&
+      !(await emailVerified())
+    ) {
+      throw new SaveRefused("unverified");
+    }
     /* Only a leftover is kept once the data is deleted: nothing left to edit. */
 
     /* From the event day on, the date stays put. */

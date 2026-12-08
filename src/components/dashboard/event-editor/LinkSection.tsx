@@ -14,6 +14,7 @@ import {
 } from "@/components/dashboard/event-editor/SettingsCard";
 import { INSET_INPUT } from "@/components/dashboard/event-editor/styles";
 import { ERROR, INFO_SOFT, MINI } from "@/components/dashboard/styles";
+import { ConfirmEmailPrompt } from "@/components/dashboard/VerifyEmail";
 import type { EventForm } from "@/components/dashboard/event-editor/useEventForm";
 import { Icon } from "@/components/icons";
 import { BASE_DOMAIN } from "@/lib/domain";
@@ -79,9 +80,18 @@ interface SectionProps {
   event: DashboardEvent;
   form: EventForm;
   editing: CardEditing;
+  /** Firebase's answer as the page loaded: leaving Hidden needs it. */
+  emailVerified: boolean;
 }
 
-export function LinkSection({ event, form, editing }: SectionProps) {
+export function LinkSection({
+  event,
+  form,
+  editing,
+  emailVerified,
+}: SectionProps) {
+  const tVerify = useTranslations("VerifyEmail");
+  const locked = !emailVerified && event.visibility === "hidden";
   /* The visibility options are shared with the event cards, so is their copy. */
   const tEvent = useTranslations("Event");
   const t = useTranslations("EventEditor");
@@ -173,11 +183,16 @@ export function LinkSection({ event, form, editing }: SectionProps) {
                   checked={values.visibility === id}
                   onPick={() => set.visibility(id)}
                   note={tEvent(`${id}Note`)}
+                  disabled={locked && id !== "hidden"}
                 >
                   {tEvent(id)}
                 </Choice>
               ))}
             </div>
+            {/* Why Public and Protected can't be picked yet. */}
+            {locked ? (
+              <ConfirmEmailPrompt title={tVerify("toShare")} className="mt-2" />
+            ) : null}
             <NoindexNote />
           </EditRow>
 

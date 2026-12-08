@@ -10,22 +10,28 @@ export function Choice({
   checked,
   onPick,
   note,
+  disabled = false,
   children,
 }: {
   name: string;
   checked: boolean;
   onPick: () => void;
+  /** Shown, not pickable. */
+  disabled?: boolean;
   /** Under the words, lined up with them. */
   note?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <label className="flex cursor-pointer flex-col">
+    <label
+      className={`flex flex-col ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+    >
       <span className="flex min-h-input items-center gap-2.5 font-medium text-neutral-800">
         <input
           type="radio"
           name={name}
           checked={checked}
+          disabled={disabled}
           onChange={onPick}
           className="peer sr-only"
         />

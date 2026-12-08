@@ -588,7 +588,7 @@ Steps 1–5 run fully on your machine; the first big handoff is step 6.
    - **`FESTIO_SECRET`** into Secret Manager (dev has a dummy in `.env.development`), and the
      `rateLimits` TTL policy (`firestore.indexes.json`) deployed.
    - **Email verification** needs real email sending, so it can only be finished here:
-     `context/fixes/pending/email-verification.md`. Until then, Google on an unverified
+     `context/fixes/email-verification.md`. Until then, Google on an unverified
      password account drops the password.
    - **Firestore's europe-west4 prices:** `tests/cost/month.ts` uses the US list prices;
      put the real ones in from the console's pricing.
@@ -690,8 +690,13 @@ Work steps 1–5 left open, in the order to build them. Load one at a time
    revocation only on saves and steps that can't be undone, or remember the answer per uid
    for a minute.
 9. **To do — Google on a password account** (with
-   `context/fixes/pending/email-verification.md`). Today a Gmail password account with an
+   `context/fixes/email-verification.md`). Today a Gmail password account with an
    unverified email loses its password on its first Google sign-in (Firebase's rule), and
    the old password then fails as "wrong email or password" with no hint. Once emails are
    verified, check that Google is linked and the password kept. The owner wants purchases
    and sensitive steps to need a verified email.
+   **Built 2026-12-08** (email verification and password reset; leaving Hidden needs a
+   verified email, paying will at step 11). Console set up on `festio-staging` (sender name,
+   custom action URL). **Left to do after the release:** on staging, a real email arrives,
+   its link opens `/auth/action`, then "Continue with Google" on that verified Gmail
+   account keeps the password. Mark done then.
