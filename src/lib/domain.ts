@@ -1,9 +1,13 @@
+/** The live site's domain: the only one search engines may crawl (`app/robots.ts`). */
+export const PRODUCTION_DOMAIN = "festio.eu";
+
 /**
  * Where the app lives: the host app on the base domain, each invitation on
  * its own subdomain (`maria-wedding.festio.eu`). One setting per environment
  * (`festio.eu`, `staging.festio.eu`, `localhost:3000`); prod needs none.
  */
-export const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN ?? "festio.eu";
+export const BASE_DOMAIN =
+  process.env.NEXT_PUBLIC_BASE_DOMAIN ?? PRODUCTION_DOMAIN;
 
 export type Site =
   { kind: "app" } | { kind: "www" } | { kind: "invite"; slug: string };

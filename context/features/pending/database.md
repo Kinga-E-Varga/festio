@@ -570,28 +570,14 @@ Steps 1–5 run fully on your machine; the first big handoff is step 6.
      to the first database created while no free one exists, whatever its name: check
      `freeTier: true` (Firestore Admin API). Run `deploy --only storage` interactively, or
      grant the Storage service agent's Firestore role by hand.
-   - **Live updates for hosts** (see Security rules): the dashboard listens to the host's
-     event cards, the guest list page to its event's replies (`onSnapshot`). Needs the
-     browser signed in to Firebase on every page load (today in memory only, lost on
-     reload), e.g. with a token the server makes from the session cookie. Replaces any
-     server cache of the guest list's replies. Check whether a request the rules refuse is
-     billed.
-   - **Google on a password account:** the emulator can't produce
-     `auth/account-exists-with-different-credential`. Check on the real project that it shows
-     the "sign in with your password" message (`passwordAccount` in `AuthForm.tsx`).
-   - **The login check's cost:** `loadHostId` (`src/db/reads/session.ts`) checks the cookie
-     with Firebase on every host request (`verifySessionCookie(…, true)`, to catch revoked
-     sessions). Measure it; if it's slow, check revocation less often.
-   - **Rate limits' IP:** check which `x-forwarded-for` entry App Hosting adds. Send a fake
-     header, log the raw value. `visitorKey` takes the last one; if that's a proxy's, every
-     guest shares one limit.
-   - **`FESTIO_SECRET`** into Secret Manager (dev has a dummy in `.env.development`), and the
-     `rateLimits` TTL policy (`firestore.indexes.json`) deployed.
-   - **Email verification** needs real email sending, so it can only be finished here:
-     `context/fixes/email-verification.md`. Until then, Google on an unverified
-     password account drops the password.
-   - **Firestore's europe-west4 prices:** `tests/cost/month.ts` uses the US list prices;
-     put the real ones in from the console's pricing.
+   - **Live updates for hosts** (see Security rules): built. The dashboard listens to the
+     host's event cards, the guest list page to its event's replies (`onSnapshot`).
+   - **Checked on staging, all done:** Google on a password account (Do later 9), the
+     login check's cost (Do later 8), the rate limits' IP, `FESTIO_SECRET` in Secret
+     Manager and the `rateLimits` TTL, email verification
+     (`context/fixes/email-verification.md`), europe-west4's prices in `PRICES`, and
+     `public/` files served (`context/fixes/staging-public-files.md`; shown after the
+     next release).
 7. **CI:** on every push to `main` only (see Deploying): lint, build, rules tests,
    `npm test`, `npm run test:app` (page tests) and `npm run cost`, then the deploy to
    `festio-staging`. A cost rise fails until fixed or accepted with

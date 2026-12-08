@@ -1,0 +1,112 @@
+# Every push to `main` (a release): all the checks, then festio-staging gets
+# the same commit: its rules and indexes, then the app, then a smoke check.
+# `develop` runs nothing here: its checks run locally before each commit.
+# A red run: fix it on a branch from `develop`, then release again. Re-run jobs
+# (the run's page) deploys only that run's own commit.
+
+name: Staging
+
+on:
+  push:
+    branches: [main]
+    # A push of notes alone changes nothing deployed.
+    paths-ignore:
+      - "context/**"
+      - ".claude/**"
+      - "**.md"
+
+# One release at a time, never cut short: a later push waits for this one.
+concurrency:
+  group: staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # The emulators run on Java.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # The emulators' own downloads, kept until the Firebase CLI changes.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: emulators-${{ hashFiles('package-lock.json') }}
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run test:rules
+      - run: npm test
+      - run: npm run test:app
+      # Fails on a cost rise: fix it, or accept it with `COST_UPDATE=1 npm run cost`
+      # and commit the new `tests/cost/baseline.json`.
+      - run: npm run cost
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation: no key file
+    env:
+      PROJECT: festio-staging
+      BACKEND: festio-staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # The deploy account `github-deploy`, only for this repo's `main`. Its roles:
+      # firebaserules.admin, datastore.indexAdmin, firebasestorage.viewer,
+      # firebaseapphosting.admin, developerconnect.readTokenAccessor,
+      # serviceusage.serviceUsageConsumer, firebase.analyticsViewer (for
+      # firebase.projects.get), and iam.serviceAccountUser on the backend's
+      # firebase-app-hosting-compute account. No access to the data.
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      # Rules and indexes first: the new code may depend on them, the old code still works with them.
+      - name: Deploy rules and indexes
+        run: npx firebase deploy --only firestore:rules,firestore:indexes,storage --project "$PROJECT" --non-interactive
+
+      # This exact commit, the one just checked; waits until the build is live.
+      - name: Roll out the app
+        run: npx firebase apphosting:rollouts:create "$BACKEND" --git-commit "$GITHUB_SHA" --force --project "$PROJECT" --non-interactive
+
+      # The page tests run Next locally and can't see what App Hosting's build leaves out.
+      # A FAIL line: that file isn't served on staging. Logs: `gcloud logging read` on festio-staging.
+      - name: Smoke check
+        run: |
+          base="https://$(yq '.env[] | select(.variable == "NEXT_PUBLIC_BASE_DOMAIN") | .value' apphosting.staging.yaml)"
+          failed=0
+          expect() {
+            status=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-connrefused "$base$2")
+            if [ "$status" = "$1" ]; then echo "ok   $status $2"; else echo "FAIL $status $2 (expected $1)"; failed=1; fi
+          }
+          expect 200 /festio-lockup.svg
+          expect 200 /modular/cover/wildflower.svg
+          expect 404 /nothing.png
+          exit $failed

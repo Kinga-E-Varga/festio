@@ -1,4 +1,4 @@
-# Current Feature: Staging public files
+# Current Feature: CI and staging deploys
 
 ## Status
 
@@ -6,18 +6,20 @@ Completed
 
 ## Goals
 
-- Files in `public/` (logos, icons, modular covers and drawings) answer 200 on staging, not 404
-- Next.js never traces `public/` into the standalone build: `outputFileTracingExcludes` for every route in `next.config.ts`
-- A local standalone build has no `public/` folder in `standalone/`
-- The dev "Change photo" route (`api/dev/sample-photo`) still works on `npm run dev`
-- An unknown file name (`/nothing.png`) still gets the 404 page
-- `database.md`'s deploy Action plan checks a few `public/` files after each rollout
-- Routes that are never live stay out of live builds: dev tools as `route.dev.ts` (only `npm run dev`), the cost check's `db-count` moved to `api/test/` as `route.testing.ts` (only test builds), through `pageExtensions` in `next.config.ts`
+- A GitHub Action runs on every push to `main` only (`develop` gets nothing in CI): lint, build, `npm run test:rules`, `npm test`, `npm run test:app` and `npm run cost`
+- A push that only changes notes (`context/`, `.claude/`, `.md` files) is skipped (`paths-ignore`)
+- Only when every check passes, the Action starts the `festio-staging` rollout from `main` (App Hosting's automatic rollouts stay off)
+- The same run deploys the Firestore and Storage rules and indexes to `festio-staging`, so rules and code always match
+- After the rollout, a smoke check requests a few `public/` files on the backend (the logo, a modular cover) and fails unless each answers 200; `/nothing.png` still 404
+- GitHub reaches Google Cloud without a key file (Workload Identity Federation), with only the roles the deploys need; the one-time console and GitHub steps written out for the owner
+- A cost rise fails the run until fixed or accepted with `COST_UPDATE=1 npm run cost`
 
 ## Notes
 
-- Spec: `context/fixes/staging-public-files.md` (cause, fix, done-when).
-- Cause: the dev route writes to `public/modular/samples/`, so tracing puts a `public/` with those 6 photos into `.next/standalone/`; App Hosting's adapter skips copying any entry that already exists there, so the rest of `public/` never arrives.
-- Local check: `FESTIO_DIST_DIR=<own folder> NEXT_PRIVATE_STANDALONE=true npx next build`, then look in `<folder>/standalone/`. That build adds its folder to `tsconfig.json`'s `include`: undo it and delete the folder afterwards.
+- Spec: `context/features/pending/database.md` → "Deploying (CI/CD)" and Order step 7.
+- Not part of this: the prod "Deploy to production" button and `festio-prod` (step 12).
+- The emulators need Java, and the tests use the Firebase CLI from `node_modules` (`npx firebase`). Local Node is 24, like the backend.
+- Backend: `festio-staging`, project `festio-staging`, region `europe-west4`, live branch `main`, environment `staging` (`apphosting.yaml` + `apphosting.staging.yaml`). `gcloud` is installed and signed in locally (`gcloud logging read` for the backend's logs).
+- The first push to `main` with the Action is also the release that ships `fix: public files on staging…` (`e74bbb9`, on `develop`, not yet on `main`), so the smoke check proves that fix.
 - Simplify: ran 2026-12-08
-- The staging check comes after `/feature complete` and a release (manual rollout from `main`).
+- Riding along, uncommitted, into this feature's commit: the last close-out (history line, this file's reset), the `database.md` step 6 tidy, and **`src/app/robots.ts` + `PRODUCTION_DOMAIN` in `src/lib/domain.ts`** (`/robots.txt`: `Disallow: /` everywhere but `festio.eu`). `robots.ts` is app code: it goes through this feature's full checks.

@@ -49,6 +49,8 @@ one) — see the comments in `[locale]/layout.tsx` and `invite/[invite]/layout.t
 
 `[locale]/not-found.tsx` — a host page's `notFound()` (`MissingPage`, in the host's language).
 
+`robots.ts` — `/robots.txt`: crawlers kept off every site but the live one (`PRODUCTION_DOMAIN`, `src/lib/domain.ts`).
+
 `global-not-found.tsx` — every 404 of an address no route matches (`experimental.globalNotFound`), outside both root layouts: an invitation subdomain's or the host app's `MissingPage`, in English.
 
 `fonts.ts` — the app-wide `next/font/google` declarations (Work Sans +
@@ -146,5 +148,6 @@ Vitest on its own emulator: `lib/` (plain functions), `writes/` (the saves), `ap
 - `src/components/icons.tsx` — app-wide icons
 - `src/components/MissingPage.tsx` — a page that isn't there, in Festio's look: an invitation link that opens nothing, one no longer available, any other address. Drawn by `NoticeCard.tsx` (the logo over a small card with a title and a line), which the contact page uses too
 - `art/` — Inkscape sources of the drawn art, outside `public/` so they're never served and outside Tailwind's scan: `covers/` (a cover's own, Wildflower's corners) and `drawings/` (the drawings hosts pick, `src/modular/drawings/`). Built into `public/modular/cover/` and `public/modular/drawings/` by `.claude/skills/cover/svg.py`
+- `.github/workflows/staging.yml` — CI, on pushes to `main` only: every check, then `festio-staging` gets the commit (rules, indexes, rollout, smoke check).
 - `scripts/look.mjs` — `npm run look`: measure or screenshot a page of the dev server (Playwright), `context/dev-tools/look.md`
 - Config: `next.config.ts` (no invite rewrite: the proxy routes invitations; one `afterFiles` rewrite sends a missing file name to the 404 page), `tsconfig.json`, `eslint.config.mjs`, `postcss.config.mjs`
