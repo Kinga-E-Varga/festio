@@ -35,7 +35,6 @@ import type { TemplateFont } from "@/types/invitation";
 const notoSerif = Noto_Serif({
   variable: "--font-noto-serif",
   subsets: ["latin", "latin-ext"],
-  weight: ["100", "200", "300", "400", "500", "600"],
   style: ["normal", "italic"],
 });
 
