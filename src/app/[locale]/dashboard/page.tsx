@@ -6,7 +6,7 @@ import { CreateEventCard } from "@/components/dashboard/home/CreateEventCard";
 import { EventsBox } from "@/components/dashboard/home/EventsBox";
 import { NextEventCard } from "@/components/dashboard/home/NextEventCard";
 import { CONTENT_WIDTH, TWO_COLUMNS } from "@/components/dashboard/styles";
-import { homeRows } from "@/lib/event";
+import { homeRows, TODAY_PARTS } from "@/lib/event";
 import { loadHostSummary } from "@/db/reads/dashboard";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,12 +30,7 @@ export default async function DashboardPage() {
        * width is main's, not the column's.
        */}
       <EventPageBar
-        label={format.dateTime(new Date(), {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        })}
+        label={format.dateTime(new Date(), TODAY_PARTS)}
         title={t("greeting", { name: host.name })}
         look="home"
       />

@@ -107,7 +107,8 @@ export async function linkGone(slug: string): Promise<boolean> {
   const link = await slugCard(slug);
   if (!link?.blockedUntil) return false;
   const event = await db.doc(paths.event(link.eventId)).get();
-  return event.get("dataDeleted") === true;
+  /* No card at all: a deleted account took its events, leaving the link blocked. */
+  return !event.exists || event.get("dataDeleted") === true;
 }
 
 /**

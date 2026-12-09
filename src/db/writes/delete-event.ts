@@ -1,4 +1,4 @@
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp, type Transaction } from "firebase-admin/firestore";
 import { db, storage } from "@/db/admin";
 import { paths } from "@/db/paths";
 import { parseCard } from "@/db/reads/parse";
@@ -27,7 +27,7 @@ function eventParts(eventId: string) {
 }
 
 /** The event's Storage folder: every image the host uploaded. Nothing there is fine. */
-async function deleteUploads(eventId: string): Promise<void> {
+export async function deleteUploads(eventId: string): Promise<void> {
   await storage.bucket().deleteFiles({ prefix: `events/${eventId}/` });
 }
 
@@ -79,6 +79,28 @@ export function leftoverEvent(doc: EventDoc): EventDoc {
 }
 
 /**
+ * Blocks a deleted event's link for `SLUG_BLOCK_DAYS`, so an old printed card
+ * never opens a stranger's invitation. Only this event's own link: one freed
+ * and taken since is left alone. Inside the caller's transaction (reads first).
+ */
+export async function blockOwnLink(
+  tx: Transaction,
+  slug: string,
+  eventId: string,
+  now: Date,
+): Promise<void> {
+  const slugRef = db.doc(paths.slug(slug));
+  const data = (await tx.get(slugRef)).data();
+  const link = data && parseCard(slugDocSchema, slugRef.path, data);
+  if (!link || link.eventId === eventId) {
+    tx.set(slugRef, {
+      eventId,
+      blockedUntil: Timestamp.fromDate(addDays(now, SLUG_BLOCK_DAYS)),
+    });
+  }
+}
+
+/**
  * Deletes a past or cancelled event's data. The parts and uploads go first;
  * then, in one transaction, the link is blocked for a while and the card is
  * stripped to its leftover; then the parts once more, for a save that landed
@@ -103,16 +125,7 @@ export async function deleteEventData(
     /* Read again: the card as it is now is the one stripped. */
     const fresh = parseCard(eventSchema, ref.path, (await tx.get(ref)).data());
     if (!fresh) throw new Error(`No readable event card at ${ref.path}.`);
-    const slugRef = db.doc(paths.slug(fresh.slug));
-    const data = (await tx.get(slugRef)).data();
-    const link = data && parseCard(slugDocSchema, slugRef.path, data);
-    /* Only this event's own link is blocked; one freed and taken since is left alone. */
-    if (!link || link.eventId === eventId) {
-      tx.set(slugRef, {
-        eventId,
-        blockedUntil: Timestamp.fromDate(addDays(now, SLUG_BLOCK_DAYS)),
-      });
-    }
+    await blockOwnLink(tx, fresh.slug, eventId, now);
     tx.set(ref, leftoverEvent(fresh));
   });
 

@@ -36,8 +36,13 @@ export function EventPageHeader({
           <PageTabs label={tabs.label} tabs={tabs.items} />
         </div>
       ) : (
-        <div className="mt-6 border-b border-neutral-300" />
+        <TitleRule />
       )}
     </>
   );
+}
+
+/** The rule under a page's title when it has no tabs: Event settings', Settings'. */
+export function TitleRule() {
+  return <div className="mt-6 border-b border-neutral-300" />;
 }

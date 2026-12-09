@@ -3,6 +3,8 @@
  * written; see `context/features/pending/database.md` → Data.
  */
 export const paths = {
+  /** Every host card at once, for a query on them. */
+  users: "users",
   user: (uid: string) => `users/${uid}`,
   events: "events",
   event: (eventId: string) => `events/${eventId}`,

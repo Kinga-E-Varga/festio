@@ -15,6 +15,7 @@ import {
 import { HOST_NAME_MAX } from "@/db/limits";
 import { languageSchema } from "@/db/schemas/common";
 import { userSchema } from "@/db/schemas/user";
+import { DeletionUnfinished, finishIfMarked } from "@/db/writes/account";
 import { redirect } from "@/i18n/navigation";
 import { SESSION_DAYS, TERMS_VERSION } from "@/lib/config";
 import { DAY_MS } from "@/lib/event";
@@ -37,9 +38,10 @@ type SessionInput = z.infer<typeof sessionInputSchema>;
 
 /**
  * Why a session wasn't started: a new account that hasn't accepted the
- * Terms yet, a sign-in too old to trust, or anything else.
+ * Terms yet, a sign-in too old to trust, an account marked for deletion
+ * (now deleted, or still stopped halfway), or anything else.
  */
-type SessionError = "terms" | "stale" | "failed";
+type SessionError = "terms" | "stale" | "failed" | "deleted" | "unfinished";
 
 /** A new host's `users` card, with the Terms version they accepted just now. */
 async function createUserCard(
@@ -82,6 +84,17 @@ export async function startSession(
     const decoded = await auth.verifyIdToken(idToken);
     if (Date.now() / 1000 - decoded.auth_time > FRESH_SIGN_IN_SECONDS) {
       return { success: false, error: "stale" };
+    }
+
+    /* A half-deleted account never gets a session: the fresh sign-in finishes it. */
+    try {
+      if (await finishIfMarked(decoded.uid, new Date())) {
+        return { success: false, error: "deleted" };
+      }
+    } catch (error) {
+      if (!(error instanceof DeletionUnfinished)) throw error;
+      console.error("Finishing an account deletion at sign-in failed", error);
+      return { success: false, error: "unfinished" };
     }
 
     const card = await db.doc(paths.user(decoded.uid)).get();

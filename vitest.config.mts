@@ -3,7 +3,7 @@ import firebaseTest from "./firebase.test.json";
 import { TEST_ENV } from "./tests/setup/config";
 
 /*
- * `npm test` runs this inside its own Firestore emulator (`firebase.test.json`),
+ * `npm test` runs this inside its own Firestore, Storage and Auth emulators (`firebase.test.json`),
  * so the tests never touch the dev emulators or their seed.
  */
 export default defineConfig({
@@ -17,8 +17,8 @@ export default defineConfig({
     fileParallelism: false,
     env: {
       ...TEST_ENV,
-      /* Firestore and Storage run for `npm test`: Auth points where nothing listens, never at the dev emulator. */
-      FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:1",
+      /* Firestore, Storage and Auth run for `npm test`, all on the test emulators, never the dev ones. */
+      FIREBASE_AUTH_EMULATOR_HOST: `127.0.0.1:${firebaseTest.emulators.auth.port}`,
       /* The test Storage emulator, for the event deletions' uploads. */
       FIREBASE_STORAGE_EMULATOR_HOST: `127.0.0.1:${firebaseTest.emulators.storage.port}`,
     },

@@ -17,7 +17,7 @@ interface EventPageBarProps {
   action?: ReactNode;
   /** The page's tabs (Guests' Guest list and Summary); the open one's label goes after its name in the bar. */
   tabs?: PageTab[];
-  /** An event page's, or Home's. */
+  /** An event page's, Home's, or Settings'. */
   look?: keyof typeof LOOKS;
 }
 
@@ -25,7 +25,7 @@ interface EventPageBarProps {
  * How the bar's words and the title run: an event page's the whole width,
  * the bar taking on the title once it scrolls away; Home's capped like the
  * page under them, its date small caps and its greeting larger, the bar
- * keeping to its date.
+ * keeping to its date; Settings' Home's date with an event page's title.
  */
 const LOOKS = {
   event: { width: "full", label: "", title: "page-title", echo: true },
@@ -34,6 +34,12 @@ const LOOKS = {
     label: "eyebrow pl-1 text-neutral-900",
     title: "greeting-title",
     echo: false,
+  },
+  settings: {
+    width: "full",
+    label: "eyebrow pl-1 text-neutral-900",
+    title: "page-title",
+    echo: true,
   },
 } satisfies Record<
   string,

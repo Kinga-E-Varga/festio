@@ -16,7 +16,7 @@
     "test:app": "firebase emulators:exec --config firebase.test.json --only firestore,auth --project demo-festio-test \"vitest run --config vitest.app.config.mts tests/app\"",
     "cost": "firebase emulators:exec --config firebase.test.json --only firestore,auth --project demo-festio-test \"vitest run --config vitest.app.config.mts tests/cost\"",
     "test:rules": "firebase emulators:exec --config firebase.test.json --only firestore,storage --project demo-festio-rules \"vitest run --config vitest.rules.config.mts\"",
-    "test": "firebase emulators:exec --config firebase.test.json --only firestore,storage --project demo-festio-test \"vitest run $TESTS\""
+    "test": "firebase emulators:exec --config firebase.test.json --only firestore,storage,auth --project demo-festio-test \"vitest run $TESTS\""
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

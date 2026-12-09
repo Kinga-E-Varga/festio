@@ -96,7 +96,7 @@
     "home": "Home",
     "billing": "Billing",
     "privacy": "Privacy & data",
-    "settings": "Settings",
+    "settings": "Account settings",
     "logout": "Log out",
     "overview": "Overview",
     "details": "Event settings",
@@ -644,7 +644,19 @@
     "signIn": "Sign in · Festio",
     "signUp": "Create your account · Festio",
     "invited": "You're invited",
-    "contact": "Contact · Festio"
+    "contact": "Contact · Festio",
+    "settings": "Account settings · Festio"
+  },
+  "Settings": {
+    "pageTitle": "Account settings",
+    "cardTitle": "Delete account",
+    "deleteTitle": "Delete everything",
+    "deleteBody": "This deletes your account and every event in it: invitations, replies, guest lists, seating charts and uploaded images. Payment records are kept. This can't be undone.",
+    "activeBody": "You have events that haven't happened yet. Cancel them first, or wait until they have passed:",
+    "deleteButton": "Delete account",
+    "keep": "Keep my account",
+    "confirm": "Delete my account",
+    "deleted": "Your account was deleted."
   },
   "GuestList": {
     "sectionSummary": "Summary",
@@ -828,7 +840,9 @@
     "notAllowed": "This can't be done for this event.",
     "unverified": "Confirm your email to share your invitation. We sent you a link; you can send it again from the dashboard.",
     "full": "This event has reached its reply limit. Check for fake replies, or raise Guests invited in Event settings (up to {max}; for more, contact us).",
-    "tooMany": "Too many saves in a short time. Please try again in a few minutes."
+    "tooMany": "Too many saves in a short time. Please try again in a few minutes.",
+    "activeEvents": "Cancel your upcoming events first, or wait until they have passed.",
+    "unfinished": "We couldn't finish deleting your account. It will finish on its own within a day, or sign in again to finish it now."
   },
   "VerifyEmail": {
     "banner": "Check your inbox to confirm your email.",

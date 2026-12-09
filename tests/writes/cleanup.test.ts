@@ -1,10 +1,11 @@
 import { Timestamp } from "firebase-admin/firestore";
-import { describe, expect, test } from "vitest";
-import { db } from "@/db/admin";
+import { describe, expect, test, vi } from "vitest";
+import { auth, db } from "@/db/admin";
 import { paths } from "@/db/paths";
 import type { JobStatus } from "@/db/schemas/job";
 import { runCleanup } from "@/db/writes/cleanup";
 import { EMPTY_COUNTS, EMPTY_SUMMARY } from "@/lib/guests";
+import { loginGone, newHost } from "../helpers/hosts";
 import { upload, uploaded } from "../helpers/uploads";
 import { createEvent, NOW, storedEvent } from "../helpers/events";
 
@@ -251,5 +252,89 @@ describe("the job's status card", () => {
     const status = await jobStatus();
     expect(status?.failedRuns).toBe(0);
     expect(status?.lastError).toBeUndefined();
+  });
+});
+
+describe("accounts left marked for deletion", () => {
+  test("the job finishes an account left marked", async () => {
+    const uid = await newHost({ marked: true });
+    const { id } = await createEvent({ hostId: uid, date: "2029-01-09" });
+
+    const { accountsDeleted } = await runCleanup(NOW);
+
+    expect(await exists(paths.user(uid))).toBe(false);
+    expect(await exists(paths.event(id))).toBe(false);
+    expect(await loginGone(uid)).toBe(true);
+    expect(accountsDeleted).toBeGreaterThanOrEqual(1);
+    expect((await jobStatus())?.accountsDeleted).toBeGreaterThanOrEqual(1);
+  });
+
+  test("the job leaves unmarked accounts alone", async () => {
+    const uid = await newHost();
+    await runCleanup(NOW);
+    expect(await exists(paths.user(uid))).toBe(true);
+    await expect(auth.getUser(uid)).resolves.toBeDefined();
+  });
+
+  test("one account failing doesn't stop the others", async () => {
+    const hosts = [
+      await newHost({ marked: true }),
+      await newHost({ marked: true }),
+    ];
+    const before = await jobStatus();
+    /* The first of these two logins to be deleted fails, once; any other goes through. */
+    const original = auth.deleteUser.bind(auth);
+    let failed: string | undefined;
+    const spy = vi.spyOn(auth, "deleteUser").mockImplementation(async (uid) => {
+      if (!failed && hosts.includes(uid)) {
+        failed = uid;
+        throw new Error("stopped");
+      }
+      return original(uid);
+    });
+    try {
+      await expect(runCleanup(NOW)).rejects.toThrow();
+    } finally {
+      spy.mockRestore();
+    }
+
+    const bad = failed as string;
+    const good = hosts.find((uid) => uid !== bad) as string;
+    expect(await exists(paths.user(good))).toBe(false);
+    expect(await loginGone(good)).toBe(true);
+    const card = (await db.doc(paths.user(bad)).get()).data();
+    expect(card?.deletingAt).toBeDefined();
+    await expect(auth.getUser(bad)).resolves.toBeDefined();
+    const status = await jobStatus();
+    expect(status?.failedRuns).toBe((before?.failedRuns ?? 0) + 1);
+    expect(status?.lastError?.startsWith(bad)).toBe(true);
+
+    await expect(runCleanup(NOW)).resolves.toBeDefined();
+    expect(await exists(paths.user(bad))).toBe(false);
+    expect(await loginGone(bad)).toBe(true);
+  });
+
+  test("a failed account query still clears the events", async () => {
+    // 2028-10-01 + 60 days is 2028-11-30: well before the 10th of January.
+    const { id } = await createEvent({
+      date: "2028-10-01",
+      timeZone: "Europe/Bucharest",
+    });
+    const before = await jobStatus();
+    const original = db.collection.bind(db);
+    const spy = vi.spyOn(db, "collection").mockImplementation((path) => {
+      if (path === "users") throw new Error("query down");
+      return original(path);
+    });
+    try {
+      await expect(runCleanup(NOW)).rejects.toThrow();
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect((await storedEvent(id)).dataDeleted).toBe(true);
+    const status = await jobStatus();
+    expect(status?.failedRuns).toBe((before?.failedRuns ?? 0) + 1);
+    expect(status?.lastError?.startsWith("the account query")).toBe(true);
   });
 });

@@ -184,6 +184,14 @@ export const DATE_PARTS: Intl.DateTimeFormatOptions = {
   year: "numeric",
 };
 
+/** "Wednesday, 9 December 2026": today's date in the bar of Home and Settings. */
+export const TODAY_PARTS = {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+} as const satisfies Intl.DateTimeFormatOptions;
+
 /** "5 Sept": the day and short month alone, for the event picker. */
 export const PICKER_DATE_PARTS: Intl.DateTimeFormatOptions = {
   day: "numeric",

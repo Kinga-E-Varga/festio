@@ -4,14 +4,17 @@ import { paths } from "@/db/paths";
 import { parseCard, parseSnap } from "@/db/reads/parse";
 import { eventSchema } from "@/db/schemas/event";
 import { jobStatusSchema, type JobStatus } from "@/db/schemas/job";
+import { finishAccountDeletion, markedAccounts } from "@/db/writes/account";
 import { deleteEventData } from "@/db/writes/delete-event";
 import { GUEST_DATA_RETENTION_DAYS } from "@/lib/config";
 import { shiftDay, todayIn } from "@/lib/event";
 
 /*
- * The nightly GDPR cleanup: every event more than GUEST_DATA_RETENTION_DAYS
- * past its date, on its own clock, loses its data (`deleteEventData`).
- * Nothing stored says when: postponing moves it, a new setting applies to all.
+ * The nightly GDPR cleanup, two jobs. Every event more than
+ * GUEST_DATA_RETENTION_DAYS past its date, on its own clock, loses its data
+ * (`deleteEventData`). Nothing stored says when: postponing moves it, a new
+ * setting applies to all. And every account left marked for deletion, because
+ * the host's own delete stopped halfway, is finished (`finishAccountDeletion`).
  */
 
 /** The zone whose day starts first: no event's day is ahead of it. */
@@ -20,7 +23,7 @@ const FURTHEST_AHEAD = "Pacific/Kiritimati";
 /** The longest error message kept on the status card. */
 const ERROR_MAX = 500;
 
-type Failure = { eventId: string; error: unknown };
+type Failure = { id: string; error: unknown };
 
 /** The events to clear now, and the cards that couldn't be judged. */
 type DueEvents = { due: string[]; failures: Failure[] };
@@ -53,7 +56,7 @@ async function dueEvents(now: Date): Promise<DueEvents> {
   for (const card of snap.docs) {
     const event = parseCard(eventSchema, card.ref.path, card.data());
     if (!event) {
-      failures.push({ eventId: card.id, error: new Error("fails its schema") });
+      failures.push({ id: card.id, error: new Error("fails its schema") });
     } else if (isDue(event, now)) {
       due.push(card.id);
     }
@@ -74,6 +77,7 @@ function failureText(where: string, error: unknown): string {
 async function writeStatus(
   now: Date,
   deleted: number,
+  accountsDeleted: number,
   firstError?: string,
 ): Promise<void> {
   const ref = db.doc(paths.job("cleanup"));
@@ -81,50 +85,97 @@ async function writeStatus(
   const at = Timestamp.fromDate(now);
   const status: JobStatus =
     firstError === undefined
-      ? { lastRunAt: at, lastSuccessAt: at, failedRuns: 0, deleted }
+      ? {
+          lastRunAt: at,
+          lastSuccessAt: at,
+          failedRuns: 0,
+          deleted,
+          accountsDeleted,
+        }
       : {
           lastRunAt: at,
           lastSuccessAt: before?.lastSuccessAt,
           failedRuns: (before?.failedRuns ?? 0) + 1,
           lastError: firstError,
           deleted,
+          accountsDeleted,
         };
   await ref.set(status);
 }
 
+/** What one step of the night did: how many it cleared, and what failed. */
+type StepResult = { done: number; failures: Failure[] };
+
 /**
- * One night's run. Each due event goes on its own; one that fails is
- * logged (its ID only) and the rest carry on. The run's status is written,
- * then a run with any failure rejects, so Error Reporting sees it.
+ * The accounts left marked for deletion, each finished on its own. A failed
+ * query is one failure: the events step runs anyway.
  */
-export async function runCleanup(now: Date): Promise<{ deleted: number }> {
+async function finishMarked(now: Date): Promise<StepResult> {
+  let marked: string[];
+  try {
+    marked = await markedAccounts(now);
+  } catch (error) {
+    return { done: 0, failures: [{ id: "the account query", error }] };
+  }
+  const failures: Failure[] = [];
+  let done = 0;
+  for (const uid of marked) {
+    try {
+      await finishAccountDeletion(uid, now);
+      done += 1;
+    } catch (error) {
+      console.error(`Cleanup: account ${uid} failed`, error);
+      failures.push({ id: uid, error });
+    }
+  }
+  return { done, failures };
+}
+
+/** The events past retention, each cleared on its own. A failed query is one failure. */
+async function clearDueEvents(now: Date): Promise<StepResult> {
   let found: DueEvents;
   try {
     found = await dueEvents(now);
   } catch (error) {
-    await writeStatus(now, 0, failureText("the query", error));
-    throw error;
+    return { done: 0, failures: [{ id: "the event query", error }] };
   }
-  const failures = [...found.failures];
-  let deleted = 0;
+  const failures: Failure[] = [...found.failures];
+  let done = 0;
   for (const eventId of found.due) {
     try {
       await deleteEventData(eventId, now);
-      deleted += 1;
+      done += 1;
     } catch (error) {
       console.error(`Cleanup: event ${eventId} failed`, error);
-      failures.push({ eventId, error });
+      failures.push({ id: eventId, error });
     }
   }
+  return { done, failures };
+}
+
+/**
+ * One night's run: the marked accounts, then the events, each step going on
+ * whatever the other did (their events go with them, so accounts first). The
+ * run's status is written, then a run with any failure rejects, so Error
+ * Reporting sees it.
+ */
+export async function runCleanup(
+  now: Date,
+): Promise<{ deleted: number; accountsDeleted: number }> {
+  const accounts = await finishMarked(now);
+  const events = await clearDueEvents(now);
+  const failures = [...accounts.failures, ...events.failures];
   const [first] = failures;
   await writeStatus(
     now,
-    deleted,
-    first && failureText(first.eventId, first.error),
+    events.done,
+    accounts.done,
+    first && failureText(first.id, first.error),
   );
   if (failures.length > 0) {
-    throw new Error(`Cleanup: ${failures.length} events failed`);
+    throw new Error(`Cleanup: ${failures.length} failed`);
   }
-  console.log("cleanup done", { deleted });
-  return { deleted };
+  const result = { deleted: events.done, accountsDeleted: accounts.done };
+  console.log("cleanup done", result);
+  return result;
 }

@@ -195,6 +195,11 @@ export const BUTTON =
 export const BTN_PRIMARY = `${BUTTON} border-accent-800 bg-accent-800 text-neutral-50 hover:border-accent-900 hover:bg-accent-900`;
 /** The outlined action, the main one's fill colour for its edge and words, on the inputs' fill to sit in a row with them. */
 export const BTN_GHOST_LIGHT = `${BUTTON} border-accent-800 bg-neutral-50 text-accent-800 hover:border-accent-950 hover:bg-accent-150 hover:text-accent-950`;
+/** The danger action: a delete, a cancel. */
+export const BTN_DANGER = `${BUTTON} border-danger-800 bg-danger-800 text-neutral-50 hover:border-danger-900 hover:bg-danger-900`;
+/** Its outline pair, its fill's colour for its edge and words: the danger zone's quiet steps (Keep the event, Reopen). */
+export const BTN_DANGER_OUTLINE = `${BUTTON} border-danger-800 bg-neutral-50 text-danger-800 hover:border-danger-900 hover:bg-danger-150 hover:text-danger-900`;
+
 /** The small action's shape, for the prompts on an alert, the row editor and an unknown reply's fixes. */
 export const SMALL_BTN_SHAPE =
   "inline-flex cursor-pointer items-center gap-1.5 rounded-ui border px-3 py-1.5 button-text whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50";
@@ -206,16 +211,15 @@ export const SMALL_BTN_SHAPE =
  */
 const WARN_SOLID =
   "border-warning-700 bg-warning-700 text-warning-150 hover:border-warning-800 hover:bg-warning-800";
-/** …or outlined in it, its edge and words darker when hovered. */
+/** …or outlined in it, its edge a shade lighter, edge and words darker when hovered. */
 const WARN_OUTLINE =
-  "border-warning-700 text-warning-700 hover:border-warning-900 hover:text-warning-900";
+  "border-warning-600 text-warning-700 hover:border-warning-800 hover:text-warning-800";
 /** The pair at full size, for the save confirm… */
 export const BTN_WARN = `${BUTTON} ${WARN_SOLID}`;
 export const BTN_WARN_OUTLINE = `${BUTTON} ${WARN_OUTLINE}`;
 /** …and small, on a warning prompt (`ALERT`). */
 export const SMALL_BTN_WARN_SOLID = `${SMALL_BTN_SHAPE} ${WARN_SOLID}`;
-/** Its edge and hover a shade lighter than the full-size one, on the prompt's pale fill. */
-export const SMALL_BTN_WARN = `${SMALL_BTN_SHAPE} border-warning-600 text-warning-700 hover:border-warning-800 hover:text-warning-800`;
+export const SMALL_BTN_WARN = `${SMALL_BTN_SHAPE} ${WARN_OUTLINE}`;
 
 /** The quiet icon-only actions at the end of a row; a `data-tip` gives one its quick label. */
 const ICON_BASE =

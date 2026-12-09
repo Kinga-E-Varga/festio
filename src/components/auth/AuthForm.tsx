@@ -10,10 +10,12 @@ import {
   type UserCredential,
 } from "firebase/auth";
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useState, type ComponentProps } from "react";
 import { useForm } from "react-hook-form";
 import { startSession } from "@/actions/auth";
 import {
+  ALERT,
   LINK_TEXT,
   BTN_GHOST_LIGHT,
   BTN_PRIMARY,
@@ -25,6 +27,7 @@ import { AuthTitle, Field } from "@/components/auth/AuthShell";
 import { ForgotPassword } from "@/components/auth/ForgotPassword";
 import { ACCOUNT_PASSWORD_MIN, HOST_NAME_MAX } from "@/db/limits";
 import { Link, useRouter } from "@/i18n/navigation";
+import { ACCOUNT_EXITS, leaveAccount } from "@/lib/account-exit";
 import { EMAIL_PATTERN, problemOf, type Problem } from "@/lib/auth-problems";
 import { sendVerificationTo } from "@/lib/email-actions";
 import { clientAuth } from "@/lib/firebase-client";
@@ -63,9 +66,12 @@ function TermsBox(props: ComponentProps<"input">) {
  */
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const t = useTranslations("Auth");
+  const tError = useTranslations("SaveErrors");
   const language = useLocale() as Language;
   const router = useRouter();
   const signUp = mode === "sign-up";
+  /* Sent here by an account deletion that stopped halfway: what happens next. */
+  const unfinished = useSearchParams().has(ACCOUNT_EXITS.unfinished.mark);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
   /* A Google sign-in with no account yet, waiting for the Terms. */
@@ -116,6 +122,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     if (result.success) {
       await signOut(clientAuth());
       router.replace("/dashboard");
+      return true;
+    }
+    /* An account marked for deletion: signing in finished it (or stopped again). A full load, so nothing of it stays in the tab. */
+    if (result.error === "deleted" || result.error === "unfinished") {
+      await signOut(clientAuth());
+      leaveAccount(result.error, language);
       return true;
     }
     /* "stale": the sign-in is too old to trust (a Terms step left open), so start over. */
@@ -212,6 +224,11 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     <>
       {title}
       <div className="flex flex-col gap-5">
+        {unfinished ? (
+          <p role="status" className={ALERT}>
+            {tError("unfinished")}
+          </p>
+        ) : null}
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           {signUp ? (
             <Field

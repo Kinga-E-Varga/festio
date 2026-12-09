@@ -90,8 +90,13 @@ jobs:
       # Storage bucket (without it the rules deploy says Storage isn't set up).
       # For the Cloud Functions: cloudfunctions.developer, cloudscheduler.admin,
       # artifactregistry.reader (the image cleanup check), firebaseextensions.viewer
-      # (the deploy's extensions check); iam.serviceAccountUser on festio-functions,
-      # the account the functions run as (functions/src/index.ts).
+      # (the deploy's extensions check); iam.serviceAccountUser on festio-functions
+      # (the account the functions run as, functions/src/index.ts), on the default
+      # …-compute account (Cloud Build builds the functions as it) and on
+      # <project>@appspot.gserviceaccount.com (the CLI checks it before every
+      # functions deploy). The functions' own account, festio-functions, needs
+      # firebaseauth.admin on the project (the nightly job deletes the logins of
+      # accounts left marked for deletion).
       # No access to the data.
       - uses: google-github-actions/auth@v2
         with:

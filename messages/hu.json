@@ -96,7 +96,7 @@
     "home": "Kezdőlap",
     "billing": "Számlázás",
     "privacy": "Adatvédelem",
-    "settings": "Beállítások",
+    "settings": "Fiókbeállítások",
     "logout": "Kijelentkezés",
     "overview": "Áttekintés",
     "details": "Esemény beállításai",
@@ -644,7 +644,19 @@
     "signIn": "Bejelentkezés · Festio",
     "signUp": "Fiók létrehozása · Festio",
     "invited": "Meghívót kaptál",
-    "contact": "Kapcsolat · Festio"
+    "contact": "Kapcsolat · Festio",
+    "settings": "Fiókbeállítások · Festio"
+  },
+  "Settings": {
+    "pageTitle": "Fiókbeállítások",
+    "cardTitle": "Fiók törlése",
+    "deleteTitle": "Minden törlése",
+    "deleteBody": "Ez törli a fiókodat és minden eseményét: a meghívókat, a válaszokat, a vendéglistákat, az ültetési rendeket és a feltöltött képeket. A fizetési adatok megmaradnak. Ez nem vonható vissza.",
+    "activeBody": "Vannak eseményeid, amelyek még nem történtek meg. Előbb mondd le őket, vagy várd meg, amíg elmúlnak:",
+    "deleteButton": "Fiók törlése",
+    "keep": "Megtartom a fiókomat",
+    "confirm": "Fiókom törlése",
+    "deleted": "A fiókodat töröltük."
   },
   "GuestList": {
     "sectionSummary": "Összegzés",
@@ -828,7 +840,9 @@
     "notAllowed": "Ez ennél az eseménynél nem lehetséges.",
     "unverified": "Erősítsd meg az e-mail-címed, hogy megoszthasd a meghívót. Küldtünk egy linket; a vezérlőpultról újra elküldheted.",
     "full": "Az esemény elérte a válaszok felső határát. Nézd meg, nincsenek-e hamis válaszok, vagy emeld meg a meghívott vendégek számát az Esemény beállításaiban (legfeljebb {max}; ennél többhöz írj nekünk).",
-    "tooMany": "Túl sok mentés rövid idő alatt. Kérjük, próbáld újra néhány perc múlva."
+    "tooMany": "Túl sok mentés rövid idő alatt. Kérjük, próbáld újra néhány perc múlva.",
+    "activeEvents": "Először mondd le a közelgő eseményeidet, vagy várd meg, amíg lezajlanak.",
+    "unfinished": "Nem sikerült befejeznünk a fiókod törlését. Egy napon belül magától befejeződik, vagy jelentkezz be újra, hogy most fejeződjön be."
   },
   "VerifyEmail": {
     "banner": "Nézd meg a postafiókodat, és erősítsd meg az e-mail-címed.",

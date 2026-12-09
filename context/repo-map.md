@@ -34,6 +34,7 @@ one) — see the comments in `[locale]/layout.tsx` and `invite/[invite]/layout.t
 | `[locale]/dashboard/events/[id]/details/page.tsx` | Event editor (Event details)                                                                                                                    |
 | `[locale]/dashboard/events/[id]/guests/page.tsx`  | Event guest list                                                                                                                                |
 | `[locale]/dashboard/events/[id]/report/page.tsx`  | Draft: report a flood of unexpected replies                                                                                                     |
+| `[locale]/dashboard/settings/page.tsx`            | Settings: the account's own page, Home's date over its title; for now only Delete account                                                       |
 | `[locale]/sign-in/page.tsx`, `sign-up/page.tsx`   | Sign in / sign up (`AuthPage`); signed in, they go to the dashboard                                                                             |
 | `[locale]/auth/action/page.tsx`                   | Where Firebase's email links open (console's custom action URL): confirm the email, or a new password (`AuthAction`); follows the link's `lang` |
 | `[locale]/contact/page.tsx`                       | Contact: a "coming soon" notice until the form (`features/pending/contact-page.md`)                                                             |
@@ -105,7 +106,7 @@ Geometry (`.sheet`, `.sheet-view`, `.leaf`, `.flip`, `.fold`, `.sheet-form`) liv
 
 ## Auth — `src/components/auth/`, `src/actions/auth.ts`, `src/lib/reauth.ts`
 
-- `AuthPage.tsx` — the sign-in and sign-up pages' card, in `AuthShell.tsx` (the logo over one card; `AuthTitle`; `Field`, a form field of the auth cards). `AuthForm.tsx` — email + password and Google, the Terms step for a new Google account, Forgot password? (`ForgotPassword.tsx`). `AuthAction.tsx` — `/auth/action`'s card: confirm the email on a press, or a new password; `ExpiredCard` for a link that can't be used.
+- `AuthPage.tsx` — the sign-in and sign-up pages' card, in `AuthShell.tsx` (the logo over one card; `AuthTitle`; `Field`, a form field of the auth cards). `AuthForm.tsx` — email + password and Google, the Terms step for a new Google account, Forgot password? (`ForgotPassword.tsx`); on sign-in, `?deleteUnfinished` (`DELETE_UNFINISHED_PARAM`) shows that an account deletion stopped halfway. `AuthAction.tsx` — `/auth/action`'s card: confirm the email on a press, or a new password; `ExpiredCard` for a link that can't be used.
 - `src/lib/auth-problems.ts` — Firebase's errors as the host's problem (`problemOf`), `EMAIL_PATTERN`. `src/lib/email-actions.ts` — the emails sent from the browser (confirm, reset); `email-resend.ts` — the signed-in host's resend (signs the tab in, loads Firestore). `src/actions/email.ts` — `confirmEmail` (asks Firebase, sets the `users` card's `emailVerified`).
 - `src/actions/auth.ts` — `startSession` (ID token → `users` card if new → `__session` cookie), `signOut`.
 - The browser signs in through `src/lib/firebase-client.ts` (auth only; Firestore for live updates is `firebase-live.ts`), in memory only; the cookie keeps the host signed in.
@@ -122,11 +123,13 @@ Host actions go through `host-save.ts` (`hostSave`: signed in, within the accoun
 - `host.ts` — `markRepliesSeen` (sets `lastVisit`), `loadLatestReplies` (the side panel's latest replies, when it opens).
 - `auth.ts` — see Auth.
 - `email.ts` — `confirmEmail`, see Auth.
+- `account.ts` — `deleteAccount` (a fresh sign-in, then `deleteOwnAccount`; ends the session; `unfinished` when it stopped halfway).
 - `guest.ts` — the guest's own, no sign-in: `unlockInvitation` (a Protected password → the `unlock-<slug>` cookie), `sendReply` (the reply, checked in `writeGuestReply`).
 
 ## Landing — `src/components/landing/`
 
 - `LandingHeader.tsx` — the landing page's dark top bar (`TOP_BAR`), once a copy of the dashboard's phone top bar: bell, cart and account, each opening `HeaderPopover.tsx` (what the dashboard's side panel shows for it, in a box under the icon), and Dashboard. Signed out, a Sign in button instead.
+- `AccountDeletedToast.tsx` — "Your account was deleted." once, from `?accountDeleted` (`ACCOUNT_DELETED_PARAM`), set by Settings.
 - `SiteFooter.tsx` — the site footer (links, search, language switcher); the landing page only, dashboards have none.
 
 ## Lib — `src/lib/`
@@ -148,7 +151,7 @@ Vitest on its own emulator: `lib/` (plain functions), `writes/` (the saves), `ap
 - `src/components/icons.tsx` — app-wide icons
 - `src/components/MissingPage.tsx` — a page that isn't there, in Festio's look: an invitation link that opens nothing, one no longer available, any other address. Drawn by `NoticeCard.tsx` (the logo over a small card with a title and a line), which the contact page uses too
 - `art/` — Inkscape sources of the drawn art, outside `public/` so they're never served and outside Tailwind's scan: `covers/` (a cover's own, Wildflower's corners) and `drawings/` (the drawings hosts pick, `src/modular/drawings/`). Built into `public/modular/cover/` and `public/modular/drawings/` by `.claude/skills/cover/svg.py`
-- `functions/` — the Cloud Functions, their own package (`npm ci --prefix functions` once). `src/index.ts` only wraps work in `src/db/writes/`: `nightlyCleanup`, 03:00 Bucharest time, `europe-west4`, runs `runCleanup` as its own account `festio-functions` (Firestore `datastore.user`, `storage.objectAdmin` on the bucket only). `npm run build:functions` type-checks it and bundles it with esbuild into `lib/` (git-ignored); `firebase deploy` builds it first. The Functions emulator loads it with `npm run emulators`, but a timed function never fires there: the tests call `runCleanup` directly. **`firebase-admin` is in both `package.json` files** (the root's for the app and tests, `functions/`'s for the deployed bundle): upgrade both together (`tests/lib/functions-deps.test.ts` fails if they differ).
+- `functions/` — the Cloud Functions, their own package (`npm ci --prefix functions` once). `src/index.ts` only wraps work in `src/db/writes/`: `nightlyCleanup`, 03:00 Bucharest time, `europe-west4`, runs `runCleanup` as its own account `festio-functions` (Firestore `datastore.user`, `firebaseauth.admin` to delete the logins of marked accounts, `storage.objectAdmin` on the bucket only). `npm run build:functions` type-checks it and bundles it with esbuild into `lib/` (git-ignored); `firebase deploy` builds it first. The Functions emulator loads it with `npm run emulators`, but a timed function never fires there: the tests call `runCleanup` directly. **`firebase-admin` is in both `package.json` files** (the root's for the app and tests, `functions/`'s for the deployed bundle): upgrade both together (`tests/lib/functions-deps.test.ts` fails if they differ).
 - `.github/workflows/staging.yml` — CI, on pushes to `main` only: every check, then `festio-staging` gets the commit (rules, indexes, functions, rollout, smoke check).
 - `scripts/look.mjs` — `npm run look`: measure or screenshot a page of the dev server (Playwright), `context/dev-tools/look.md`
 - Config: `next.config.ts` (no invite rewrite: the proxy routes invitations; one `afterFiles` rewrite sends a missing file name to the 404 page), `tsconfig.json`, `eslint.config.mjs`, `postcss.config.mjs`

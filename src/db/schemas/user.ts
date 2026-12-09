@@ -18,6 +18,11 @@ export const userSchema = z.object({
    * Only the dashboard's banner reads it; leaving Hidden asks Firebase itself.
    */
   emailVerified: z.literal(true).optional(),
+  /**
+   * The host asked to delete the account at this moment. The card goes last,
+   * so while it is here the deletion isn't finished.
+   */
+  deletingAt: momentSchema.optional(),
   /** Proof of the DPA; a new version can be asked for again. */
   terms: z.object({ version: z.string().min(1), acceptedAt: momentSchema }),
 });

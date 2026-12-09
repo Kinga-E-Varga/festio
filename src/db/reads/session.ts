@@ -49,7 +49,7 @@ export const loadHostId = cache(() => sessionUid(false));
 export const loadActiveHostId = cache(() => sessionUid(true));
 
 /** Signed out, to sign-in instead. */
-async function toSignIn(): Promise<never> {
+export async function toSignIn(): Promise<never> {
   return redirect({ href: "/sign-in", locale: await getLocale() });
 }
 

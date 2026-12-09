@@ -597,7 +597,7 @@ Steps 1–5 run fully on your machine; the first big handoff is step 6.
    see what App Hosting's build leaves out (`context/fixes/staging-public-files.md`).
 8. **GDPR cleanup**, in two features, each its own branch and release:
 
-   **8a. The nightly deletion job** (first; the GDPR promise that must exist before `festio-prod`).
+   **8a. Done (`feat: the nightly GDPR cleanup job`, released 2026-12-09) — the nightly deletion job** (first; the GDPR promise that must exist before `festio-prod`).
    - The job reuses `src/db/writes/`. Move the rules that live only in the actions today
      (past, cancelled: `eventForRules` in `src/actions/event.ts`, the last `hostEvent` reads
      in an action) into the writes, so the job gets them too, with one "past" on the
@@ -626,10 +626,12 @@ Steps 1–5 run fully on your machine; the first big handoff is step 6.
     real data: the cleanup job's missed-nights alert is live (the admin console, or a
     Monitoring alert if it isn't ready).
     - **Set up like staging (2026-12-09), same commands:** the `festio-functions` account
-      (`datastore.user` on the project, `storage.objectAdmin` on the Storage bucket only);
+      (`datastore.user` and `firebaseauth.admin` on the project, `storage.objectAdmin` on the Storage bucket only);
       `github-deploy` gets `cloudfunctions.developer`, `cloudscheduler.admin`,
       `artifactregistry.reader`, `firebaseextensions.viewer` and Service Account User on
-      `festio-functions` (never on the default `…-compute` account). Deploy the indexes
+      `festio-functions` (they run as it), on the default `…-compute` account (Cloud Build
+      builds them as it) and on `<project>@appspot.gserviceaccount.com` (the CLI checks it
+      before every functions deploy). The functions themselves never run as `…-compute`. Deploy the indexes
       before the function, or its first runs fail on the missing index. Image cleanup: 1 day.
     - **Firebase CLI pitfalls met on staging:** a function's `serviceAccount` must be the
       full email (the `name@` shorthand reaches Cloud Scheduler as it is: 400 "invalid

@@ -96,7 +96,7 @@
     "home": "Acasă",
     "billing": "Facturare",
     "privacy": "Confidențialitate",
-    "settings": "Setări",
+    "settings": "Setările contului",
     "logout": "Deconectare",
     "overview": "Prezentare",
     "details": "Setări eveniment",
@@ -644,7 +644,19 @@
     "signIn": "Autentificare · Festio",
     "signUp": "Creează-ți contul · Festio",
     "invited": "Ai primit o invitație",
-    "contact": "Contact · Festio"
+    "contact": "Contact · Festio",
+    "settings": "Setările contului · Festio"
+  },
+  "Settings": {
+    "pageTitle": "Setările contului",
+    "cardTitle": "Șterge contul",
+    "deleteTitle": "Șterge tot",
+    "deleteBody": "Aceasta șterge contul tău și toate evenimentele din el: invitații, răspunsuri, liste de invitați, planuri de așezare și imagini încărcate. Evidența plăților se păstrează. Nu se poate anula.",
+    "activeBody": "Ai evenimente care încă nu au avut loc. Anulează-le mai întâi sau așteaptă până trec:",
+    "deleteButton": "Șterge contul",
+    "keep": "Păstrează contul",
+    "confirm": "Șterge-mi contul",
+    "deleted": "Contul tău a fost șters."
   },
   "GuestList": {
     "sectionSummary": "Rezumat",
@@ -828,7 +840,9 @@
     "notAllowed": "Acest lucru nu se poate face pentru acest eveniment.",
     "unverified": "Confirmă-ți adresa de email ca să poți distribui invitația. Ți-am trimis un link; îl poți retrimite din panou.",
     "full": "Evenimentul a atins limita de răspunsuri. Verifică dacă sunt răspunsuri false sau mărește numărul de invitați în Setările evenimentului (până la {max}; pentru mai mult, contactează-ne).",
-    "tooMany": "Prea multe salvări într-un timp scurt. Te rugăm să încerci din nou în câteva minute."
+    "tooMany": "Prea multe salvări într-un timp scurt. Te rugăm să încerci din nou în câteva minute.",
+    "activeEvents": "Anulează mai întâi evenimentele viitoare sau așteaptă până după ce au trecut.",
+    "unfinished": "Nu am putut termina ștergerea contului. Se va termina singură în cel mult o zi, sau conectează-te din nou ca să se termine acum."
   },
   "VerifyEmail": {
     "banner": "Verifică-ți căsuța de email ca să-ți confirmi adresa.",

@@ -4,7 +4,12 @@ import { auth, db } from "@/db/admin";
 import { paths } from "@/db/paths";
 import { parseCard } from "@/db/reads/parse";
 import { userSchema } from "@/db/schemas/user";
-import { requireHostId } from "@/db/reads/session";
+import {
+  loadActiveHostId,
+  loadHostId,
+  requireHostId,
+  toSignIn,
+} from "@/db/reads/session";
 
 export interface Host {
   id: string;
@@ -26,14 +31,14 @@ export function initials(name: string): string {
     .join("");
 }
 
-export const loadHost = cache(async (): Promise<Host> => {
+/** The signed-in host, or null: signed out, or a session whose `users` card is gone (a deleted account's). */
+export const loadHostOrNull = cache(async (): Promise<Host | null> => {
   await connection();
-  const uid = await requireHostId();
+  const uid = await loadHostId();
+  if (!uid) return null;
   const snapshot = await db.doc(paths.user(uid)).get();
   const user = parseCard(userSchema, paths.user(uid), snapshot.data());
-  /* Signing in creates the card, so a signed-in host without one is a data problem. */
-  if (!user)
-    throw new Error(`Signed in as ${uid}, but no readable users card.`);
+  if (!user) return null;
   return {
     id: uid,
     name: user.name,
@@ -42,6 +47,20 @@ export const loadHost = cache(async (): Promise<Host> => {
     emailVerified: user.emailVerified === true,
   };
 });
+
+/**
+ * The signed-in host for a page. No session, or one whose login is gone (a
+ * deleted account's copied cookie): to sign-in. A live login without a
+ * readable card is a data problem: an error, never a loop with sign-in,
+ * which sends a live login straight back here.
+ */
+export async function loadHost(): Promise<Host> {
+  const host = await loadHostOrNull();
+  if (host) return host;
+  const uid = await loadActiveHostId();
+  if (uid) throw new Error(`Signed in as ${uid}, but no readable users card.`);
+  return toSignIn();
+}
 
 /**
  * How the host signs in: their email, whether they have a password (else
@@ -56,7 +75,16 @@ export interface HostLogin {
 /** The signed-in host's login, so a step that asks "is it you?" knows which way to ask. */
 export const loadHostLogin = cache(async (): Promise<HostLogin> => {
   await connection();
-  const user = await auth.getUser(await requireHostId());
+  let user;
+  try {
+    user = await auth.getUser(await requireHostId());
+  } catch (error) {
+    /* The login is gone but the card isn't yet: a deletion in progress. */
+    if ((error as { code?: string }).code === "auth/user-not-found") {
+      return toSignIn();
+    }
+    throw error;
+  }
   return {
     email: user.email ?? "",
     password: user.providerData.some(

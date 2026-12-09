@@ -24,7 +24,11 @@ export type SaveError =
   /* A guest's reply only: their words are in `Rsvp`, not `SaveErrors`. */
   | "locked"
   | "closed"
-  | "paused";
+  | "paused"
+  /* Deleting the account: an event that is neither past nor cancelled. */
+  | "activeEvents"
+  /* Account deletion started, then stopped: the action's only. */
+  | "unfinished";
 
 /** Thrown inside a save to stop it with a reason; nothing it was about to write is written. */
 export class SaveRefused extends Error {

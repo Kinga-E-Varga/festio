@@ -8,7 +8,7 @@ import {
   useConfirmIdentity,
 } from "@/components/dashboard/event-editor/ConfirmPassword";
 import { RollOut } from "@/components/dashboard/event-editor/RollOut";
-import { BTN_DANGER } from "@/components/dashboard/event-editor/styles";
+import { BTN_DANGER } from "@/components/dashboard/styles";
 import { ButtonIcon } from "@/components/icons";
 import type { HostLogin } from "@/db/reads/host";
 
