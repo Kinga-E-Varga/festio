@@ -10,12 +10,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "look": "node scripts/look.mjs",
-    "emulators": "firebase emulators:exec --ui \"npm run seed -- --stay\"",
+    "emulators": "npm run build:functions && firebase emulators:exec --ui \"npm run seed -- --stay\"",
+    "build:functions": "tsc -p functions --noEmit && esbuild functions/src/index.ts --bundle --platform=node --format=cjs --target=node24 --outfile=functions/lib/index.js --external:firebase-admin --external:firebase-functions --log-level=warning",
     "seed": "node --env-file=.env.development --import tsx seed/index.ts",
     "test:app": "firebase emulators:exec --config firebase.test.json --only firestore,auth --project demo-festio-test \"vitest run --config vitest.app.config.mts tests/app\"",
     "cost": "firebase emulators:exec --config firebase.test.json --only firestore,auth --project demo-festio-test \"vitest run --config vitest.app.config.mts tests/cost\"",
     "test:rules": "firebase emulators:exec --config firebase.test.json --only firestore,storage --project demo-festio-rules \"vitest run --config vitest.rules.config.mts\"",
-    "test": "firebase emulators:exec --config firebase.test.json --only firestore --project demo-festio-test \"vitest run $TESTS\""
+    "test": "firebase emulators:exec --config firebase.test.json --only firestore,storage --project demo-festio-test \"vitest run $TESTS\""
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -37,6 +38,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
     "firebase-tools": "^15.34.1",

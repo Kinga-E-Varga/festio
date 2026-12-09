@@ -419,6 +419,17 @@ export function todayIn(timeZone: string, now: Date): string {
 }
 
 /**
+ * True once the event's day has passed on its own clock: the saves' "past",
+ * agreeing with `isPast` (the countdown the cards read).
+ */
+export function pastOn(
+  event: { date: string; timeZone: string },
+  now: Date,
+): boolean {
+  return todayIn(event.timeZone, now) > event.date;
+}
+
+/**
  * How far `to` is from `now`, in the unit a person would say it in: minutes
  * within the hour, hours within two days, days within two weeks, then weeks.
  * Negative is in the past.

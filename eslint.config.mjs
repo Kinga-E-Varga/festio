@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The Cloud Functions' bundle, built from src/.
+    "functions/lib/**",
     // Archived features, not part of the app.
     "archived/**",
     // Specs, plans and design prototypes, not part of the app.

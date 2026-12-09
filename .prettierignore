@@ -14,3 +14,6 @@ context/reviews/
 
 # archived features — left as they were
 archived/
+
+# The Cloud Functions bundle, built from src/
+functions/lib/

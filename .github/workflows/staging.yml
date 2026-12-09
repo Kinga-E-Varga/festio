@@ -1,5 +1,6 @@
 # Every push to `main` (a release): all the checks, then festio-staging gets
-# the same commit: its rules and indexes, then the app, then a smoke check.
+# the same commit: its rules and indexes, its functions, then the app, then a
+# smoke check.
 # `develop` runs nothing here: its checks run locally before each commit.
 # A red run: fix it on a branch from `develop`, then release again. Re-run jobs
 # (the run's page) deploys only that run's own commit.
@@ -48,8 +49,10 @@ jobs:
           key: emulators-${{ hashFiles('package-lock.json') }}
 
       - run: npm ci
+      - run: npm ci --prefix functions
       - run: npm run lint
       - run: npm run build
+      - run: npm run build:functions
       - run: npm run test:rules
       - run: npm test
       - run: npm run test:app
@@ -76,13 +79,20 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: npm ci --prefix functions
 
       # The deploy account `github-deploy`, only for this repo's `main`. Its roles:
       # firebaserules.admin, datastore.indexAdmin, firebasestorage.viewer,
       # firebaseapphosting.admin, developerconnect.readTokenAccessor,
       # serviceusage.serviceUsageConsumer, firebase.analyticsViewer (for
-      # firebase.projects.get), and iam.serviceAccountUser on the backend's
-      # firebase-app-hosting-compute account. No access to the data.
+      # firebase.projects.get); iam.serviceAccountUser on the backend's
+      # firebase-app-hosting-compute account; storage.bucketViewer on the
+      # Storage bucket (without it the rules deploy says Storage isn't set up).
+      # For the Cloud Functions: cloudfunctions.developer, cloudscheduler.admin,
+      # artifactregistry.reader (the image cleanup check), firebaseextensions.viewer
+      # (the deploy's extensions check); iam.serviceAccountUser on festio-functions,
+      # the account the functions run as (functions/src/index.ts).
+      # No access to the data.
       - uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
@@ -91,6 +101,11 @@ jobs:
       # Rules and indexes first: the new code may depend on them, the old code still works with them.
       - name: Deploy rules and indexes
         run: npx firebase deploy --only firestore:rules,firestore:indexes,storage --project "$PROJECT" --non-interactive
+
+      # The nightly cleanup and any other function; `predeploy` (firebase.json) builds the bundle.
+      # `--force`: no question about Artifact Registry's cleanup policy.
+      - name: Deploy functions
+        run: npx firebase deploy --only functions --force --project "$PROJECT" --non-interactive
 
       # This exact commit, the one just checked; waits until the build is live.
       - name: Roll out the app

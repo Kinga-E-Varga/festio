@@ -1,4 +1,5 @@
 import { defineConfig } from "vitest/config";
+import firebaseTest from "./firebase.test.json";
 import { TEST_ENV } from "./tests/setup/config";
 
 /*
@@ -16,8 +17,10 @@ export default defineConfig({
     fileParallelism: false,
     env: {
       ...TEST_ENV,
-      /* Only Firestore runs for `npm test`: Auth points where nothing listens, never at the dev emulator. */
+      /* Firestore and Storage run for `npm test`: Auth points where nothing listens, never at the dev emulator. */
       FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:1",
+      /* The test Storage emulator, for the event deletions' uploads. */
+      FIREBASE_STORAGE_EMULATOR_HOST: `127.0.0.1:${firebaseTest.emulators.storage.port}`,
     },
   },
 });

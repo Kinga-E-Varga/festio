@@ -17,4 +17,6 @@ export const paths = {
   slug: (slug: string) => `slugs/${slug}`,
   payments: "payments",
   rateLimit: (key: string) => `rateLimits/${key}`,
+  /** A scheduled job's status card, e.g. `jobs/cleanup`. */
+  job: (name: string) => `jobs/${name}`,
 };

@@ -5,8 +5,10 @@ import { parseCard } from "@/db/reads/parse";
 import { eventSchema, type EventDoc } from "@/db/schemas/event";
 import { slugDocSchema } from "@/db/schemas/slug";
 import { SLUG_BLOCK_DAYS } from "@/lib/config";
-import { addDays } from "@/lib/event";
+import { addDays, pastOn } from "@/lib/event";
 import { EMPTY_COUNTS, EMPTY_SUMMARY } from "@/lib/guests";
+import { readOwnEvent } from "@/db/writes/event";
+import { SaveRefused } from "@/db/writes/save";
 
 /*
  * Deleting an event's data: the host's Delete now, and later the nightly
@@ -29,10 +31,19 @@ async function deleteUploads(eventId: string): Promise<void> {
   await storage.bucket().deleteFiles({ prefix: `events/${eventId}/` });
 }
 
+/** The parts and the uploads. Each goes on its own and can be run again, so all at once. */
+async function deleteParts(eventId: string): Promise<void> {
+  await Promise.all([
+    ...eventParts(eventId).map((part) => db.recursiveDelete(part)),
+    deleteUploads(eventId),
+  ]);
+}
+
 /**
  * What stays of an event card once its data is gone: enough to show it among
- * the host's past events. No guest data, password, questions, counts,
- * summary, print settings or cancel message.
+ * the host's past events, with how many came and when it was cancelled. No
+ * guest data, password, questions, other counts, summary, print settings or
+ * cancel message.
  */
 export function leftoverEvent(doc: EventDoc): EventDoc {
   return {
@@ -49,8 +60,14 @@ export function leftoverEvent(doc: EventDoc): EventDoc {
     package: doc.package,
     templateId: doc.templateId,
     questions: [],
-    counts: EMPTY_COUNTS,
+    /* Plain totals, no one in them; the rest were things to act on. */
+    counts: {
+      ...EMPTY_COUNTS,
+      coming: doc.counts.coming,
+      notComing: doc.counts.notComing,
+    },
     summary: EMPTY_SUMMARY,
+    ...(doc.cancelled && { cancelled: { message: "", at: doc.cancelled.at } }),
     dataDeleted: true,
     version: doc.version,
     /* Its replies and list are deleted with it. */
@@ -62,11 +79,12 @@ export function leftoverEvent(doc: EventDoc): EventDoc {
 }
 
 /**
- * Deletes a past or cancelled event's data. The parts go first, then the
- * uploads; **last**, in one transaction, the link is blocked for a while and
- * the card is stripped to its leftover. Stopped halfway, the card is still
- * whole, so running it again finishes the job. No host check: the caller
- * (an action, or the nightly job) has made it.
+ * Deletes a past or cancelled event's data. The parts and uploads go first;
+ * then, in one transaction, the link is blocked for a while and the card is
+ * stripped to its leftover; then the parts once more, for a save that landed
+ * in between. Stopped before the strip, the card is still whole, so running
+ * it again finishes the job. No host check: the caller (`deleteOwnEventData`,
+ * or the nightly job) has made it.
  */
 export async function deleteEventData(
   eventId: string,
@@ -79,11 +97,7 @@ export async function deleteEventData(
   if (!doc) throw new Error(`No readable event card at ${ref.path}.`);
   if (doc.dataDeleted) return;
 
-  /* Each part goes on its own and can be run again, so all at once. */
-  await Promise.all([
-    ...eventParts(eventId).map((part) => db.recursiveDelete(part)),
-    deleteUploads(eventId),
-  ]);
+  await deleteParts(eventId);
 
   await db.runTransaction(async (tx) => {
     /* Read again: the card as it is now is the one stripped. */
@@ -101,4 +115,25 @@ export async function deleteEventData(
     }
     tx.set(ref, leftoverEvent(fresh));
   });
+
+  /*
+   * A save that landed while the parts went is still there. Every save
+   * refuses a stripped card in its own transaction, so a second sweep now
+   * leaves nothing behind.
+   */
+  await deleteParts(eventId);
+}
+
+/**
+ * The host's Delete now: one of their events, past on its own clock or
+ * cancelled, and not already a leftover.
+ */
+export async function deleteOwnEventData(
+  hostId: string,
+  eventId: string,
+  now: Date,
+): Promise<void> {
+  const doc = await readOwnEvent(hostId, eventId);
+  if (!(pastOn(doc, now) || doc.cancelled)) throw new SaveRefused("notAllowed");
+  await deleteEventData(eventId, now);
 }

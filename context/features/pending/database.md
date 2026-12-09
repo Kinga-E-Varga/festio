@@ -441,12 +441,20 @@ the setting applies everywhere.
   event's Storage folder. Deleting a card doesn't delete its folders, so the job deletes
   everything under the event (Admin SDK `recursiveDelete`).
 - **Kept:** the host's account, payment cards, and a **tiny leftover** of the event card so
-  it still shows in the host's past events, marked as data deleted. Which fields it keeps
-  is still to decide; no guest data and no images.
+  it still shows in the host's past events, marked as data deleted. Decided (2026-12-09),
+  the same for Delete now and the job (`leftoverEvent`): host, title, event type, language,
+  date, time zone, link name, expected guests, list pre-loaded, package, template, created
+  date, the versions (raised by one), the coming / not-coming totals (the other counters 0)
+  and, if it was cancelled, when (message emptied). Hidden; no questions, summary,
+  password or print settings. No guest data and no images. The title and link name are the
+  host's own text and may hold names: the leftover stays until the account is deleted, and
+  the privacy notice says so.
 - **Never misses one:** it looks for everything past the cutoff, not just today's, so a
   failed night is caught up the next. The event card is stripped to its leftover **last**,
-  so if the job stops halfway the next run finishes it. Several failed nights in a row send
-  an alert.
+  so if the job stops halfway the next run finishes it. Each run writes a status card,
+  `jobs/cleanup` (last run, last success, failed nights in a row, last error), for the
+  admin console to show and alert on; no alert emails before then. The alert must be live
+  before `festio-prod` (Order step 12).
 - **Backups:** deleted data stays in prod's backups and recovery history until they expire
   (about 7 days). The privacy notice says so.
 - **The link stays blocked for a year** after the deletion (see Slug card).
@@ -464,6 +472,9 @@ theirs with everything inside it and its Storage folder. Payment cards stay, for
 - **Server errors** (a reply that fails to save, the deletion job crashing): Google's
   **Error Reporting**, from day one. Built in and free; it groups repeats and emails new
   errors.
+- **The deletion job's missed nights:** its `jobs/cleanup` status card. A planned Festio
+  admin console (after this spec) will show errors and send the alerts the owner chooses,
+  so no Monitoring alerts are set up meanwhile.
 - **Errors in guests' browsers:** **Sentry**'s free plan, added once real guests use it.
 
 ## Open
@@ -473,7 +484,6 @@ theirs with everything inside it and its Storage folder. Payment cards stay, for
   country). The price levels and currencies.
 - Invoicing and your own books, to learn about with an accountant.
 - The exact options of each seating printable.
-- Which fields the deleted event's leftover keeps (no guest data, no images).
 
 ## Working together
 
@@ -578,29 +588,54 @@ Steps 1–5 run fully on your machine; the first big handoff is step 6.
      (`context/fixes/email-verification.md`), europe-west4's prices in `PRICES`, and
      `public/` files served (`context/fixes/staging-public-files.md`; shown after the
      next release).
-7. **CI:** on every push to `main` only (see Deploying): lint, build, rules tests,
+7. **Done (`chore: CI on main, with staging deploys`, `fix: Noto Serif as a variable font`) — CI:** on every push to `main` only (see Deploying): lint, build, rules tests,
    `npm test`, `npm run test:app` (page tests) and `npm run cost`, then the deploy to
    `festio-staging`. A cost rise fails until fixed or accepted with
    `COST_UPDATE=1 npm run cost`. Pushes that only change notes are skipped. After the
    rollout, a smoke check requests a few `public/` files on the backend (the logo, a
    modular cover) and fails unless each is 200: the page tests run Next locally and can't
    see what App Hosting's build leaves out (`context/fixes/staging-public-files.md`).
-8. **GDPR cleanup.** The nightly deletion job and account deletion.
+8. **GDPR cleanup**, in two features, each its own branch and release:
+
+   **8a. The nightly deletion job** (first; the GDPR promise that must exist before `festio-prod`).
    - The job reuses `src/db/writes/`. Move the rules that live only in the actions today
      (past, cancelled: `eventForRules` in `src/actions/event.ts`, the last `hostEvent` reads
      in an action) into the writes, so the job gets them too, with one "past" on the
      event's clock (`todayIn`); the actions use the countdown worked out at read time.
    - The job picks events by calendar day, not `deletionDate` (a wall-clock value on the
      server's clock): `shiftDay(date, GUEST_DATA_RETENTION_DAYS) <= todayIn(timeZone, now)`.
+   - The job's own Cloud Function is the project's first: set Functions up (`europe-west4`),
+     run them on the emulators for the tests, and deploy them from CI (more roles for
+     `github-deploy`).
+
+   **8b. Account deletion** (after 8a, reusing its "delete an event with everything in it").
+   - The host deletes their account (see GDPR cleanup → Deleting an account): the user card,
+     the login, every event of theirs with everything inside it and its Storage folder;
+     payment cards stay.
    - Log out only deletes this browser's cookie; a copied cookie stays valid up to 14 days.
      Deleting an account must also end every session (`auth.revokeRefreshTokens(uid)`).
      Later, maybe: a "Log out of all devices" button in Settings, doing the same.
+   - To ask: where the host does it (a Settings page?) and how they confirm it (likely
+     `confirmIdentity`, `src/lib/reauth.ts`, as for other steps that can't be undone).
 9. **Photos (Storage).** When modular host photos are built.
 10. **Subdomain links** (`context/features/pending/subdomain-links.md`). The code part can be
     built and tried on `*.localhost` any time after step 2; the wildcard domain needs App
     Hosting.
 11. **Payments**, once the Merchant of Record is chosen.
-12. **`festio-prod`** with backups and the manual release button, close to launch.
+12. **`festio-prod`** with backups and the manual release button, close to launch. Before
+    real data: the cleanup job's missed-nights alert is live (the admin console, or a
+    Monitoring alert if it isn't ready).
+    - **Set up like staging (2026-12-09), same commands:** the `festio-functions` account
+      (`datastore.user` on the project, `storage.objectAdmin` on the Storage bucket only);
+      `github-deploy` gets `cloudfunctions.developer`, `cloudscheduler.admin`,
+      `artifactregistry.reader`, `firebaseextensions.viewer` and Service Account User on
+      `festio-functions` (never on the default `…-compute` account). Deploy the indexes
+      before the function, or its first runs fail on the missing index. Image cleanup: 1 day.
+    - **Firebase CLI pitfalls met on staging:** a function's `serviceAccount` must be the
+      full email (the `name@` shorthand reaches Cloud Scheduler as it is: 400 "invalid
+      argument"); and a deploy skips a function whose code hasn't changed, even when its
+      last deploy failed halfway (name it, `--only functions:<name>`, to force it). A new
+      account can take a minute before every service sees it.
 
 ## Do later
 
@@ -698,3 +733,9 @@ Work steps 1–5 left open, in the order to build them. Load one at a time
     both projects: the steps and the message are in
     `context/fixes/pending/email-links-firebase-page.md`. Then check each project's email
     opens `/auth/action`, and mark this done.
+11. **To do — the CI's actions up to date** (`chore/`, before `festio-prod`, step 12).
+    GitHub warns on every run of `.github/workflows/staging.yml`: `actions/checkout`,
+    `actions/setup-node`, `actions/cache`, `actions/setup-java` and
+    `google-github-actions/auth` still target Node 20, which GitHub is retiring, and
+    `setup-java@v4` gets no more updates. Move each to its latest major version; the next
+    push to `main` shows whether the warnings are gone.

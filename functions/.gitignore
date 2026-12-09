@@ -1,0 +1,3 @@
+# The bundle `npm run build:functions` writes; deploys build it again.
+/lib/
+/node_modules/

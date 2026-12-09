@@ -3,6 +3,7 @@ import { GUEST_DATA_RETENTION_DAYS } from "@/lib/config";
 import {
   deletionDate,
   isRealDate,
+  pastOn,
   replyCloseAt,
   shiftDay,
   toDateTimeLocal,
@@ -85,4 +86,24 @@ test("the deletion date is the retention window in calendar days, across a clock
   expect(toDateTimeLocal(at)).toBe(
     `${shiftDay("2027-02-01", GUEST_DATA_RETENTION_DAYS)}T00:00`,
   );
+});
+
+test("an event isn't past on its own day", () => {
+  const event = { date: "2029-01-10", timeZone: "Europe/Bucharest" };
+  expect(pastOn(event, new Date("2029-01-10T12:00:00Z"))).toBe(false);
+});
+
+test("an event is past the day after", () => {
+  const event = { date: "2029-01-09", timeZone: "Europe/Bucharest" };
+  expect(pastOn(event, new Date("2029-01-10T12:00:00Z"))).toBe(true);
+});
+
+test("past is read on the event's clock: 05:00Z is still the 9th in Honolulu", () => {
+  const event = { date: "2029-01-09", timeZone: "Pacific/Honolulu" };
+  expect(pastOn(event, new Date("2029-01-10T05:00:00Z"))).toBe(false);
+});
+
+test("and the same moment is already the 10th in Bucharest", () => {
+  const event = { date: "2029-01-09", timeZone: "Europe/Bucharest" };
+  expect(pastOn(event, new Date("2029-01-10T05:00:00Z"))).toBe(true);
 });

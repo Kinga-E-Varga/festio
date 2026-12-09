@@ -17,7 +17,7 @@ import type { PrintSettings } from "@/types/print";
 import { expectVersion, SaveRefused } from "@/db/writes/save";
 import { blockSlug, prepareClaim } from "@/db/writes/slugs";
 import { SLUG_BLOCK_DAYS } from "@/lib/config";
-import { addDays, defaultReplyClose, todayIn } from "@/lib/event";
+import { addDays, defaultReplyClose, pastOn, todayIn } from "@/lib/event";
 import { isReservedSlug } from "@/lib/slug";
 
 /**
@@ -129,8 +129,9 @@ export async function writeEventSettings(
 }
 
 /**
- * Cancels an event: its invitation shows the host's message instead, and
- * replies close. A form-free action, so the version stays as it is.
+ * Cancels an event that hasn't happened yet: its invitation shows the host's
+ * message instead, and replies close. A form-free action, so the version
+ * stays as it is.
  */
 export async function writeCancel(
   hostId: string,
@@ -140,21 +141,27 @@ export async function writeCancel(
 ): Promise<void> {
   await db.runTransaction(async (tx) => {
     const { ref, doc } = await ownEvent(tx, hostId, eventId);
-    if (doc.cancelled) throw new SaveRefused("notAllowed");
+    if (doc.cancelled || pastOn(doc, now)) throw new SaveRefused("notAllowed");
     tx.update(ref, {
       cancelled: { message, at: Timestamp.fromDate(now) },
     });
   });
 }
 
-/** Takes a cancel back while the data is still there: the invitation and replies open again. */
+/**
+ * Takes a cancel back while the data is still there and the event's day
+ * hasn't passed: the invitation and replies open again.
+ */
 export async function writeReopen(
   hostId: string,
   eventId: string,
+  now: Date,
 ): Promise<void> {
   await db.runTransaction(async (tx) => {
     const { ref, doc } = await ownEvent(tx, hostId, eventId);
-    if (!doc.cancelled) throw new SaveRefused("notAllowed");
+    if (!doc.cancelled || pastOn(doc, now)) {
+      throw new SaveRefused("notAllowed");
+    }
     tx.update(ref, { cancelled: FieldValue.delete() });
   });
 }
