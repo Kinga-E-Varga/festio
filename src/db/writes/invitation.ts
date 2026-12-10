@@ -8,7 +8,11 @@ import type {
 } from "@/db/schemas/event";
 import { invitationSchema, type InvitationDoc } from "@/db/schemas/invitation";
 import { ownEvent } from "@/db/writes/event";
-import { expectVersion } from "@/db/writes/save";
+import { deleteUnusedPhotos } from "@/db/writes/photos";
+import { expectVersion, SaveRefused } from "@/db/writes/save";
+import { PHOTO_CLEANUP_WAIT_SECONDS } from "@/lib/config";
+import { giveUpAfter } from "@/lib/give-up";
+import { localPhotosOf, photoFolder, photoPathsOf } from "@/lib/photos";
 import { mergeQuestions } from "@/lib/questions";
 
 /**
@@ -29,14 +33,16 @@ export async function writeInvitation(
   eventId: string,
   fit: (event: EventDoc) => Promise<InvitationDoc>,
   questions?: QuestionInput[],
+  now: Date = new Date(),
 ): Promise<{ version: number; questions: StoredQuestion[]; kept: string[] }> {
-  return db.runTransaction(async (tx) => {
+  const { card, ...saved } = await db.runTransaction(async (tx) => {
     const ref = db.doc(paths.invitation(eventId));
     const [{ doc: event }, snap] = await Promise.all([
       ownEvent(tx, hostId, eventId),
       tx.get(ref),
     ]);
     const input = await fit(event);
+    refuseForeignPhotos(eventId, input);
     const stored = parseSnap(invitationSchema, snap);
     expectVersion(stored, input.version);
 
@@ -50,6 +56,29 @@ export async function writeInvitation(
       invitationVersion: version,
       ...(questions && { questions: merged.questions }),
     });
-    return { version, ...merged };
+    return { version, card: input, ...merged };
   });
+  /*
+   * The save stands whatever happens here, and never waits long: a file left
+   * behind goes at the next save or with the event's data.
+   */
+  const cleanup = await giveUpAfter(
+    deleteUnusedPhotos(eventId, card, now),
+    PHOTO_CLEANUP_WAIT_SECONDS * 1000,
+  ).catch((error) => console.error("Unused photos weren't deleted", error));
+  if (cleanup === "gaveUp") {
+    console.warn("The photo clean-up is slow: the save answered without it");
+  }
+  return saved;
+}
+
+/** A card may point only at this event's stored photos, never at an unsaved one. */
+function refuseForeignPhotos(eventId: string, card: InvitationDoc): void {
+  const folder = photoFolder(eventId);
+  if (
+    localPhotosOf(card.values).length > 0 ||
+    photoPathsOf(card.values).some((path) => !path.startsWith(folder))
+  ) {
+    throw new SaveRefused("invalid");
+  }
 }

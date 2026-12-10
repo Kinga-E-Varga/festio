@@ -1,6 +1,5 @@
 import {
   assertFails,
-  assertSucceeds,
   type RulesTestEnvironment,
 } from "@firebase/rules-unit-testing";
 import { deleteObject, getBytes, ref, uploadBytes } from "firebase/storage";
@@ -23,8 +22,6 @@ const hostA = () => env.authenticatedContext("hostA").storage();
 const hostB = () => env.authenticatedContext("hostB").storage();
 const out = () => env.unauthenticatedContext().storage();
 
-const MB = 1048576;
-
 /** An upload of an exact number of bytes. */
 const upload = (
   storage: ReturnType<typeof hostA>,
@@ -33,44 +30,29 @@ const upload = (
   contentType = "image/webp",
 ) => uploadBytes(ref(storage, path), new Uint8Array(bytes), { contentType });
 
+/** Photos go through the server (Admin SDK, rules skipped): the browser gets nothing. */
 describe("Storage rules", () => {
-  it("S1 the host uploads an image into their event", async () => {
-    await assertSucceeds(upload(hostA(), "events/e1/a.webp", 500_000));
+  it("S1 the event's host cannot upload", async () => {
+    await assertFails(upload(hostA(), "events/e1/a.webp", 100));
   });
 
-  it("S2 at most 1 MB a file, inclusive", async () => {
-    await assertSucceeds(upload(hostA(), "events/e1/a.webp", MB));
-    await assertFails(upload(hostA(), "events/e1/b.webp", MB + 1));
+  it("S2 the host cannot read or delete a photo", async () => {
+    await assertFails(getBytes(ref(hostA(), "events/e1/old.webp")));
+    await assertFails(deleteObject(ref(hostA(), "events/e1/old.webp")));
   });
 
-  it("S3 images only, and no SVG", async () => {
-    await assertFails(upload(hostA(), "events/e1/a.txt", 100, "text/plain"));
-    await assertFails(upload(hostA(), "events/e1/a.svg", 100, "image/svg+xml"));
-    await assertSucceeds(upload(hostA(), "events/e1/a.jpg", 100, "image/jpeg"));
-    await assertSucceeds(upload(hostA(), "events/e1/a.png", 100, "image/png"));
+  it("S3 another host and a signed-out visitor get nothing", async () => {
+    for (const who of [hostB, out]) {
+      await assertFails(upload(who(), "events/e1/a.webp", 100));
+      await assertFails(getBytes(ref(who(), "events/e1/old.webp")));
+      await assertFails(deleteObject(ref(who(), "events/e1/old.webp")));
+    }
   });
 
-  it("S4 no one but the host uploads into the event", async () => {
-    await assertFails(upload(hostB(), "events/e1/a.webp", 100));
-    await assertFails(upload(out(), "events/e1/a.webp", 100));
-  });
-
-  it("S5 not into another host's event or one with no card", async () => {
-    await assertFails(upload(hostA(), "events/e2/a.webp", 100));
-    await assertFails(upload(hostA(), "events/missing/a.webp", 100));
-  });
-
-  it("S6 not outside events/", async () => {
-    await assertFails(upload(hostA(), "other/a.webp", 100));
-  });
-
-  it("S7 only the host deletes a photo", async () => {
-    await assertFails(deleteObject(ref(hostB(), "events/e1/old.webp")));
-    await assertSucceeds(deleteObject(ref(hostA(), "events/e1/old.webp")));
-  });
-
-  it("S8 the host reads a photo; signed out cannot", async () => {
-    await assertSucceeds(getBytes(ref(hostA(), "events/e1/old.webp")));
-    await assertFails(getBytes(ref(out(), "events/e1/old.webp")));
+  it("S4 nothing outside events/ is open", async () => {
+    for (const who of [hostA, hostB, out]) {
+      await assertFails(upload(who(), "other/a.webp", 100));
+      await assertFails(getBytes(ref(who(), "other/a.webp")));
+    }
   });
 });

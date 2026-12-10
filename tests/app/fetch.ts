@@ -66,7 +66,12 @@ export async function page(
   path: string,
   cookie?: string,
   host?: string,
-): Promise<{ status: number; body: string; location: string | null }> {
+): Promise<{
+  status: number;
+  body: string;
+  location: string | null;
+  headers: Answer["headers"];
+}> {
   const answer = await send(path, {
     host,
     headers: cookie ? { Cookie: cookie } : {},
@@ -75,6 +80,7 @@ export async function page(
     status: answer.status,
     body: answer.body,
     location: header(answer, "location"),
+    headers: answer.headers,
   };
 }
 

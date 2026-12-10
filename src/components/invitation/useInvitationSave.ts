@@ -7,6 +7,7 @@ import { useSaveConfirm } from "@/components/dashboard/SaveConfirm";
 import type { useToast } from "@/components/dashboard/Toast";
 import type { StoredQuestion } from "@/db/schemas/event";
 import type { InvitationDoc } from "@/db/schemas/invitation";
+import type { SaveError } from "@/db/writes/save";
 import { orFailed } from "@/lib/action";
 import type { Language } from "@/lib/language";
 import { inputOf } from "@/lib/questions";
@@ -20,7 +21,7 @@ export interface SavedQuestions {
 }
 
 /** An invitation card as an editor sends it: the hook adds the version. */
-type UnsavedCard<Card = InvitationDoc> = Card extends unknown
+export type UnsavedCard<Card = InvitationDoc> = Card extends unknown
   ? Omit<Card, "version">
   : never;
 
@@ -30,8 +31,10 @@ type UnsavedCard<Card = InvitationDoc> = Card extends unknown
  * toast. Without `saving` (a template's preview) it keeps in memory only.
  * `keep` marks what was sent as saved, even if the host edited on meanwhile;
  * both editors also send their questions and get back the list as
- * saved (none on a preview). Questions guests answered meanwhile were kept
- * as they were: the toast names them instead of "Saved".
+ * saved (none on a preview), and the card as sent. Questions guests
+ * answered meanwhile were kept as they were: the toast names them instead
+ * of "Saved". `prepare` (the modular editor's photos) runs after the
+ * confirm and gives the card to send; a `reason` it throws is the toast.
  */
 export function useInvitationSave(
   saving: InvitationSaving | undefined,
@@ -51,11 +54,12 @@ export function useInvitationSave(
     saving?.replied ?? 0,
   );
 
-  function kept(
-    keep: (saved?: SavedQuestions) => void,
+  function kept<Card extends UnsavedCard>(
+    keep: (saved: SavedQuestions | undefined, sent: Card) => void,
+    sent: Card,
     saved?: SavedQuestions,
   ) {
-    keep(saved);
+    keep(saved, sent);
     const names = (saved ? resolveQuestions(saved.questions, language) : [])
       .filter(({ id }) => saved?.kept.includes(id))
       .map(({ label }) => `“${label}”`)
@@ -68,13 +72,25 @@ export function useInvitationSave(
     else toast.show(t("saved"));
   }
 
-  function save(
-    card: UnsavedCard,
-    keep: (saved?: SavedQuestions) => void,
+  /* A known `SaveErrors` reason thrown by `prepare`, else `failed`. */
+  function reasonOf(failure: unknown): SaveError {
+    const reason =
+      failure !== null && typeof failure === "object" && "reason" in failure
+        ? failure.reason
+        : null;
+    return typeof reason === "string" && tError.has(reason as SaveError)
+      ? (reason as SaveError)
+      : "failed";
+  }
+
+  function save<Card extends UnsavedCard>(
+    card: Card,
+    keep: (saved: SavedQuestions | undefined, sent: Card) => void,
     questions?: StoredQuestion[],
+    prepare?: (card: Card) => Promise<Card>,
   ) {
     if (!saving) {
-      kept(keep);
+      kept(keep, card);
       return;
     }
     if (busy.current) return;
@@ -82,9 +98,18 @@ export function useInvitationSave(
       if (busy.current) return;
       busy.current = true;
       setSending(true);
+      let sent = card;
+      try {
+        if (prepare) sent = await prepare(card);
+      } catch (failure) {
+        busy.current = false;
+        setSending(false);
+        toast.show(tError(reasonOf(failure)), "error");
+        return;
+      }
       const result = await orFailed(
         saveInvitation(saving.eventId, {
-          card: { ...card, version },
+          card: { ...sent, version },
           /* `answered` is the server's to set: never sent. */
           questions: questions?.map(inputOf),
         }),
@@ -96,7 +121,7 @@ export function useInvitationSave(
         return;
       }
       setVersion(result.data.version);
-      kept(keep, questions ? result.data : undefined);
+      kept(keep, sent, questions ? result.data : undefined);
     });
   }
 

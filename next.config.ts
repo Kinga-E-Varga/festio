@@ -53,6 +53,19 @@ const nextConfig = (phase: string): NextConfig => ({
    * file names, so it would land on `[locale]` as a language and get Next's
    * own 404. After the files, before the routes, it goes to the 404 page.
    */
+  /**
+   * Hosts' photos are never indexed: `next/image`'s copies of them don't
+   * carry the photo route's `noindex`, so it is added here, for both.
+   * `images.minimumCacheTTL` stays at its default (4 hours), under the
+   * photos' own `PHOTO_CACHE_SECONDS`, so an optimized copy ends with them.
+   */
+  async headers() {
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex" }];
+    return [
+      { source: "/_next/image", headers: noindex },
+      { source: "/api/photos/:path*", headers: noindex },
+    ];
+  },
   async rewrites() {
     /* A plain list runs after the files and before the routes. */
     return [{ source: "/:file((?!_next/).*\\.[^/]*)", destination: NO_ROUTE }];

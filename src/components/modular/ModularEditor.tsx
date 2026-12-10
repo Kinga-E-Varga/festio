@@ -20,7 +20,9 @@ import {
 } from "@/components/invitation/PanelTabs";
 import { PANEL_BESIDE, useEditing } from "@/components/invitation/useEditing";
 import { useInvitationSave } from "@/components/invitation/useInvitationSave";
+import { useRouter } from "@/i18n/navigation";
 import { eventPath } from "@/lib/event";
+import { replacePhotos } from "@/lib/photos";
 import type { Language } from "@/lib/language";
 import { useLeaveWarning } from "@/lib/leave-warning";
 import { firstMissing } from "@/modular/fields";
@@ -38,9 +40,12 @@ import type {
 import { contentCardId } from "./content/ContentTab";
 import { designCardId } from "./design/SectionsList";
 import { FinalizeButton } from "./finalize/FinalizeButton";
-import { PhotoUploadContext, uploadSamplePhoto } from "./finalize/photo-upload";
+import { uploadSamplePhoto } from "./finalize/sample-photo";
+import { PhotosContext, type Photos } from "./content/photos";
 import { ModularEditPanel } from "./ModularEditPanel";
 import { ModularInvitation } from "./ModularInvitation";
+import { SignedOut } from "./upload-photos";
+import { usePhotoTries } from "./usePhotoTries";
 
 /**
  * A section into view, in the middle of the page — or from its top when it
@@ -109,6 +114,7 @@ export function ModularEditor({
   questions: initialQuestions,
 }: ModularEditorProps) {
   const t = useTranslations("HostEditor");
+  const router = useRouter();
   const [editing, setEditing] = useEditing();
   const [state, setState] = useState(initial);
   const [saved, setSaved] = useState(initial);
@@ -136,16 +142,38 @@ export function ModularEditor({
   const [showErrors, setShowErrors] = useState(false);
   const toast = useToast();
   const showToast = toast.show;
-  const {
-    save: send,
-    sending,
-    dialog,
-  } = useInvitationSave(saving, toast, language);
   /*
    * The preview draws a deferred copy of the state: typing in the panel
    * stays quick, and the invitation catches up as soon as React is free.
    */
   const preview = useDeferredValue(state);
+  /* Photos picked and not saved yet: uploaded at Save. */
+  const tries = usePhotoTries(state, saved, preview);
+  /* The state as last drawn, for a save that comes back after the host edited on. */
+  const latest = useRef(state);
+  useEffect(() => {
+    latest.current = state;
+  });
+  /* A template's preview, in development: the photo fields take new sample photos. */
+  const photos: Photos =
+    !saving && process.env.NODE_ENV === "development"
+      ? {
+          add: uploadSamplePhoto,
+          mine: [],
+          remove: () => {},
+          onDevice: false,
+        }
+      : {
+          add: tries.add,
+          mine: tries.mine,
+          remove: tries.remove,
+          onDevice: !saving,
+        };
+  const {
+    save: send,
+    sending,
+    dialog,
+  } = useInvitationSave(saving, toast, language);
   const design = useMemo(
     () => resolveDesign(preview, library),
     [preview, library],
@@ -223,10 +251,13 @@ export function ModularEditor({
       return;
     }
     setShowErrors(false);
+    /* Each picked photo's stored path, once `prepare` has uploaded it. */
+    let swap: ReadonlyMap<string, string> = new Map();
     send(
-      { kind: "modular", ...state },
-      (stored) => {
-        setSaved(state);
+      { kind: "modular" as const, ...state },
+      (stored, sent) => {
+        setSaved({ ...state, values: sent.values });
+        setState(tries.settle(swap, latest.current));
         setSavedQuestions(stored?.questions ?? questions);
         if (!stored) return;
         /*
@@ -241,6 +272,19 @@ export function ModularEditor({
         );
       },
       questions,
+      saving
+        ? async (card) => {
+            try {
+              swap = await tries.prepare(saving.eventId, card.values);
+            } catch (failure) {
+              if (!(failure instanceof SignedOut)) throw failure;
+              /* Signed out, to sign-in, as a Server Action does. Never settles: the page is leaving. */
+              router.push("/sign-in");
+              return new Promise<never>(() => {});
+            }
+            return { ...card, values: replacePhotos(card.values, swap) };
+          }
+        : undefined,
     );
   }
 
@@ -336,14 +380,7 @@ export function ModularEditor({
   );
 
   return (
-    /* A template's preview, in development: the photo fields take new sample photos. */
-    <PhotoUploadContext
-      value={
-        saving || process.env.NODE_ENV !== "development"
-          ? null
-          : uploadSamplePhoto
-      }
-    >
+    <PhotosContext value={photos}>
       <EditorFrame
         backTo={saving && eventPath(saving.eventId)}
         views={views}
@@ -438,6 +475,6 @@ export function ModularEditor({
           onDone={showToast}
         />
       )}
-    </PhotoUploadContext>
+    </PhotosContext>
   );
 }

@@ -64,6 +64,27 @@ export const QUESTIONS_MAX = 10;
 /** Dev only: the largest sample photo the template preview takes (`api/dev/sample-photo`). */
 export const SAMPLE_PHOTO_MAX_MB = 10;
 
+/** A host's photo, after the browser shrinks it: the longest side in pixels, the same for every photo field. */
+export const PHOTO_MAX_SIDE = 3200;
+
+/** A host's photo, after shrinking: the most it may weigh, in MB. The upload route checks it. */
+export const PHOTO_MAX_MB = 4;
+
+/** A photo the host picks, before shrinking: the biggest the device may hand over, in MB. */
+export const PHOTO_PICK_MAX_MB = 20;
+
+/** The most files one event's Storage folder may hold, photos in use and unsaved ones together. */
+export const PHOTO_FOLDER_MAX = 30;
+
+/** A photo another editor just uploaded for its own save is never deleted; the next save or the event's deletion clears it. */
+export const PHOTO_DELETE_GRACE_MINUTES = 10;
+
+/** How long a save waits for the photo clean-up before answering anyway: Storage retries a failure for over a minute. */
+export const PHOTO_CLEANUP_WAIT_SECONDS = 5;
+
+/** How long a deleted or replaced photo may still be served from a cache (the CDN, `next/image`'s), in seconds. */
+export const PHOTO_CACHE_SECONDS = 86400;
+
 /** How long the dashboard waits after a change from another tab or a guest before it asks the server again. */
 export const LIVE_REFRESH_QUIET_MS = 1000;
 

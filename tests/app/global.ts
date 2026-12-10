@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { setTimeout as sleep } from "node:timers/promises";
-import { TEST_ENV } from "../setup/config";
+import { TEST_ENV, TEST_STORAGE_HOST } from "../setup/config";
 import { testEmulator } from "../setup/guard";
 
 /*
@@ -26,6 +26,7 @@ function appEnv(): NodeJS.ProcessEnv {
   return {
     ...process.env,
     ...TEST_ENV,
+    FIREBASE_STORAGE_EMULATOR_HOST: TEST_STORAGE_HOST,
     NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: `${TEST_ENV.NEXT_PUBLIC_FIREBASE_PROJECT_ID}.firebaseapp.com`,
     NEXT_PUBLIC_BASE_DOMAIN: APP_BASE,
     FESTIO_COUNT_DB: "true",

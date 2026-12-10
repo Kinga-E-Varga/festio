@@ -97,8 +97,8 @@ export interface FontPair {
 }
 
 /**
- * `image` holds a path to a photo (no uploads yet — the sample photo is the
- * value); `icon` holds an id from `ICONS` in `src/modular/icons.tsx`; `date`
+ * `image` holds a photo: a sample's path, a stored photo's path
+ * (`events/<id>/<uuid>`) or, in the editor only, a `blob:` URL; `icon` holds an id from `ICONS` in `src/modular/icons.tsx`; `date`
  * holds an ISO `YYYY-MM-DD` day, written out by the variant in one fixed way;
  * `lines` holds short lines joined by `\n` (a course's dishes), each line its
  * own input in the Content tab; `color` holds a hex colour or a palette

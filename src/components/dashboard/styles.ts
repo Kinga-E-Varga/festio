@@ -179,7 +179,7 @@ export const SOFT_BTN =
 /** The soft action's shape and type, without colours. */
 export const SOFT_ACTION_SHAPE =
   "inline-flex min-h-btn cursor-pointer items-center justify-center rounded-ui border px-2.5 py-2 text-center button-text leading-[1.3] transition-colors disabled:cursor-not-allowed disabled:opacity-50";
-/** The soft action as a button ("Close earlier", the Content tab's Change photo). Callers add its width. */
+/** The soft action as a button ("Close earlier", the Content tab's Upload photo). Callers add its width. */
 export const SOFT_ACTION = `${SOFT_ACTION_SHAPE} ${SOFT_BTN}`;
 /** The soft action's outline pair: a pale fill, and on hover the same fill as the soft action's hover. */
 export const SOFT_OUTLINE =

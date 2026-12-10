@@ -1,4 +1,10 @@
 import { addDays, formatDay, isRealDate } from "@/lib/event";
+import {
+  isLocalPhoto,
+  isPhotoPath,
+  isSamplePhoto,
+  photoUrl,
+} from "@/lib/photos";
 import { LANGUAGE_LOCALE, type Language } from "@/lib/language";
 import type {
   Group,
@@ -196,12 +202,14 @@ export function timeLeft(target: Date, now: number): TimeLeft {
 }
 
 /**
- * A photo's path, only when `next/image` can draw it: a path on this site.
- * Uploads (Firebase Storage) will need `images.remotePatterns` first.
+ * A photo's address, only when `next/image` can draw it: a path on this site,
+ * a stored photo (served by `/api/photos`) or, in the editor, a picked one's
+ * `blob:` URL.
  */
 export function imageSrc(value: string): string | null {
-  /* `//` and `/\` are both read by browsers as another host. */
-  return value.startsWith("/") && !/^\/[/\\]/.test(value) ? value : null;
+  if (isPhotoPath(value)) return photoUrl(value);
+  if (isLocalPhoto(value)) return value;
+  return isSamplePhoto(value) ? value : null;
 }
 
 /**

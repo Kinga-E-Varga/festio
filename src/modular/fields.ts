@@ -104,10 +104,34 @@ export function fieldId(section: string, ...parts: (string | number)[]) {
   return ["content", section, ...parts].join("-");
 }
 
-/** A new item: every field there, every value empty but an icon (`DEFAULT_ICON`). */
-export function emptyItem(fields: ItemField[]): ListItem {
+/**
+ * A new item: every field there, every value empty but an icon
+ * (`DEFAULT_ICON`) and a photo: the first of the list's `samples` photos no
+ * item in `items` uses, so a new venue never repeats one (empty once all are used).
+ */
+export function emptyItem(
+  fields: ItemField[],
+  items: ListItem[] = [],
+  samples: ListItem[] = [],
+): ListItem {
   return Object.fromEntries(
-    fields.map(({ id, type }) => [id, type === "icon" ? DEFAULT_ICON : ""]),
+    fields.map(({ id, type }) => [
+      id,
+      type === "icon"
+        ? DEFAULT_ICON
+        : type === "image"
+          ? unusedSample(id, items, samples)
+          : "",
+    ]),
+  );
+}
+
+function unusedSample(id: string, items: ListItem[], samples: ListItem[]) {
+  const used = new Set(items.map((item) => item[id]));
+  return (
+    samples
+      .map((sample) => sample[id])
+      .find((photo) => photo && !used.has(photo)) ?? ""
   );
 }
 

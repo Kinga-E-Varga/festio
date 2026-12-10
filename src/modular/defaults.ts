@@ -1,4 +1,8 @@
-import type { InvitationBasics, SectionSamples } from "@/types/modular";
+import type {
+  InvitationBasics,
+  ListItem,
+  SectionSamples,
+} from "@/types/modular";
 import { DEFAULT_DRAWING } from "./drawing";
 
 /*
@@ -1005,3 +1009,16 @@ export const DEFAULTS: Record<string, SectionSamples> = {
     ],
   },
 };
+
+/** A list's sample items, their plain values only (a photo's path): the samples a new item's photo is taken from. */
+export function sampleItems(section: string, list: string): ListItem[] {
+  const items = DEFAULTS[section]?.[list];
+  if (!Array.isArray(items)) return [];
+  return items.map((item) =>
+    Object.fromEntries(
+      Object.entries(item).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string",
+      ),
+    ),
+  );
+}

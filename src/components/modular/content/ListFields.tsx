@@ -20,6 +20,7 @@ import type {
   ListItem,
 } from "@/types/modular";
 import { Icon } from "@/components/icons";
+import { sampleItems } from "@/modular/defaults";
 import { FieldInput } from "./FieldInput";
 
 /** One item: its head, then its fields. */
@@ -382,7 +383,7 @@ export function ListFields({
           label,
           text: field.addLabel ? localized(field.addLabel, host) : undefined,
           disabled: items.length >= field.maxItems,
-          item: emptyItem(field.item),
+          item: emptyItem(field.item, items, sampleItems(section, field.id)),
         }}
         hintId={hintId}
         onItems={onItems}

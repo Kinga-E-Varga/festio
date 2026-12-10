@@ -9,7 +9,11 @@ import { PanelSwitch } from "@/components/invitation/PanelSwitch";
 import { localized, type Language } from "@/lib/language";
 import { imageSrc } from "@/modular/content";
 import type { ChoiceField, ItemField, ToggleField } from "@/types/modular";
-import { usePhotoUpload } from "../finalize/photo-upload";
+import { Icon } from "@/components/icons";
+import { PhotoError } from "@/lib/shrink-photo";
+import { SampleUploadError } from "../finalize/sample-photo";
+import { usePhotos, type Photos } from "./photos";
+import { PHOTO_CHOICE, REMOVE_CORNER } from "./styles";
 import { ColorWell } from "./ColorWell";
 import { DrawingPicker } from "./DrawingPicker";
 import { IconPicker } from "./IconPicker";
@@ -171,10 +175,24 @@ export function FieldInput({
   );
 }
 
+/* What went wrong with a pick, in words. */
+function pickError(
+  failure: unknown,
+  t: ReturnType<typeof useTranslations<"ContentTab">>,
+): string {
+  if (failure instanceof PhotoError && failure.problem === "tooLarge") {
+    return t("photoTooLarge");
+  }
+  /* The dev preview's sample upload says what went wrong in its own words. */
+  if (failure instanceof SampleUploadError) return failure.message;
+  return t("photoUnreadable");
+}
+
 /**
- * The current photo and Change photo, which does nothing yet for hosts. On
- * a template's preview in development (`usePhotoUpload`) it picks a file,
- * saved as a sample photo, and the field takes its path.
+ * The current photo and Upload photo, on whenever the editor gives
+ * `usePhotos`: a picked file becomes the field's value (a host's stays in
+ * the browser until Save). Under it the error of a pick, if any, then
+ * "Photos to choose from" to switch between them.
  */
 function ImageField({
   id,
@@ -186,64 +204,161 @@ function ImageField({
   onChange: (value: string) => void;
 }) {
   const t = useTranslations("ContentTab");
-  const upload = usePhotoUpload();
+  const photos = usePhotos();
   const picker = useRef<HTMLInputElement>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /* The field's photo when it opened (a sample, say), so it can come back after a try. */
+  const [first] = useState(value);
   const src = imageSrc(value);
+  const choices = photoChoices(value, first, photos);
 
   async function pick(photo: File | undefined) {
-    if (!photo || !upload) return;
+    if (!photo || !photos) return;
     setSending(true);
     setError(null);
     try {
-      onChange(await upload(photo));
+      onChange(await photos.add(photo));
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Not saved.");
+      setError(pickError(failure, t));
     } finally {
       setSending(false);
     }
   }
 
   return (
-    <div className="flex items-center gap-4">
-      <div className="relative h-16 w-24 shrink-0 overflow-hidden border border-neutral-400 bg-neutral-300">
-        {src ? (
-          <Image src={src} alt="" fill sizes="96px" className="object-cover" />
-        ) : null}
-      </div>
-      <div className="flex flex-col gap-1">
-        <button
-          id={id}
-          type="button"
-          disabled={!upload || sending}
-          onClick={() => picker.current?.click()}
-          className={`${SOFT_ACTION} self-start`}
-        >
-          {t("changePhoto")}
-        </button>
-        {upload ? (
-          <>
-            <input
-              ref={picker}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              hidden
-              onChange={(event) => {
-                void pick(event.target.files?.[0]);
-                event.target.value = "";
-              }}
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-4">
+        <div className="relative h-16 w-24 shrink-0 overflow-hidden border border-neutral-400 bg-neutral-300">
+          {src ? (
+            <Image
+              src={src}
+              alt=""
+              fill
+              sizes="96px"
+              className="object-cover"
             />
-            {error ? (
-              <p className={ERROR}>{error}</p>
-            ) : (
-              <p className="hint-text">Dev: saved to public/modular/samples/</p>
-            )}
-          </>
-        ) : (
-          <p className="hint-text">{t("photoSoon")}</p>
-        )}
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-1">
+          <button
+            id={id}
+            type="button"
+            disabled={!photos || sending}
+            aria-describedby={error ? `${id}-photo-error` : undefined}
+            onClick={() => picker.current?.click()}
+            className={`${SOFT_ACTION} self-start`}
+          >
+            {t("uploadPhoto")}
+          </button>
+          <input
+            ref={picker}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(event) => {
+              void pick(event.target.files?.[0]);
+              event.target.value = "";
+            }}
+          />
+        </div>
       </div>
+      {error ? (
+        <p id={`${id}-photo-error`} role="alert" className={ERROR}>
+          {error}
+        </p>
+      ) : null}
+      {photos && choices.length > 1 ? (
+        <PhotoRow
+          id={id}
+          value={value}
+          photos={photos}
+          choices={choices}
+          onPick={(picked) => {
+            setError(null);
+            onChange(picked);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * What the field's row offers: its own photo now and when it opened, then
+ * every photo the host uploaded (saved or tried). Other fields' samples stay out.
+ */
+function photoChoices(
+  value: string,
+  first: string,
+  photos: Photos | null,
+): Photos["mine"] {
+  const own = [...new Set([value, first])]
+    .filter((photo) => imageSrc(photo))
+    .filter((photo) => !photos?.mine.some((mine) => mine.value === photo))
+    .map((photo) => ({ value: photo, removable: false }));
+  return [...own, ...(photos?.mine ?? [])];
+}
+
+/** The photo row: one button per photo, the field's own pressed; × on those nothing uses. */
+function PhotoRow({
+  id,
+  value,
+  photos,
+  onPick,
+  choices,
+}: {
+  id: string;
+  value: string;
+  photos: Photos;
+  onPick: (value: string) => void;
+  choices: Photos["mine"];
+}) {
+  const t = useTranslations("ContentTab");
+  const labelId = `${id}-mine`;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p id={labelId} className="label-caps">
+        {t("photoChoices")}
+      </p>
+      <div
+        role="group"
+        aria-labelledby={labelId}
+        className="flex flex-wrap gap-2.5 pt-1.5 pr-1.5"
+      >
+        {choices.map((photo, index) => (
+          <span key={photo.value} className="relative">
+            <button
+              type="button"
+              aria-pressed={photo.value === value}
+              aria-label={t("photoN", { n: index + 1 })}
+              onClick={() => onPick(photo.value)}
+              className={PHOTO_CHOICE}
+            >
+              <Image
+                src={imageSrc(photo.value) ?? ""}
+                alt=""
+                fill
+                sizes="60px"
+                className="object-cover"
+              />
+            </button>
+            {photo.removable ? (
+              <button
+                type="button"
+                aria-label={`${t("removePhoto")}: ${t("photoN", { n: index + 1 })}`}
+                onClick={() => photos.remove(photo.value)}
+                className={REMOVE_CORNER}
+              >
+                <Icon name="close" className="size-3" strokeWidth={2} />
+              </button>
+            ) : null}
+          </span>
+        ))}
+      </div>
+      {photos.onDevice ? (
+        <p className="hint-text">{t("photoOnDevice")}</p>
+      ) : null}
     </div>
   );
 }

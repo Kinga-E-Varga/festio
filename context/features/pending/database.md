@@ -608,7 +608,7 @@ Steps 1–5 run fully on your machine; the first big handoff is step 6.
      run them on the emulators for the tests, and deploy them from CI (more roles for
      `github-deploy`).
 
-   **8b. Account deletion** (after 8a, reusing its "delete an event with everything in it").
+   **8b. Done (`feat: account deletion`, released 2026-12-09) — account deletion** (after 8a, reusing its "delete an event with everything in it").
    - The host deletes their account (see GDPR cleanup → Deleting an account): the user card,
      the login, every event of theirs with everything inside it and its Storage folder;
      payment cards stay.

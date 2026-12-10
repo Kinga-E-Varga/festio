@@ -19,6 +19,8 @@ export type SaveError =
   | "unverified"
   /* A host save past the reply cap. */
   | "full"
+  /* A photo upload into a folder already at its limit. */
+  | "photosFull"
   /* Too many tries in an hour: a guest's reply (words in `Rsvp`) or any host save. */
   | "tooMany"
   /* A guest's reply only: their words are in `Rsvp`, not `SaveErrors`. */
