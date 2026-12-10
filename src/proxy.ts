@@ -30,7 +30,13 @@ export function proxy(request: NextRequest) {
   }
   if (site.kind === "invite") {
     const shown = pathname === "/" && SLUG_PATTERN.test(site.slug);
-    return rewriteTo(request, shown ? `/invite/${site.slug}` : NO_ROUTE);
+    const response = rewriteTo(
+      request,
+      shown ? `/invite/${site.slug}` : NO_ROUTE,
+    );
+    /* Never indexed: the invitation, its notices and its 404s alike. */
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
   }
   if (pathname.startsWith("/invite/")) return rewriteTo(request, NO_ROUTE);
   return intl(request);

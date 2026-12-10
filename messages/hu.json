@@ -296,6 +296,7 @@
     "slugTaken": "Ez a link már foglalt.",
     "slugReserved": "Ezt a szót a Festio lefoglalta. Próbálj másikat.",
     "slugFree": "Szabad:",
+    "passwordMissing": "Adj meg egy jelszót — legalább 4 betűt vagy számot.",
     "passwordInvalid": "Legalább 4 betűt vagy számot használj.",
     "link": "Link és hozzáférés",
     "address": "A meghívó címe",

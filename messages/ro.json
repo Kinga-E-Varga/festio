@@ -296,6 +296,7 @@
     "slugTaken": "Acest link este deja folosit.",
     "slugReserved": "Acest cuvânt este rezervat de Festio. Încearcă altul.",
     "slugFree": "Libere:",
+    "passwordMissing": "Adaugă o parolă — cel puțin 4 caractere.",
     "passwordInvalid": "Folosește cel puțin 4 caractere.",
     "link": "Link și acces",
     "address": "Adresă invitație",

@@ -80,7 +80,7 @@ One file per template, **auto-discovered — no registration step.**
 
 Two folders: `simple/` (basic invitations) and `modular/` (custom invitations). An id is unique across both.
 
-- `index.ts` — `loadSimpleTemplate(id)` imports `./simple/<id>` only; it is what the guest, print and invitation pages use, so a modular template is not found there. `loadTemplate(id)` (the `/templates/<id>` page) tries `simple/`, then `modular/`. `modularTemplates()` lists every modular template (`import.meta.glob`). Adding a template never touches this file.
+- `index.ts` — `loadSimpleTemplate(id)` imports `./simple/<id>` only; the guest and print pages use it, so a modular template is not found there. `loadTemplate(id)` (the `/templates/<id>` page, the host's invitation page) tries `simple/`, then `modular/`. `loadEventTemplate(event, load)` — an event's template by either loader, or the 404 page. `modularTemplates()` lists every modular template (`import.meta.glob`). Adding a template never touches this file.
 - `simple/<id>/index.tsx` — a simple template (e.g. `simple/wolf-dance/`). Holds identity, package, palette, fonts, editable fields, sections, design. A field's `fallback` is `LocalizedText`: all three languages when it is a phrase, a plain string when it is sample content.
 - `modular/<id>/index.ts` — a modular template (e.g. `modular/olive-garden/`), a preset only: `kind: "modular"`, palette id, font-pair id, `{ section, variant }` list, and `values` — only the samples it changes from `DEFAULTS`.
 - `TemplateCard.tsx` — a simple template's card, loaded in the browser from `simple/`.

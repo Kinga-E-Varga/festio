@@ -251,7 +251,7 @@ export function useEventForm(event: DashboardEvent) {
       : null;
 
   let slugError: string | null = null;
-  if (slug.trim().length > 0 && cleanSlug.length < SLUG_MIN) {
+  if (cleanSlug.length < SLUG_MIN) {
     slugError = t("slugTooShort", { min: SLUG_MIN });
   } else if (cleanSlug.length > SLUG_MAX) {
     slugError = t("slugTooLong", { max: SLUG_MAX });
@@ -269,10 +269,13 @@ export function useEventForm(event: DashboardEvent) {
     slugOptions = slugSuggestions(cleanSlug, effectiveDate.slice(0, 4));
   }
 
-  const passwordError =
-    password.length > 0 && !PASSWORD_PATTERN.test(password)
-      ? t("passwordInvalid")
-      : null;
+  /* Only Protected shows the field, so only Protected can show its error. */
+  let passwordError: string | null = null;
+  if (visibility === "protected") {
+    if (password.length === 0) passwordError = t("passwordMissing");
+    else if (!PASSWORD_PATTERN.test(password))
+      passwordError = t("passwordInvalid");
+  }
 
   /* A closing time already past would close the form the moment it saves. */
   const closeInPast =
@@ -280,11 +283,13 @@ export function useEventForm(event: DashboardEvent) {
     chosenClose.getTime() < openedAt &&
     closeAt !== original.closeAt;
 
-  /* Every card needs a name, so a missing or short one keeps Save shut; so does a close already past. */
+  /* Save stays shut while any field shows an error, and for a close already past. */
   const canSave =
     formState.isDirty &&
     pending === 0 &&
     !titleError &&
+    !slugError &&
+    !passwordError &&
     !expectedError &&
     !closeInPast &&
     !saving;

@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import type { SimpleTemplateModule, TemplateModule } from "@/types/invitation";
 import type { ModularTemplate, ModularTemplateModule } from "@/types/modular";
 
@@ -13,8 +14,8 @@ export async function loadTemplate(id: string): Promise<TemplateModule | null> {
 
 /**
  * A simple template, or null. For the pages that only know how to draw a
- * card — the guest page, the print page and the host's invitation page — a
- * modular template reads as not found until they learn sections.
+ * card — the guest page and the print page — a modular template reads as
+ * not found until they learn sections.
  */
 export async function loadSimpleTemplate(
   id: string,
@@ -24,6 +25,19 @@ export async function loadSimpleTemplate(
   } catch {
     return null;
   }
+}
+
+/**
+ * An event's template, by the loader the page draws (`loadSimpleTemplate`
+ * or `loadTemplate`), or the 404 page: for an event with no design yet and
+ * for a template the loader doesn't find.
+ */
+export async function loadEventTemplate<T>(
+  event: { templateId?: string },
+  load: (id: string) => Promise<T | null>,
+): Promise<T> {
+  if (!event.templateId) notFound();
+  return (await load(event.templateId)) ?? notFound();
 }
 
 async function loadModularTemplate(id: string): Promise<TemplateModule | null> {

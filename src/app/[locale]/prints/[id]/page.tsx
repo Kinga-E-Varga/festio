@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { PrintEditor } from "@/components/print/PrintEditor";
 import { eventPath, invitationLink } from "@/lib/event";
 import { invitationValues } from "@/lib/invitation";
 import { eventMetadata, openEvent } from "@/db/reads/access";
 import { loadInvitation } from "@/db/reads/invitation";
-import { loadSimpleTemplate } from "@/templates";
+import { loadEventTemplate, loadSimpleTemplate } from "@/templates";
 
 type Props = PageProps<"/[locale]/prints/[id]">;
 
@@ -29,15 +28,10 @@ export default async function PrintPage({ params }: Props) {
 
   /* Unknown is not found; archived goes Home, like every event page. */
   const event = await openEvent(id);
-  if (!event.templateId) notFound();
-
-  const [loaded, stored] = await Promise.all([
-    loadSimpleTemplate(event.templateId),
+  const [{ template }, stored] = await Promise.all([
+    loadEventTemplate(event, loadSimpleTemplate),
     loadInvitation(event),
   ]);
-  if (!loaded) notFound();
-
-  const { template } = loaded;
   const values = invitationValues(template, event, stored);
 
   /*

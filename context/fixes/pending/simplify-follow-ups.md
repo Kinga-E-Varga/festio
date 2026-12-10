@@ -1,6 +1,6 @@
 # Fix: Simplify Follow-ups
 
-What is still open from the simplify run (`context/reviews/2026-09-29.md`): one cleanup and three bugs from the review's "Possible bugs" report.
+What is still open from the simplify run (`context/reviews/2026-09-29.md`): one cleanup and two bugs from the review's "Possible bugs" report.
 
 ## Status
 
@@ -20,18 +20,12 @@ Not Started
 
 ### 2. The event editor saves even when a field shows an error
 
-- `canSave` (`useEventForm.ts:246`) only checks "something changed", "warnings read" and the title, so a host can press Save with a taken, reserved or wrong-length link, a bad password, or expected guests of 0 or below the replies
-- An empty (or spaces-only) link shows no error; Protected with an empty password shows no error
-- Save only when there is no slug, password or expected-guests error. Treat an empty link as too short. Protected requires a password
+- `canSave` (`useEventForm.ts`, about line 284) checks "something changed", the title, expected guests and a closing time in the past, but not `slugError` or `passwordError`: a host can press Save with a too-short, too-long, reserved or taken link, or a password that breaks the pattern. The server's schema refuses them, so nothing wrong is stored, but the host gets a failed save instead of a shut Save button
+- An empty (or spaces-only) link shows no error; Protected with an empty password shows no error (the server refuses it: `needsPassword`, `src/db/schemas/event.ts`)
+- Save only when there is no slug or password error. Treat an empty link as too short. Protected requires a password
+- Expected guests is done: `expectedError` already keeps Save shut
 
-### 3. The "guests won't be notified" warning only appears after the first reply
-
-- **Ask first:** is "reply count > 0" meant as the stand-in for "not Hidden"?
-- `useEventForm.ts:148` sets `shared = event.rsvp.replied > 0`, so a Public or Protected event with no replies yet can change its link, password or language with no warning
-- The invitation editor's save (`useInvitationSave.ts`) is given the visibility too; check both editors use the same rule
-- If the spec means "not Hidden": base `shared` on visibility, and keep the reply count in the text
-
-### 4. noindex is a meta tag, not a header
+### 3. noindex is a meta tag, not a header
 
 - **Ask first:** does the spec mean a real HTTP header?
 - The guest page sets only the `robots` meta tag, so responses without it — like the 404 for an unknown link — carry nothing. `next.config.ts` has no `headers()`

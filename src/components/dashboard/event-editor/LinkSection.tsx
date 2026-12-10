@@ -140,7 +140,7 @@ export function LinkSection({
                     key={option}
                     type="button"
                     onClick={() => set.slug(option)}
-                    className="rounded-ui border border-accent-700 bg-secondary-100 px-2 py-0.5 font-medium text-accent-700 transition-colors hover:bg-accent-200"
+                    className="rounded-ui border border-accent-700 bg-neutral-50 px-2 py-0.5 font-medium text-accent-700 transition-colors hover:bg-accent-200"
                   >
                     {option}
                   </button>

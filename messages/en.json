@@ -296,6 +296,7 @@
     "slugTaken": "This link is already taken.",
     "slugReserved": "This word is reserved by Festio. Try another.",
     "slugFree": "Free:",
+    "passwordMissing": "Add a password — at least 4 letters or digits.",
     "passwordInvalid": "Use at least 4 letters or digits.",
     "link": "Link and access",
     "address": "Invitation address",

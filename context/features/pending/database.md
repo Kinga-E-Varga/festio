@@ -617,7 +617,7 @@ Steps 1–5 run fully on your machine; the first big handoff is step 6.
      Later, maybe: a "Log out of all devices" button in Settings, doing the same.
    - To ask: where the host does it (a Settings page?) and how they confirm it (likely
      `confirmIdentity`, `src/lib/reauth.ts`, as for other steps that can't be undone).
-9. **Photos (Storage).** When modular host photos are built.
+9. **Done (`feat: modular photos, host uploads`, released 2026-12-10) — Photos (Storage).** Modular host photos: uploads through `POST /api/photos` into `events/<id>/`, `storage.rules` closed to browsers, unused files deleted after each save.
 10. **Subdomain links** (`context/features/pending/subdomain-links.md`). The code part can be
     built and tried on `*.localhost` any time after step 2; the wildcard domain needs App
     Hosting.

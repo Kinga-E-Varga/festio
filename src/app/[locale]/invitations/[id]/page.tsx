@@ -1,6 +1,5 @@
 import { eventPath } from "@/lib/event";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { HostInvitationEditor } from "@/components/invitation/HostInvitationEditor";
 import { ModularEditor } from "@/components/modular/ModularEditor";
 import { eventMetadata, openEvent } from "@/db/reads/access";
@@ -8,7 +7,7 @@ import { loadInvitation, modularStart } from "@/db/reads/invitation";
 import { loadMessages } from "@/i18n/messages";
 import { invitationValues } from "@/lib/invitation";
 import { loadLibrary } from "@/modular";
-import { loadTemplate } from "@/templates";
+import { loadEventTemplate, loadTemplate } from "@/templates";
 
 type Props = PageProps<"/[locale]/invitations/[id]">;
 
@@ -25,15 +24,10 @@ export default async function HostInvitationPage({ params }: Props) {
 
   /* Unknown is not found; archived goes Home, like every event page. */
   const event = await openEvent(id);
-  if (!event.templateId) notFound();
-
-  const [loaded, stored] = await Promise.all([
-    loadTemplate(event.templateId),
+  const [{ template }, stored] = await Promise.all([
+    loadEventTemplate(event, loadTemplate),
     loadInvitation(event),
   ]);
-  if (!loaded) notFound();
-
-  const { template } = loaded;
 
   /*
    * The host is looking at the guest page, so the reply panel and the date

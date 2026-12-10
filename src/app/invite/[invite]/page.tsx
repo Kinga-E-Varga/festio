@@ -14,7 +14,7 @@ import { cardValues, invitationValues } from "@/lib/invitation";
 import { linkGone, loadEventBySlug } from "@/db/reads/events";
 import { loadShownInvitation } from "@/db/reads/invitation";
 import { isUnlocked } from "@/db/reads/unlock";
-import { loadSimpleTemplate } from "@/templates";
+import { loadEventTemplate, loadSimpleTemplate } from "@/templates";
 import type { DashboardEvent } from "@/types/dashboard";
 
 type Props = PageProps<"/invite/[invite]">;
@@ -58,14 +58,12 @@ export default async function InvitationPage({ params }: Props) {
   const event = await guestEvent(invite);
   /* Its link's card is already read, so this costs a read only for a blocked link. */
   if (!event && (await linkGone(invite))) return <MissingPage kind="gone" />;
-  if (!event?.templateId) notFound();
+  if (!event) notFound();
   /* The password check is the cookie alone; the invitation's own card is read only once it is shown. */
-  const [loaded, readable] = await Promise.all([
-    loadSimpleTemplate(event.templateId),
+  const [{ template, Card }, readable] = await Promise.all([
+    loadEventTemplate(event, loadSimpleTemplate),
     mayRead(event),
   ]);
-  if (!loaded) notFound();
-  const { template, Card } = loaded;
 
   /* Protected first, even once cancelled: the host's message is for the guests who hold the card. */
   if (!readable) {

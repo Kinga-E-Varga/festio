@@ -1,4 +1,4 @@
-# Current Feature: Modular photos (host uploads)
+# Current Feature: Simplify follow-ups (Event settings errors, noindex header, template helper)
 
 ## Status
 
@@ -6,39 +6,16 @@ Completed
 
 ## Goals
 
-- A host of a modular (Custom) invitation uploads their own photos for its photo fields (the `image` field type), instead of the sample photo
-- The browser shrinks each photo before upload (longest side at most 3200 px, every photo) and saves it as WebP (JPEG where it can't); the phone's original is never stored
-- Photos go to Firebase Storage under `events/<id>/`, uploaded at Save through the server, which checks them (the event's host only, images only, at most 4 MB); `storage.rules` closes browser uploads; the event's Firestore data holds only the path, never the bytes
-- Replacing or removing a photo deletes the old file, so no forgotten files are left
-- Guests get photos through `next/image`, sized for their screen
-- Deleting the event's data (the nightly job, Delete now, account deletion) already clears `events/<id>/`: keep it that way
-- Every existing photo field (Cover, Location, Story) takes the host's photos; no new photo variants
+- **Event settings never saves with an error showing:** Save stays shut while the link or the password shows an error (`slugError`, `passwordError` join `canSave` in `useEventForm.ts`). An empty or spaces-only link shows "too short"; Protected with an empty password shows an error asking for one. Expected guests already works
+- **`noindex` as a real header:** every response on an invitation subdomain (the invitation, its 404, the password screen, the cancelled notice) carries `X-Robots-Tag: noindex, nofollow`; the page's `robots` meta tag stays
+- **One helper for "event → template → 404":** the guest invitation page, the host invitation page and the print page share `loadEventTemplate(event, load)` (or similar), starting from the event; the guest and print pages keep loading simple templates only, the host page both. No change in behaviour or looks
 
 ## Notes
 
-- **Decided:**
-  - **Limits and formats:** the host may pick any photo the device offers, up to 20 MB (bigger: "This photo is too large"); HEIC needs nothing special (iPhone hands the browser a JPEG). After shrinking, the browser stores WebP, or JPEG where it can't make WebP (Safari), at most 4 MB. `storage.rules` drops PNG: WebP and JPEG only, and its cap goes from 1 MB to 4 MB.
-  - **Cropping:** none. Each variant centres the photo in its own frame (`object-cover`), as today. Picking a fitting photo is the host's part. No hint under Upload photo (was Change photo; the "shaped like the sample" hint was removed at the user's request: the samples are limited to what Unsplash offers, so a sample's shape isn't always the best one for its cover); only an upload error shows there, until the next pick.
-  - **Stored size:** one size for every photo, no per-field setting: the browser shrinks it to longest side 3200 px (smaller photos keep their size), so the full-width cover (Cover 11, up to 1600 pt) is crisp on sharp screens. The host never sees a size. 3200 px and the 4 MB cap are in `src/lib/config.ts`. Guests still get screen-sized copies through `next/image` and the variants' own `sizes`. Cost: about $1 a month for 10,000 live events; the price is upload time, a few seconds on mobile data.
-  - **Before an upload:** the template's sample photos stay until the host replaces them, as today; a host may publish with a sample. The samples are from Unsplash: commercial use, no credit needed; a photo inside an invitation's design isn't selling the photo. Not covered: recognisable people and brands, so `olive-garden.jpg` (faces) gets replaced (the user picks it); `townhall.jpg` stays (its pub sign and number plates are small: the user's call). No Save block on samples (decided).
-  - **Photos stay in the browser until Save** (everyone, signed in or not): picking a photo shrinks it in the browser and shows it on the invitation at once; nothing is uploaded. At **Save**, only the photos the invitation uses are uploaded, then the invitation is saved, then the server deletes every file in `events/<id>/` the saved invitation no longer uses (replaced photos; files of a Save that failed halfway). Tries the invitation doesn't use stay in the row after Save, until the host leaves or reloads the editor; then they're lost, like every other unsaved change. The clean-up skips files younger than 10 minutes (`PHOTO_DELETE_GRACE_MINUTES`), so a photo a second editor (another tab or device) just uploaded for its own save is never deleted; the next save clears it. If no Save comes, the nightly job clears the folder 60 days after the event. No separate clean-up job. A save waits for the clean-up at most `PHOTO_CLEANUP_WAIT_SECONDS` (5): with Storage unreachable it retries for about 84 s, which froze every save. Save shows it's busy while photos upload.
-  - **Uploads go through the server, never straight to Storage** (no gap for misuse): at Save, each new photo goes to a route handler, which checks the host is signed in and owns the event, the event's template is modular, the file is WebP or JPEG at most 4 MB, and the event's folder holds fewer than 30 files (a backstop a real host never reaches: at most one new file per photo field per Save; 30 in `src/lib/config.ts`); then it writes with the Admin SDK. Saves are already counted (150 an hour). `storage.rules` closes uploads from the browser entirely.
-  - **Package:** photos are for modular invitations, which are always Custom (never free). The host may add photos before paying (design → save → pay), so they see their own photos before buying; the server checks the template is modular, not that Custom is paid. Unpaid, the invitation can't go live, so only the host sees them.
-  - **Signed out** (the template preview, `/templates/<id>`, no event yet): photos work the same way, kept in the browser; hint "Your photo stays on this device until you sign up." Uploading them into the new event at sign-up belongs to the save → sign up → pay feature (not built yet): record it there as a task.
-  - **Which photos:** every `image` field of every section, built once for the field type, not per section: Cover (10, 11), Location, Story today, and any photo field a later variant adds works with no extra upload work. No new photo variants in this feature.
-  - **A new list item's photo** (a Location venue): the first of the defaults' sample photos for that list (town hall, church, venue) no item uses, so samples never repeat (`emptyItem`, `sampleItems`). A photo variant is never left without a photo; no Remove button (decided: a photo option on means a photo is shown).
-  - **Print:** out of this feature; photos are for the online invitation only. Once the modular print layout's slots are settled, a photo slot can use the saved photos in `events/<id>/`.
-  - **Photo row:** each photo field shows its own photo (now and when it opened, so a sample can come back) plus every photo the host uploaded: saved uploads and this session's tries; other fields' samples stay out. Label "Photos to choose from" (not "Your photos": not all are the host's). Shown only when there is something else to pick. Tapping one puts it in the field with no new upload (switch back and forth; one photo may fill two fields). A small × drops a try from the browser, never one the editor currently uses (swap it out first) nor one the saved, live invitation uses (that goes only at Save). No line under the row on an event (removed at the user's request); the signed-out preview keeps its device line.
-- Spec: `context/features/pending/modular-5-images.md` (marked "not discussed yet": everything beyond its "Already settled" must be asked), `context/features/pending/database.md` → "Pictures (Storage)" (photo rules 1–5 and costs) and Order step 9.
-- **Already in the code:**
-  - The `image` field type (`src/types/modular.ts`, around line 100: "no uploads yet, the sample photo is the value"), sample photos in `public/modular/samples/`, `imageSrc` (`src/modular/content.ts`), `WashedPhoto.tsx`, and a photo field with a file picker in the Content tab (`src/components/modular/content/FieldInput.tsx`).
-  - `PhotoUpload` (`src/components/modular/finalize/photo-upload.ts`): a context the Content tab's photo fields use. Today only the dev preview gives one (it saves a sample photo through `api/dev/sample-photo/route.dev.ts`); everywhere else "Change photo" stays off. The host's upload is most likely a second, real `PhotoUpload` for the modular editor.
-  - `storage.rules`: the event's host reads, deletes and uploads `events/<event>/…` (webp, jpeg or png, never SVG, at most 1 MB); rules tests in `tests/rules/`. The browser signs in to Firebase for live updates (`firebaseToken`, `src/lib/firebase-live.ts`) (no longer needed for photos: uploads go through the server).
-  - Event and account deletion clear `events/<id>/` (`deleteUploads`, `src/db/writes/delete-event.ts`).
-- The spec's "photo variants waiting for this phase": the Cover and Location photo ones exist; Cover B Split editorial, Dress code B Mood board and Accommodation A Photo cards are dropped (those sections most likely never get photos).
-- **Open questions:** all settled 2026-12-10, see Decided.
-- Plan: `context/plans/modular-photos-host-uploads.md`
+- Fix file: `context/fixes/pending/simplify-follow-ups.md` (items 1–3). The old "warning only after the first reply" item was already fixed (`shared` follows visibility).
+- Decided: the spec's "`noindex` headers" means a real HTTP header (`context/project-overview.md`, Security).
+- Tests: the header gets a page test (`tests/app/`, `page` returns headers), written first. The Save button is UI: checked in the browser. The helper is a pure refactor: `npm test`, `npm run build`, `npm run test:app` pass unchanged.
+- Modular phase 3 will touch the template loading again (guest and print pages load simple templates only); keep the helper easy to widen.
+- Browser checks afterwards: `/dashboard/events/1/details` (link empty, too short, taken; Protected with no password; expected guests), an invitation, an unknown link, `/invitations/<id>`, `/prints/<id>`.
 - Simplify: ran 2026-12-10
-- **Tests:** the saves that record a photo's path go in `src/db/writes/` (test first, the test guards). The Storage rules already have tests; any change to `storage.rules` needs `npm run test:rules`.
-- Large (photos kept in the browser until Save, the upload route handler, the Save flow and its clean-up, the photo row, `storage.rules`): next step is `/feature plan`.
-- Riding along, uncommitted, into this feature's commit: 8b's close-out (history line, this file's reset), and `database.md` step 8b marked Done.
+- Riding along, uncommitted, into this fix's commit: the photos close-out (history line), `database.md` step 9 marked Done, and `simplify-follow-ups.md` brought up to date.
