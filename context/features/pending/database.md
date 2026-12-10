@@ -464,7 +464,7 @@ theirs with everything inside it and its Storage folder. Payment cards stay, for
 
 ## Links
 
-`maria-wedding.festio.eu`, not `festio.eu/maria-wedding`. The code: `context/features/pending/subdomain-links.md`
+`maria-wedding.festio.eu`, not `festio.eu/maria-wedding`. The code: `context/features/subdomain-links.md`
 (built); the hosting side: `context/features/pending/subdomain-hosting.md`.
 
 ## Error alerts
@@ -618,9 +618,10 @@ Steps 1–5 run fully on your machine; the first big handoff is step 6.
    - To ask: where the host does it (a Settings page?) and how they confirm it (likely
      `confirmIdentity`, `src/lib/reauth.ts`, as for other steps that can't be undone).
 9. **Done (`feat: modular photos, host uploads`, released 2026-12-10) — Photos (Storage).** Modular host photos: uploads through `POST /api/photos` into `events/<id>/`, `storage.rules` closed to browsers, unused files deleted after each save.
-10. **Subdomain links** (`context/features/pending/subdomain-links.md`). The code part can be
-    built and tried on `*.localhost` any time after step 2; the wildcard domain needs App
-    Hosting.
+10. **Code done (`feat: invitation links on their own subdomain`) — Subdomain links**
+    (`context/features/subdomain-links.md`); works locally on `*.localhost`. The hosting
+    part needs our own domain, bought last: `context/features/pending/subdomain-hosting.md`,
+    one of the last features.
 11. **Payments**, once the Merchant of Record is chosen.
 12. **`festio-prod`** with backups and the manual release button, close to launch. Before
     real data: the cleanup job's missed-nights alert is live (the admin console, or a
@@ -735,7 +736,7 @@ Work steps 1–5 left open, in the order to build them. Load one at a time
     both projects: the steps and the message are in
     `context/fixes/pending/email-links-firebase-page.md`. Then check each project's email
     opens `/auth/action`, and mark this done.
-11. **To do — the CI's actions up to date** (`chore/`, before `festio-prod`, step 12).
+11. **Done (`chore: CI actions on their latest major versions`) — the CI's actions up to date** (`chore/`, before `festio-prod`, step 12).
     GitHub warns on every run of `.github/workflows/staging.yml`: `actions/checkout`,
     `actions/setup-node`, `actions/cache`, `actions/setup-java` and
     `google-github-actions/auth` still target Node 20, which GitHub is retiring, and

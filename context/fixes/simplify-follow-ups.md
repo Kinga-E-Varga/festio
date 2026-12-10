@@ -4,7 +4,7 @@ What is still open from the simplify run (`context/reviews/2026-09-29.md`): one 
 
 ## Status
 
-Not Started
+Done
 
 ## Goals
 
@@ -35,5 +35,4 @@ Not Started
 
 - Goal 1 must not change behaviour or looks
 - Pages to check afterwards: `/dashboard/events/1/details` (link, password, expected guests), `/maria-andrei`, an unknown link, `/invitations/maria-andrei`, `/prints/1`
-- Optional, only if there's time: split `guest-list/GuestTable.tsx` (~580 lines) into category, group thread and duplicate card files
 - Left out on purpose (the run's reasons hold): a shared timer hook for `Toast` / `CopyButton`, a shared "Discard / Keep editing" prompt, a shared root-layout frame, the print page's own palette, un-exporting the few exports used only in their own file, and reformatting mixed quote/semicolon styles
