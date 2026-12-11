@@ -30,13 +30,13 @@ export function SideNav({ events, storedEventId }: SideNavProps) {
       className="flex h-full flex-col bg-neutral-125 pb-5 text-neutral-900 wide:pb-7"
     >
       {/*
-       * The nav heads with the logo, docked and in the phone's drawer; in the
-       * drawer, centred in a row as tall as the top bar it covers.
+       * The nav heads with the logo, docked and in the phone's drawer,
+       * centred; in the drawer, in a row as tall as the top bar it covers.
        */}
       <Link
         href="/"
         aria-label="Festio"
-        className="flex h-topbar shrink-0 items-center px-[22px] nav:h-auto nav:pt-chrome-top wide:px-[26px]"
+        className="flex h-topbar shrink-0 items-center justify-center px-[22px] nav:h-auto nav:pt-chrome-top wide:px-[26px]"
       >
         <span
           aria-hidden="true"

@@ -76,6 +76,8 @@ export const palette: ModularPalette = {
   name: "<Name>",
   mood: "<subtle|balanced|vivid>",
   scheme: "<light|dark>",
+  /* 1 or 2 of `COLOR_FAMILIES` (src/lib/gallery.ts): the families of `accent` and `secondary`, never the surfaces (the gallery's Colour filter; Dark comes from `scheme`). Propose them, the user confirms. */
+  colorFamilies: ["<family>"],
   colors: {/* all 14 roles */},
   envelope: {
     paper: "<hex>",

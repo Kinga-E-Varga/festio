@@ -1,5 +1,6 @@
 import type { Language } from "@/lib/language";
 import { isOn, list } from "@/modular/content";
+import { COVER_ID } from "@/modular/nav";
 import { sectionValues } from "@/modular/samples";
 import { DEFAULT_CORNERS, isCornersId } from "@/modular/corners";
 import {
@@ -343,6 +344,27 @@ export function resolveDesign(
     sections: sectionsOn(state, library),
     values: state.values,
   };
+}
+
+/**
+ * A picture of the invitation (the gallery's cards, the Overview): its cover
+ * alone, with only the values it draws, and no envelope. Null when the
+ * design can't be resolved.
+ */
+export function coverDesign(
+  state: ModularState,
+  library: ModularLibrary,
+): ModularDesign | null {
+  const full = resolveDesign({ ...state, envelope: false }, library);
+  return (
+    full &&
+    guestDesign({
+      ...full,
+      sections: full.sections.filter(
+        ({ definition }) => definition.id === COVER_ID,
+      ),
+    })
+  );
 }
 
 /**

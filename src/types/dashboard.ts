@@ -25,6 +25,8 @@ export type IconName =
   | "corners"
   | "printer"
   | "billing"
+  | "tag"
+  | "chat"
   | "shield"
   | "settings"
   | "cart"

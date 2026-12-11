@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Language, LocalizedText } from "@/lib/language";
+import type { ColorFamily, StyleTags, Tags } from "@/lib/gallery";
 import type { CornersId } from "@/modular/corners";
 import type { EnvelopeColor, PaletteEnvelopeRole } from "@/types/envelope";
 import type { EventKind } from "@/types/dashboard";
@@ -55,7 +56,7 @@ export type MixedColor =
  */
 export type PaletteMood = "subtle" | "balanced" | "vivid";
 
-/** Whether a palette's surfaces are light or dark: drawings whose look depends on it (Wildflower's corners) read it. */
+/** Whether a palette's surfaces are light or dark: drawings whose look depends on it (Wildflower's corners) read it, and the gallery's Dark colour. */
 export type PaletteScheme = "light" | "dark";
 
 /** A premade palette. Hosts pick a whole one, never a single colour. */
@@ -64,6 +65,8 @@ export interface ModularPalette {
   name: string;
   mood: PaletteMood;
   scheme: PaletteScheme;
+  /** The gallery's Colour filter: the families of `accent` and `secondary`, never the ground. */
+  colorFamilies: Tags<ColorFamily>;
   colors: Record<ColorRole, string>;
   /**
    * The envelope guests open first: which colour plays each of its parts,
@@ -485,6 +488,8 @@ export interface ModularTemplate {
   name: string;
   package: "custom";
   eventTypes: EventKind[];
+  /** The gallery's Style filter: how it starts out. Its colours are its palette's. */
+  styles: StyleTags;
   palette: string;
   fontPair: string;
   /** No pattern: a plain ground. */

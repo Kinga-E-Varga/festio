@@ -79,6 +79,7 @@ const GOOD: ModularTemplate = {
   name: "Good",
   package: "custom",
   eventTypes: ["wedding"],
+  styles: ["minimal"],
   palette: "p",
   fontPair: "f",
   pattern: "dots",

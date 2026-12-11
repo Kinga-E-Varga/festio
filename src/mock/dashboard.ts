@@ -1,16 +1,14 @@
 import type { FooterColumn, NavItem } from "@/types/dashboard";
 
-/* Keys into the `Nav` message namespace; the words themselves live there. */
-export const NAV_ITEMS: NavItem[] = [
-  { labelKey: "home", href: "/dashboard", icon: "home" },
-];
-
-/* The landing bar's account menu heads with the way into the dashboard. */
+/* The way into the dashboard: the side nav's first row, and the head of the landing bar's account menu. */
 export const DASHBOARD_LINK: NavItem = {
   labelKey: "dashboard",
   href: "/dashboard",
   icon: "home",
 };
+
+/* Keys into the `Nav` message namespace; the words themselves live there. */
+export const NAV_ITEMS: NavItem[] = [DASHBOARD_LINK];
 
 /* The side panel's account view, behind the account circle; keys into `Nav` too. */
 export const ACCOUNT_LINKS: NavItem[] = [

@@ -251,6 +251,7 @@ function startOn(variant: string): ModularState {
     name: "t",
     package: "custom",
     eventTypes: [],
+    styles: ["minimal"],
     palette: "p",
     fontPair: "f",
     sections: [{ section: "s", variant }],

@@ -39,8 +39,11 @@ and stop).
 
 In one message, only what you can't tell:
 
-- **Recommended event types** (`eventTypes`; `EventKind` in `src/types/dashboard.ts`). An
-  update keeps the old ones unless told.
+- **Recommended event types** (`eventTypes`; `EventKind` in `src/types/dashboard.ts`), the
+  gallery's Event filter. A wedding template takes `engagement` too. An update keeps the
+  old ones unless told.
+- **Styles** (`styles`, 1 to 3 of `STYLES` in `src/lib/gallery.ts`): the gallery's Style
+  filter. Propose them from the draft's look; an update keeps the old ones unless told.
 - Anything odd in the diff: a field cleared that may have been an accident, a section on
   whose content is all defaults when the template is meant to be its own.
 - **Photos**: on the preview, Change photo saves a picked file into
@@ -53,7 +56,7 @@ Not asked: the envelope (templates don't set it; every new invitation starts wit
 
 `src/templates/modular/<id>/index.ts`, as the existing ones:
 
-- `kind: "modular"`, `id`, `name`, `package: "custom"`, `eventTypes`, `palette`,
+- `kind: "modular"`, `id`, `name`, `package: "custom"`, `eventTypes`, `styles`, `palette`,
   `fontPair`, `pattern` only when not null, `corners` only when not `sharp`
   (`DEFAULT_CORNERS`).
 - `sections`: only the ones **on**, in the library's order, `{ section, variant }`, each

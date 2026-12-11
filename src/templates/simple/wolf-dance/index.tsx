@@ -28,7 +28,10 @@ export const template: InvitationTemplate = {
   id: "wolf-dance",
   name: "Wolf Dance",
   package: "free",
-  eventTypes: ["wedding", "other"],
+  eventTypes: ["wedding", "engagement"],
+  styles: ["playful", "rustic"],
+  colorFamilies: ["green", "brown"],
+  scheme: "light",
   design: {
     width: 1080,
     height: 1532,

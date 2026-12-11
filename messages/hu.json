@@ -114,7 +114,13 @@
     "noUpcoming": "Nincs közelgő esemény",
     "noEvents": "Még nincs eseményed",
     "noMatches": "Nincs ilyen esemény",
-    "past": "Korábbi"
+    "past": "Korábbi",
+    "invitations": "Meghívók",
+    "allInvitations": "Összes meghívó",
+    "siteMenu": "Menü",
+    "closeMenu": "Menü bezárása",
+    "pricing": "Árak",
+    "contact": "Kapcsolat"
   },
   "TopBar": {
     "openMenu": "Vezérlőpult menü megnyitása",
@@ -241,17 +247,17 @@
     "price": "{amount, plural, =0 {Ingyenes} other {# RON}}",
     "free": {
       "name": "Ingyenes",
-      "blurb": "Egyszerű meghívó az ingyenes sablonokból, saját kérdésekkel a válaszűrlapon. Ültetési rend nélkül."
+      "blurb": "Kártya meghívó az ingyenes sablonokból, saját kérdésekkel a válaszűrlapon. Ültetési rend nélkül."
     },
     "standard": {
       "name": "Standard",
-      "blurb": "Bármelyik egyszerű sablon, saját kérdésekkel a válaszűrlapon és ültetési renddel.",
-      "upsell": "Minden egyszerű sablont elérhetővé tesz, és ültetési rendet ad hozzá. Csak a különbözetet fizeted, és semmi sem vész el abból, amit megírtál."
+      "blurb": "Bármelyik kártyasablon, saját kérdésekkel a válaszűrlapon és ültetési renddel.",
+      "upsell": "Minden kártyasablont elérhetővé tesz, és ültetési rendet ad hozzá. Csak a különbözetet fizeted, és semmi sem vész el abból, amit megírtál."
     },
     "custom": {
       "name": "Egyedi",
-      "blurb": "Minden sablon, egyszerű vagy egyedileg alakítható: saját szakaszok, színek, betűtípusok és képek. Tartalmaz ültetési rendet.",
-      "upsell": "Elérhetővé teszi az egyedileg alakítható sablonokat saját szakaszokkal, színekkel és betűtípusokkal. Csak a különbözetet fizeted, és semmi sem vész el abból, amit megírtál."
+      "blurb": "Minden sablon, kártya vagy weboldal: saját szakaszok, színek, betűtípusok és képek. Tartalmaz ültetési rendet.",
+      "upsell": "Elérhetővé teszi a weboldal-sablonokat saját szakaszokkal, színekkel és betűtípusokkal. Csak a különbözetet fizeted, és semmi sem vész el abból, amit megírtál."
     }
   },
   "Occasions": {
@@ -651,7 +657,9 @@
     "signUp": "Fiók létrehozása · Festio",
     "invited": "Meghívót kaptál",
     "contact": "Kapcsolat · Festio",
-    "settings": "Fiókbeállítások · Festio"
+    "settings": "Fiókbeállítások · Festio",
+    "gallery": "Meghívók · Festio",
+    "pricing": "Árak · Festio"
   },
   "Settings": {
     "pageTitle": "Fiókbeállítások",
@@ -880,5 +888,50 @@
   "Contact": {
     "title": "Írj nekünk",
     "soon": "A kapcsolatfelvételi űrlap hamarosan elkészül. Nézz vissza később."
+  },
+  "Pricing": {
+    "title": "Árak",
+    "soon": "Az árakat bemutató oldal hamarosan elkészül. Nézz vissza később!"
+  },
+  "Gallery": {
+    "title": "Válaszd ki a meghívódat",
+    "intro": "Válassz egy dizájnt, és tedd a sajátoddá: a te szavaid, a te kérdéseid, weboldalnál pedig még sok minden más.",
+    "filters": "Szűrők",
+    "clear": "Szűrők törlése",
+    "all": "Mind",
+    "none": "Egy meghívó sem felel meg ezeknek a szűrőknek.",
+    "show": "{count, plural, =0 {Nincs találat} other {# meghívó mutatása}}",
+    "filter": {
+      "kind": "Esemény",
+      "type": "Típus",
+      "price": "Ár",
+      "color": "Szín",
+      "style": "Stílus"
+    },
+    "types": {
+      "simple": "Kártya",
+      "modular": "Weboldal"
+    },
+    "colors": {
+      "red": "Piros",
+      "pink": "Rózsaszín",
+      "orange": "Narancs",
+      "gold": "Sárga és arany",
+      "green": "Zöld",
+      "blue": "Kék",
+      "purple": "Lila",
+      "brown": "Barna",
+      "dark": "Sötét"
+    },
+    "styles": {
+      "elegant": "Elegáns",
+      "romantic": "Romantikus",
+      "minimal": "Minimalista",
+      "modern": "Modern",
+      "playful": "Játékos",
+      "rustic": "Rusztikus és natúr",
+      "botanical": "Botanikus",
+      "bold": "Merész"
+    }
   }
 }

@@ -11,7 +11,8 @@ export const template: ModularTemplate = {
   id: "olive-garden",
   name: "Olive Garden",
   package: "custom",
-  eventTypes: ["wedding"],
+  eventTypes: ["wedding", "engagement"],
+  styles: ["botanical", "rustic"],
   palette: "linen",
   fontPair: "alegreya-alegreya-sans",
   sections: [

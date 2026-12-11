@@ -114,7 +114,13 @@
     "noUpcoming": "No upcoming events",
     "noEvents": "No events yet",
     "noMatches": "No matching events",
-    "past": "Past"
+    "past": "Past",
+    "invitations": "Invitations",
+    "allInvitations": "All invitations",
+    "siteMenu": "Menu",
+    "closeMenu": "Close menu",
+    "pricing": "Pricing",
+    "contact": "Contact"
   },
   "TopBar": {
     "openMenu": "Open dashboard menu",
@@ -241,17 +247,17 @@
     "price": "{amount, plural, =0 {Free} other {# RON}}",
     "free": {
       "name": "Free",
-      "blurb": "A simple invitation from the free templates, with your own reply questions. No seating chart."
+      "blurb": "A card invitation from the free templates, with your own reply questions. No seating chart."
     },
     "standard": {
       "name": "Standard",
-      "blurb": "Any simple template, with your own reply questions and a seating chart.",
-      "upsell": "Opens every simple template and adds a seating chart. You pay the difference, and nothing you have written is lost."
+      "blurb": "Any card template, with your own reply questions and a seating chart.",
+      "upsell": "Opens every card template and adds a seating chart. You pay the difference, and nothing you have written is lost."
     },
     "custom": {
       "name": "Custom",
-      "blurb": "Every template, simple or modular: your own sections, palette, fonts and images. Seating chart included.",
-      "upsell": "Unlocks modular templates with your own sections, palette and fonts. You pay the difference, and nothing you have written is lost."
+      "blurb": "Every template, card or website: your own sections, palette, fonts and images. Seating chart included.",
+      "upsell": "Unlocks website templates with your own sections, palette and fonts. You pay the difference, and nothing you have written is lost."
     }
   },
   "Occasions": {
@@ -651,7 +657,9 @@
     "signUp": "Create your account · Festio",
     "invited": "You're invited",
     "contact": "Contact · Festio",
-    "settings": "Account settings · Festio"
+    "settings": "Account settings · Festio",
+    "gallery": "Invitations · Festio",
+    "pricing": "Pricing · Festio"
   },
   "Settings": {
     "pageTitle": "Account settings",
@@ -880,5 +888,50 @@
   "Contact": {
     "title": "Contact us",
     "soon": "Our contact form is on its way. Please check back soon."
+  },
+  "Pricing": {
+    "title": "Pricing",
+    "soon": "Our pricing page is on its way. Please check back soon."
+  },
+  "Gallery": {
+    "title": "Choose your invitation",
+    "intro": "Pick a design, then make it your own: your words, your questions, and on a website, much more.",
+    "filters": "Filters",
+    "clear": "Clear filters",
+    "all": "All",
+    "none": "No invitations match these filters.",
+    "show": "Show {count, plural, =0 {none} one {# invitation} other {# invitations}}",
+    "filter": {
+      "kind": "Event",
+      "type": "Type",
+      "price": "Price",
+      "color": "Colour",
+      "style": "Style"
+    },
+    "types": {
+      "simple": "Card",
+      "modular": "Website"
+    },
+    "colors": {
+      "red": "Red",
+      "pink": "Pink",
+      "orange": "Orange",
+      "gold": "Yellow & gold",
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "brown": "Brown",
+      "dark": "Dark"
+    },
+    "styles": {
+      "elegant": "Elegant",
+      "romantic": "Romantic",
+      "minimal": "Minimal",
+      "modern": "Modern",
+      "playful": "Playful",
+      "rustic": "Rustic & natural",
+      "botanical": "Botanical",
+      "bold": "Bold"
+    }
   }
 }

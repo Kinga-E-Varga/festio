@@ -1,13 +1,15 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Icon } from "@/components/icons";
-import { BUTTON, LOCKUP } from "@/components/dashboard/styles";
+import { LOCKUP } from "@/components/dashboard/styles";
 import type { BarData } from "@/components/dashboard/BarActions";
 import { AccountList } from "@/components/dashboard/AccountList";
 import { AlertsList } from "@/components/dashboard/AlertsList";
 import { CartList } from "@/components/dashboard/CartList";
 import type { AttentionNotice } from "@/types/dashboard";
 import { HeaderPopover } from "./HeaderPopover";
+import { LandingNav } from "./LandingNav";
+import { BAR_LINK } from "./styles";
 
 /*
  * A copy of the dashboard's top bar, so the dashboard can be redone without
@@ -28,15 +30,15 @@ const GOLD_CIRCLE = `${CIRCLE} cursor-pointer bg-secondary-400 text-neutral-950 
 
 /** The dark bar across the top. Position is the caller's. */
 const TOP_BAR =
-  "flex h-topbar shrink-0 items-center gap-3.5 bg-primary-900 px-4 font-sans text-secondary-100 sm:px-6";
+  "relative flex h-topbar shrink-0 items-center gap-3.5 bg-primary-900 px-4 font-sans text-secondary-100 sm:px-6";
 
 /**
- * Signed in, beside the account circle: the same round button, outlined in
- * the circle's gold, so the circle stays the one filled mark. Gone below
+ * Signed in, beside the account circle: a plain link in the bar, like
+ * Invitations, so the circle stays the one mark that stands out. Gone below
  * `sm` (640px), where the bar gets crowded (the longest label, "Vezérlőpult",
  * meets the logo at about 398px); the account menu still has Dashboard.
  */
-const DASHBOARD = `${BUTTON} h-8! rounded-full! max-sm:hidden border-secondary-400 bg-transparent text-secondary-400 hover:bg-primary-800`;
+const DASHBOARD = `${BAR_LINK} rounded-full text-secondary-400 max-lg:hidden hover:bg-primary-800`;
 
 /**
  * The bell's count bubble: just inside the circle's corner, over the
@@ -63,6 +65,7 @@ export function LandingHeader({
   return (
     <header className="sticky top-0 z-40 bg-primary-900">
       <div className={TOP_BAR}>
+        <LandingNav />
         <Link href="/" aria-label="Festio" className="flex items-center">
           <span
             aria-hidden="true"

@@ -8,12 +8,16 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { PREVIEW_EDGE } from "@/components/dashboard/styles";
+import {
+  PREVIEW_EDGE,
+  PREVIEW_PAGE_WIDTH,
+  PREVIEW_SHAPE,
+} from "@/components/dashboard/styles";
 import { ScaledStage } from "@/components/invitation/ScaledStage";
 import { ModularInvitation } from "@/components/modular/ModularInvitation";
 import { inviteTheme } from "@/lib/invitation";
 import type { Language } from "@/lib/language";
-import { resolveDesign } from "@/modular/state";
+import { coverDesign } from "@/modular/state";
 import type { InvitationTemplate } from "@/types/invitation";
 import type {
   InvitationBasics,
@@ -30,19 +34,15 @@ import type {
  */
 const FRAME = "relative isolate w-full overflow-clip";
 
-/** The width both pictures are laid out at, then shrunk to their box. */
-const PAGE_WIDTH = 700;
-/** Its shape, height over width: about a simple card's (1080 × 1532). */
-const CARD_SHAPE = 7 / 5;
 /** Its height at most once the Overview's columns stack and it spans the page: a stacked simple card's. */
 const STACKED_HEIGHT = 520;
 
-/** The page, laid out at `PAGE_WIDTH` and the box's height, shrunk to the box. */
+/** The page, laid out at `PREVIEW_PAGE_WIDTH` and the box's height, shrunk to the box. */
 const PAGE = "h-(--page-h) w-(--page-w) origin-top-left scale-(--fit-scale)";
 
 /**
  * Both pictures' box: the column's width, shaped like a simple card
- * (`CARD_SHAPE`), or once the columns stack (`--stacked`, set by the frame's
+ * (`PREVIEW_SHAPE`), or once the columns stack (`--stacked`, set by the frame's
  * container query) the page's width and no taller than `STACKED_HEIGHT`.
  * Measured, and measured again as it changes; `vars` carry the page's size
  * and scale, `box` its classes. `redo` is what else changes the picture.
@@ -60,9 +60,9 @@ function usePreviewFit(redo: unknown) {
       const width = box.clientWidth;
       const stacked =
         getComputedStyle(box).getPropertyValue("--stacked").trim() === "1";
-      const shaped = width * CARD_SHAPE;
+      const shaped = width * PREVIEW_SHAPE;
       setFit({
-        scale: width / PAGE_WIDTH,
+        scale: width / PREVIEW_PAGE_WIDTH,
         height: stacked ? Math.min(shaped, STACKED_HEIGHT) : shaped,
       });
     };
@@ -73,7 +73,7 @@ function usePreviewFit(redo: unknown) {
   }, [redo]);
 
   const vars = {
-    "--page-w": `${PAGE_WIDTH}px`,
+    "--page-w": `${PREVIEW_PAGE_WIDTH}px`,
     "--page-h": `${fit ? fit.height / fit.scale : 0}px`,
     "--fit-scale": fit?.scale ?? 1,
     "--fit-h": `${fit?.height ?? 0}px`,
@@ -132,12 +132,9 @@ export function SimplePreview({
   );
 }
 
-/** The sections the modular picture keeps: the cover alone. */
-const PREVIEW_SECTIONS = new Set(["cover"]);
-
 /**
  * A modular invitation's cover, nothing else, laid out 700px wide
- * (`PAGE_WIDTH`) and shrunk to its box (`usePreviewFit`): a picture, not for
+ * (`PREVIEW_PAGE_WIDTH`) and shrunk to its box (`usePreviewFit`): a picture, not for
  * reading. The cover fills the box, its photo cropped. No envelope: the page
  * itself shows.
  */
@@ -157,17 +154,7 @@ export function ModularPreview({
   /** The Edit tag on its corner. */
   corner: ReactNode;
 }) {
-  const design = useMemo(() => {
-    const full = resolveDesign({ ...state, envelope: false }, library);
-    return (
-      full && {
-        ...full,
-        sections: full.sections.filter(({ definition }) =>
-          PREVIEW_SECTIONS.has(definition.id),
-        ),
-      }
-    );
-  }, [state, library]);
+  const design = useMemo(() => coverDesign(state, library), [state, library]);
   const { frame, fit, vars, box } = usePreviewFit(design);
   if (!design) return null;
 

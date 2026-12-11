@@ -6,6 +6,7 @@ export const palette: ModularPalette = {
   name: "Sunbaked",
   mood: "vivid",
   scheme: "light",
+  colorFamilies: ["green", "orange"],
   colors: {
     surface: "#fdf5e2",
     "surface-alt": "#f4e9d1",

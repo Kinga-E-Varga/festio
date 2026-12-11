@@ -3,10 +3,11 @@ import type { rsvpStatusSchema } from "@/db/schemas/common";
 import type { GuestReplyInput } from "@/db/schemas/reply";
 import type { SaveError } from "@/db/writes/save";
 import type { LocalizedText } from "@/lib/language";
+import type { ColorFamily, StyleTags, Tags } from "@/lib/gallery";
 import type { ActionResult } from "@/types/actions";
 import type { PackageId, EventKind } from "@/types/dashboard";
 import type { EnvelopeColors } from "@/types/envelope";
-import type { ModularTemplateModule } from "@/types/modular";
+import type { ModularTemplateModule, PaletteScheme } from "@/types/modular";
 
 /** How deep the card's shadow is; `null` for none. */
 export type CardShadow = "light" | "dark" | null;
@@ -150,6 +151,16 @@ export interface InvitationTemplate {
   package: PackageId;
   /** Event kinds this design suits — a recommendation, not a restriction. */
   eventTypes: EventKind[];
+  /** The gallery's Style filter. */
+  styles: StyleTags;
+  /**
+   * The gallery's Colour filter: the families of the card's two main colours,
+   * never its ground. Beside `palette`, not in it: every key of `Palette` is a
+   * colour slot.
+   */
+  colorFamilies: Tags<ColorFamily>;
+  /** Light or dark ground, as a palette's: dark, it is in the Colour filter's Dark. */
+  scheme: PaletteScheme;
   design: {
     width: number;
     height: number;

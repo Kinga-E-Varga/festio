@@ -114,7 +114,13 @@
     "noUpcoming": "Niciun eveniment viitor",
     "noEvents": "Încă niciun eveniment",
     "noMatches": "Niciun eveniment găsit",
-    "past": "Trecute"
+    "past": "Trecute",
+    "invitations": "Invitații",
+    "allInvitations": "Toate invitațiile",
+    "siteMenu": "Meniu",
+    "closeMenu": "Închide meniul",
+    "pricing": "Prețuri",
+    "contact": "Contact"
   },
   "TopBar": {
     "openMenu": "Deschide meniul",
@@ -241,17 +247,17 @@
     "price": "{amount, plural, =0 {Gratuit} other {# RON}}",
     "free": {
       "name": "Gratuit",
-      "blurb": "Invitație simplă din șabloanele gratuite, cu întrebările tale proprii în formularul de răspuns. Fără plan de așezare."
+      "blurb": "O invitație card din șabloanele gratuite, cu întrebările tale proprii în formularul de răspuns. Fără plan de așezare."
     },
     "standard": {
       "name": "Standard",
-      "blurb": "Orice șablon simplu, cu întrebările tale proprii în formularul de răspuns și plan de așezare.",
-      "upsell": "Deblochează toate șabloanele simple și adaugă un plan de așezare. Plătești doar diferența și nu pierzi nimic din ce ai scris."
+      "blurb": "Orice șablon card, cu întrebările tale proprii în formularul de răspuns și plan de așezare.",
+      "upsell": "Deblochează toate șabloanele card și adaugă un plan de așezare. Plătești doar diferența și nu pierzi nimic din ce ai scris."
     },
     "custom": {
       "name": "Personalizat",
-      "blurb": "Toate șabloanele, simple sau modulare: secțiuni, culori, fonturi și imagini proprii. Plan de așezare inclus.",
-      "upsell": "Deblochează șabloanele modulare, cu secțiuni, culori și fonturi proprii. Plătești doar diferența și nu pierzi nimic din ce ai scris."
+      "blurb": "Toate șabloanele, card sau site: secțiuni, culori, fonturi și imagini proprii. Plan de așezare inclus.",
+      "upsell": "Deblochează șabloanele site, cu secțiuni, culori și fonturi proprii. Plătești doar diferența și nu pierzi nimic din ce ai scris."
     }
   },
   "Occasions": {
@@ -651,7 +657,9 @@
     "signUp": "Creează-ți contul · Festio",
     "invited": "Ai primit o invitație",
     "contact": "Contact · Festio",
-    "settings": "Setările contului · Festio"
+    "settings": "Setările contului · Festio",
+    "gallery": "Invitații · Festio",
+    "pricing": "Prețuri · Festio"
   },
   "Settings": {
     "pageTitle": "Setările contului",
@@ -880,5 +888,50 @@
   "Contact": {
     "title": "Contactează-ne",
     "soon": "Formularul de contact este pe drum. Te rugăm să revii în curând."
+  },
+  "Pricing": {
+    "title": "Prețuri",
+    "soon": "Pagina cu prețuri este pe drum. Te rugăm să revii în curând."
+  },
+  "Gallery": {
+    "title": "Alege-ți invitația",
+    "intro": "Alege un design, apoi fă-l al tău: cuvintele tale, întrebările tale și, la un site, mult mai mult.",
+    "filters": "Filtre",
+    "clear": "Șterge filtrele",
+    "all": "Toate",
+    "none": "Nicio invitație nu se potrivește acestor filtre.",
+    "show": "{count, plural, =0 {Niciun rezultat} one {Arată # invitație} few {Arată # invitații} other {Arată # de invitații}}",
+    "filter": {
+      "kind": "Eveniment",
+      "type": "Tip",
+      "price": "Preț",
+      "color": "Culoare",
+      "style": "Stil"
+    },
+    "types": {
+      "simple": "Card",
+      "modular": "Site"
+    },
+    "colors": {
+      "red": "Roșu",
+      "pink": "Roz",
+      "orange": "Portocaliu",
+      "gold": "Galben și auriu",
+      "green": "Verde",
+      "blue": "Albastru",
+      "purple": "Mov",
+      "brown": "Maro",
+      "dark": "Închis"
+    },
+    "styles": {
+      "elegant": "Elegant",
+      "romantic": "Romantic",
+      "minimal": "Minimalist",
+      "modern": "Modern",
+      "playful": "Jucăuș",
+      "rustic": "Rustic și natural",
+      "botanical": "Botanic",
+      "bold": "Îndrăzneț"
+    }
   }
 }

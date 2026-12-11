@@ -49,6 +49,7 @@ const BASE = {
   kind: "modular" as const,
   package: "custom" as const,
   eventTypes: [],
+  styles: ["minimal"] as const,
 };
 
 /* The template the invitation started from: "s" on in style "a". */

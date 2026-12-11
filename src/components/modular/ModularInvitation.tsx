@@ -21,7 +21,13 @@ import {
   groundRule,
   sectionGrounds,
 } from "@/modular/ground";
-import { HEADER_ID, MENU_MAX, MENU_RANK, RSVP_ID } from "@/modular/nav";
+import {
+  COVER_ID,
+  HEADER_ID,
+  MENU_MAX,
+  MENU_RANK,
+  RSVP_ID,
+} from "@/modular/nav";
 import { GROUND_FILL, UNDER_HEADER } from "@/modular/styles";
 import { fontClasses, modularVars, pageFace } from "@/modular/vars";
 import type { Question } from "@/db/schemas/event";
@@ -483,7 +489,6 @@ function EditButton({
 }
 
 /** The sections the hero holds: the cover, which takes its spare height. */
-const COVER_ID = "cover";
 const HERO_IDS = [COVER_ID];
 
 /** Stands in while the bar's variant loads, at the bar's own height. */

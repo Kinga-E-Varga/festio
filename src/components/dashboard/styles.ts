@@ -132,6 +132,10 @@ export const BOX_ROW = "border-t border-neutral-200 first:border-t-0";
 
 /** The Overview's invitation picture's edge, shared by its frame and the Edit tag on its corner: the picture is a page box of its own, edged like the others. */
 export const PREVIEW_EDGE = "border-neutral-300";
+/** The width an invitation's picture is laid out at, then shrunk to its box: the Overview's and the gallery's. */
+export const PREVIEW_PAGE_WIDTH = 700;
+/** The picture's shape, height over width: about a simple card's (1080 × 1532). */
+export const PREVIEW_SHAPE = 7 / 5;
 
 /** A floating menu's surface: the picker's list and the bars' and toolbar's menus. */
 export const MENU_SURFACE =

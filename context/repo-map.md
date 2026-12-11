@@ -27,6 +27,7 @@ one) — see the comments in `[locale]/layout.tsx` and `invite/[invite]/layout.t
 | `globals.css`                                     | **All** Tailwind v4 theme config lives here (`@theme`). No JS config file.                                                                      |
 | `[locale]/invitations/[id]/page.tsx`              | Host-side invitation view/editor                                                                                                                |
 | `[locale]/prints/[id]/page.tsx`                   | Host-side printable invitation                                                                                                                  |
+| `[locale]/templates/page.tsx`                     | Template gallery: every template as a card, filters in the address (`src/components/gallery/`)                                                  |
 | `[locale]/templates/[id]/page.tsx`                | Template preview                                                                                                                                |
 | `[locale]/dashboard/page.tsx`                     | Dashboard home                                                                                                                                  |
 | `[locale]/dashboard/layout.tsx`                   | Dashboard shell wrapper                                                                                                                         |
@@ -38,6 +39,7 @@ one) — see the comments in `[locale]/layout.tsx` and `invite/[invite]/layout.t
 | `[locale]/sign-in/page.tsx`, `sign-up/page.tsx`   | Sign in / sign up (`AuthPage`); signed in, they go to the dashboard                                                                             |
 | `[locale]/auth/action/page.tsx`                   | Where Firebase's email links open (console's custom action URL): confirm the email, or a new password (`AuthAction`); follows the link's `lang` |
 | `[locale]/contact/page.tsx`                       | Contact: a "coming soon" notice until the form (`features/pending/contact-page.md`)                                                             |
+| `[locale]/pricing/page.tsx`                       | Pricing: a "coming soon" notice until the page is built                                                                                         |
 
 **Guest invitation**, outside next-intl entirely, no language switch:
 
@@ -84,6 +86,19 @@ Two folders: `simple/` (basic invitations) and `modular/` (custom invitations). 
 - `simple/<id>/index.tsx` — a simple template (e.g. `simple/wolf-dance/`). Holds identity, package, palette, fonts, editable fields, sections, design. A field's `fallback` is `LocalizedText`: all three languages when it is a phrase, a plain string when it is sample content.
 - `modular/<id>/index.ts` — a modular template (e.g. `modular/olive-garden/`), a preset only: `kind: "modular"`, palette id, font-pair id, `{ section, variant }` list, and `values` — only the samples it changes from `DEFAULTS`.
 - `TemplateCard.tsx` — a simple template's card, loaded in the browser from `simple/`.
+- `index.ts` also lists every template: `simpleTemplates()` and `modularTemplates()`, each a glob, by name.
+- `gallery.ts` — `galleryItems(library, language)`: every card of the gallery, its entry (what it lists, a modular one's colours from its palette) and its picture's source together; a template that can't be drawn is left out here only.
+- Every template sets `styles` (1–3, the gallery's Style filter); a simple one also `colorFamilies` (its two main colours) and `scheme` beside its palette (modular ones get both from the palette).
+
+## Gallery — `src/components/gallery/`
+
+`/templates`. The page (server) draws every template's picture and card; `GalleryGrid.tsx` (client) reads the filters from the address and hides the cards that don't match, so a filter never asks the server.
+
+- `GalleryCard.tsx` — one template: its picture once near the screen (`WhenVisible.tsx`), the price badge, its colours along the foot on hover (always on touch screens; `swatches`, from `galleryItems`), the name; opens `/templates/<id>`.
+- `GalleryPreview.tsx` — `ModularCover` (the cover alone, `coverDesign`) and `SimpleCard` (the card on its ground), both laid out at the Overview's picture size and shrunk at one fixed scale.
+- `FilterBar.tsx` — the filters: dropdowns from `nav` up, a Filters button and a panel from the foot below it; each choice a new address. `useFilterLabels.ts` — their words.
+- `styles.ts` — the card's fixed size (`CARD_WIDTH`, `CARD_VARS`), the grid, the badge, the phone panel's chips and the colour swatch.
+- The lists and the filter logic are `src/lib/gallery.ts`.
 
 ## Invitation — `src/components/invitation/`
 
@@ -92,7 +107,7 @@ Two folders: `simple/` (basic invitations) and `modular/` (custom invitations). 
 - `EditorFrame.tsx` — the editors' page: the invitation or sheet, and the labelled strip at its right edge (Save or Export, the panel's views, Quit editor; Save last in the phone's top bar); the side panel opens beside it. Shared by the simple and modular editors and the print page; `StripButton` is one strip button (also the preview's Finalize). `SidePanel.tsx` — the panel itself: the open view's title and an X, then the caller's fields.
 - `RsvpPanel.tsx` / `RsvpForm.tsx` / `useRsvpForm.ts` — guest RSVP. `RsvpQuestion.tsx` — one question in the form, suggested or the host's own (text, yes/no, choice).
 - `InviteNotice.tsx` — a guest page in the invitation's look standing in for it: `PasswordGate.tsx` (Protected), `CancelledNotice.tsx` (cancelled). Its look (`NoticeLook`): `notice-look.ts` for a simple template, `src/components/modular/notice-look.ts` for a modular design. `useReplySend.ts` — a reply form's Send and its outcomes, shared by `RsvpPanel` and the modular RSVP section. A link whose event's data is deleted gets `MissingPage` (`src/components/MissingPage.tsx`, Festio's look) instead; an unknown or Hidden one, `invite/[invite]/not-found.tsx` (the same page).
-- `ScaledStage.tsx` — scales the invitation to its container.
+- `ScaledStage.tsx` — scales the invitation to its container; `scale` given, it doesn't measure (the gallery). `stageScale` — the fit itself.
 - `useInvitationSave.ts` — Save for both invitation editors: the confirm, then an optional `prepare` (the modular editor's photo upload), one save at a time, the version, the toast.
 - `PanelTabs.tsx` — the Design / Content / Form tabs (`TABS`, `useTabViews` for the strip), shared by both invitation editors.
 - `PanelSwitch.tsx` — the side panel's on/off switch; `Switch`, the switch alone (`md`, `panel` on the Design tab's switch cards, or `sm` on Content's head bars).
@@ -130,7 +145,8 @@ Host actions go through `host-save.ts` (`hostSave`: signed in, within the accoun
 
 ## Landing — `src/components/landing/`
 
-- `LandingHeader.tsx` — the landing page's dark top bar (`TOP_BAR`), once a copy of the dashboard's phone top bar: bell, cart and account, each opening `HeaderPopover.tsx` (what the dashboard's side panel shows for it, in a box under the icon), and Dashboard. Signed out, a Sign in icon (a person) instead.
+- `LandingNav.tsx` — the landing bar's nav: Invitations and its dropdown, Pricing, Contact (Home only in the side nav); Invitations' dropdown (all, then `NAV_KINDS`, the four most popular, each opening the gallery filtered) in the middle from `nav` up; below it a menu button and a side nav that slides out.
+- `LandingHeader.tsx` — the landing page's (and the gallery's) dark top bar (`TOP_BAR`), once a copy of the dashboard's phone top bar: bell, cart and account, each opening `HeaderPopover.tsx` (what the dashboard's side panel shows for it, in a box under the icon), and Dashboard. Signed out, a Sign in icon (a person) instead.
 - `AccountDeletedToast.tsx` — "Your account was deleted." once, from `?accountDeleted` (`ACCOUNT_DELETED_PARAM`), set by Settings.
 - `SiteFooter.tsx` — the site footer (links, search, language switcher); the landing page only, dashboards have none.
 

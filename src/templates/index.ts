@@ -54,6 +54,16 @@ async function loadModularTemplate(id: string): Promise<TemplateModule | null> {
  */
 const MODULAR = import.meta.glob("./modular/*/index.ts", { eager: true });
 
+/* Every simple template, the same way: a folder under `simple/`. */
+const SIMPLE = import.meta.glob("./simple/*/index.tsx", { eager: true });
+
+/** Every simple template (its file's exports: the template and its card), by name. */
+export function simpleTemplates(): SimpleTemplateModule[] {
+  return Object.values(SIMPLE)
+    .map((module) => module as SimpleTemplateModule)
+    .sort((a, b) => a.template.name.localeCompare(b.template.name));
+}
+
 /** Every modular template, by name. */
 export function modularTemplates(): ModularTemplate[] {
   return Object.values(MODULAR)

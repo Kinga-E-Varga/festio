@@ -115,6 +115,8 @@ test("what each page and save costs, against the baseline", async () => {
   /* Pages first: the saves below change the event. */
   await settled();
   await fromApp("page: landing (signed in)", "/", host);
+  await fromApp("page: template gallery (signed out)", "/templates");
+  await fromApp("page: template gallery (signed in)", "/templates", host);
   await fromApp("page: dashboard home", "/dashboard", host);
   await fromApp("page: event overview", `/dashboard/events/${BIG}`, host);
   await fromApp(

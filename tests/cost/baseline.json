@@ -4,6 +4,16 @@
     "writes": 0,
     "authChecks": 0
   },
+  "page: template gallery (signed out)": {
+    "reads": 0,
+    "writes": 0,
+    "authChecks": 0
+  },
+  "page: template gallery (signed in)": {
+    "reads": 14,
+    "writes": 0,
+    "authChecks": 0
+  },
   "page: dashboard home": {
     "reads": 14,
     "writes": 0,

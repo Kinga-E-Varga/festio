@@ -24,6 +24,8 @@ Each event has one package. It only ever goes up (Free → Standard → Custom);
 
 ## Invitation kinds
 
+**Public names:** guests and hosts see **Card** (simple) and **Website** (modular); RO Card / Site, HU Kártya / Weboldal. `simple` and `modular` stay in the code and these docs.
+
 **Simple:** fixed template, host edits text and the reply form. Free or Standard templates; Custom can use them too.
 
 **Modular:** host adds/removes/edits sections. Also gets template customization (palette, fonts, images). Custom only.

@@ -25,6 +25,30 @@ const MAX_SCALE = 1;
  */
 const SHADOW_SPACE = 28;
 
+/**
+ * The scale a card of `width` × `height` takes in a slot of `slotWidth` ×
+ * `slotHeight`: as large as fits, its shadow's room included, kept between
+ * `minScale` and `maxScale`.
+ */
+export function stageScale(
+  {
+    width,
+    height,
+    minScale = MIN_SCALE,
+    maxScale = MAX_SCALE,
+    shadow = null,
+  }: Omit<ScaledStageProps, "children" | "scale">,
+  slotWidth: number,
+  slotHeight: number,
+): number {
+  const space = shadow ? SHADOW_SPACE : 0;
+  const fit = Math.min(
+    slotWidth / (width + 2 * space),
+    slotHeight / (height + 2 * space),
+  );
+  return Math.min(Math.max(fit, minScale), maxScale);
+}
+
 /** Re-rendering for a change this small buys nothing. */
 const STEP = 0.0005;
 
@@ -35,6 +59,11 @@ interface ScaledStageProps {
   minScale?: number;
   maxScale?: number;
   shadow?: CardShadow;
+  /**
+   * A scale worked out by the caller, for a slot whose size never changes
+   * (the gallery's cards): no measuring, used as given.
+   */
+  scale?: number;
   children: ReactNode;
 }
 
@@ -52,25 +81,27 @@ export function ScaledStage({
   minScale = MIN_SCALE,
   maxScale = MAX_SCALE,
   shadow = null,
+  scale: fixed,
   children,
 }: ScaledStageProps) {
   const slot = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
+  const [measured, setScale] = useState(0);
+  const scale = fixed ?? measured;
   const space = shadow ? SHADOW_SPACE : 0;
 
   useMeasureEffect(() => {
     const node = slot.current;
-    if (!node) return;
+    if (!node || fixed !== undefined) return;
 
     const measure = () => {
       const { clientWidth, clientHeight } = node;
       if (clientWidth === 0 || clientHeight === 0) return;
 
-      const fit = Math.min(
-        clientWidth / (width + 2 * space),
-        clientHeight / (height + 2 * space),
+      const next = stageScale(
+        { width, height, minScale, maxScale, shadow },
+        clientWidth,
+        clientHeight,
       );
-      const next = Math.min(Math.max(fit, minScale), maxScale);
 
       setScale((current) => (Math.abs(current - next) < STEP ? current : next));
     };
@@ -79,7 +110,7 @@ export function ScaledStage({
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [width, height, space, minScale, maxScale]);
+  }, [width, height, shadow, minScale, maxScale, fixed]);
 
   const vars = {
     "--design-w": `${width}px`,

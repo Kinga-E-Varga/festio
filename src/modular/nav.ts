@@ -4,6 +4,9 @@ export const HEADER_ID = "header";
 /** ☰'s id, in every header variant: the drawer hands focus back to it on close. */
 export const SECTIONS_TRIGGER_ID = "sections-trigger";
 
+/** The cover's section id: the hero holds it; a picture of the invitation keeps it alone. */
+export const COVER_ID = "cover";
+
 /** The reply form's section id: the page hands it the host's questions. */
 export const RSVP_ID = "rsvp";
 

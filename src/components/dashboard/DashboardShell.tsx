@@ -10,11 +10,13 @@ import {
 } from "react";
 import { markRepliesSeen } from "@/actions/host";
 import { BarActions, type BarData } from "@/components/dashboard/BarActions";
+import { DrawerClose } from "@/components/dashboard/DrawerClose";
 import { NAV_DOCKED } from "@/components/dashboard/media";
 import { LatestReplies } from "@/components/dashboard/RepliesList";
 import { SidePanel } from "@/components/dashboard/SidePanel";
 import { PAGE_GUTTER } from "@/components/dashboard/styles";
 import { TopBar } from "@/components/dashboard/TopBar";
+import { useDrawerFocus } from "@/components/dashboard/useDrawerFocus";
 import { useLatestReplies } from "@/components/dashboard/useLatestReplies";
 import {
   useSidePanel,
@@ -69,6 +71,7 @@ export function DashboardShell({
   const sidePanel = useSidePanel();
   const [navOpen, setNavOpen] = useState(false);
   const navPanelRef = useRef<HTMLDivElement>(null);
+  const leftByLink = useDrawerFocus(navOpen, navPanelRef);
   /* The view behind the guests icon, loaded here so it outlives the panel's other views. */
   const latest = useLatestReplies();
   /* The server's bar the host has seen. Any re-render from the server brings a new object with the true count. */
@@ -112,12 +115,13 @@ export function DashboardShell({
    * opened a menu the host had never asked for.
    */
   function closeNavOnLink(event: MouseEvent<HTMLElement>) {
-    if ((event.target as HTMLElement).closest("a")) setNavOpen(false);
+    if (!(event.target as HTMLElement).closest("a")) return;
+    leftByLink();
+    setNavOpen(false);
   }
 
   useEffect(() => {
     if (!navOpen) return;
-    navPanelRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setNavOpen(false);
     };
@@ -166,6 +170,10 @@ export function DashboardShell({
               : "-translate-x-[calc(100%+40px)] max-nav:invisible"
           }`}
         >
+          <DrawerClose
+            onClick={() => setNavOpen(false)}
+            className="nav:hidden"
+          />
           {nav}
         </div>
 
