@@ -60,7 +60,7 @@ export function AttentionCard({
         <p className="muted-text">{t("allCaughtUp")}</p>
       ) : (
         <ul
-          className={`${BOX_ROWS} side-scroll -mr-2 max-h-[264px] overflow-y-auto pr-2 [--scroll-track:var(--color-neutral-50)]`}
+          className={`${BOX_ROWS} side-scroll -mr-2 max-h-[264px] overflow-y-auto pr-2 light-scroll`}
         >
           {notices.map((notice) => {
             const values = noticeValues(notice);

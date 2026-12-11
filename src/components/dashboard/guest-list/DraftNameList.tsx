@@ -19,7 +19,7 @@ const ROW = `${ROW_BASE} border-y`;
  * outside its edge) and the first row's top line in.
  */
 const COLUMNS =
-  "grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-x-10 p-px side-scroll [scrollbar-gutter:stable] [--scroll-track:var(--color-neutral-50)]";
+  "grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-x-10 p-px side-scroll [scrollbar-gutter:stable] light-scroll";
 /** A row's height with the inputs' fill and full edge. */
 const SEARCH = `flex min-h-9 w-full items-center gap-2 rounded-ui border border-neutral-400 bg-neutral-50 pl-2 field-text transition-colors outline-neutral-500 hover:border-neutral-600 focus-within:border-neutral-500 focus-within:outline-2 focus-within:-outline-offset-1`;
 

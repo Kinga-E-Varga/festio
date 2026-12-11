@@ -60,7 +60,7 @@ export function MatchPicker({
           {options.length === 0 ? (
             <p className="mt-2 hint-text">{t("noMatches")}</p>
           ) : (
-            <div className="mt-2 max-h-60 side-scroll overflow-y-auto rounded-ui border border-neutral-400 [--scroll-track:var(--color-neutral-50)]">
+            <div className="mt-2 max-h-60 side-scroll overflow-y-auto rounded-ui border border-neutral-400 light-scroll">
               {/* `relative`: each hidden radio stays in its row, or the far rows' would stretch the dialog. */}
               {options.map((entry) => (
                 <label

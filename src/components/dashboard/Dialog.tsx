@@ -6,8 +6,7 @@ import { BOX_PAD_SIZE } from "@/components/dashboard/styles";
 
 /** The box's colours: the plain one, or a warning's, its title in the warning's words colour and its edge in its buttons' fill. */
 const SURFACE = {
-  plain:
-    "border-neutral-400 bg-neutral-50 text-neutral-950 [--scroll-track:var(--color-neutral-50)]",
+  plain: "border-neutral-400 bg-neutral-50 text-neutral-950 light-scroll",
   warn: "border-warning-700 bg-warning-150 text-warning-700 [--scroll-track:var(--color-warning-150)]",
 };
 

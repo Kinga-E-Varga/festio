@@ -1,44 +1,29 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { usePathname, useRouter } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
+import { useTranslations } from "next-intl";
+import { FoldChevron } from "@/components/icons";
+import { LanguageDropdown } from "@/components/dashboard/LanguageMenu";
 
 /**
  * Switches the host app's own language, independent of any invitation's
- * `language` field. Keeps the current page, just re-resolved under the new
- * locale prefix (or unprefixed, for English).
+ * `language` field: the footer's, the current language's code in a green
+ * box that opens the language list above it, as the page ends under it. Keeps the
+ * current page, just re-resolved under the new locale prefix (or unprefixed,
+ * for English).
  */
 export function LanguageSwitcher() {
   const t = useTranslations("LanguageSwitcher");
-  const locale = useLocale();
-  const pathname = usePathname();
-  const router = useRouter();
 
   return (
-    <div
-      role="group"
-      aria-label={t("label")}
-      className="flex overflow-hidden rounded-ui border border-secondary-500 text-[11px] tracking-[0.06em]"
-    >
-      {routing.locales.map((code) => {
-        const isCurrent = code === locale;
-        return (
-          <button
-            key={code}
-            type="button"
-            aria-pressed={isCurrent}
-            onClick={() => router.replace(pathname, { locale: code })}
-            className={
-              isCurrent
-                ? "bg-primary-900 px-2.5 py-1 font-semibold text-neutral-100"
-                : "px-2.5 py-1 text-neutral-950 transition-colors hover:text-primary-900"
-            }
-          >
-            {t(code)}
-          </button>
-        );
-      })}
-    </div>
+    <LanguageDropdown
+      buttonClassName="flex cursor-pointer items-center gap-1.5 rounded-ui bg-primary-900 px-2.5 py-1 text-[11px] font-semibold tracking-[0.06em] text-neutral-100 transition-colors hover:bg-primary-800"
+      menuClassName="right-0 w-48"
+      face={(open, locale) => (
+        <>
+          <span aria-hidden="true">{t(locale)}</span>
+          <FoldChevron open={open} className="size-3.5" strokeWidth={2} />
+        </>
+      )}
+    />
   );
 }

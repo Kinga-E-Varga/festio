@@ -50,7 +50,7 @@ happy to assist you by manually performing this update on your behalf". The form
 commenter used: https://firebase.google.com/support/troubleshooter/ai_studio.
 
 **Decided (2026-12-08):** ask support once, for both projects, when `festio-prod` exists
-(`database.md` → Do later). Until then staging keeps Firebase's page. If support sets it,
+(`context/features/pending/production.md`). Until then staging keeps Firebase's page. If support sets it,
 our page takes over and steps 1–2 above aren't needed; build them only if support refuses
 or takes too long.
 

@@ -76,14 +76,18 @@ export function SidePanel({ panel, views }: SidePanelProps) {
        * Always the drawer's full width, so the content holds its layout while
        * the width around it opens and closes.
        */}
-      <div className="flex h-full w-drawer max-w-[88vw] flex-col border-l border-neutral-300 bg-neutral-50 max-[480px]:w-full max-[480px]:max-w-none max-[480px]:border-l-0 nav:max-w-none nav:border-l-0">
+      <div className="flex h-full w-drawer max-w-[88vw] flex-col border-l border-neutral-300 bg-neutral-50 max-[480px]:w-full max-[480px]:max-w-none max-[480px]:border-l-0 nav:max-w-none">
         {/*
          * Laid out like the strip beside it: the title's row, as tall as the
          * X (36px), where the account circle sits (its top padding); the
          * content starting where the strip's buttons do (the same padding
-         * again under it).
+         * again under it, the header's own, so it stays put as the content
+         * scrolls under it). Its left side matches the nav's: icons and title
+         * 22px in (26px from `wide`), a link's box 10px in. On the right the
+         * scrollbar sits just past the content, its room kept when nothing
+         * scrolls, so the content ends 22px (26px) in all the same.
          */}
-        <header className="flex shrink-0 items-center justify-between gap-3 pt-chrome-top pr-2.5 pl-[18px]">
+        <header className="flex shrink-0 items-center justify-between gap-3 pt-chrome-top pr-2.5 pb-chrome-top pl-[22px] wide:pl-[26px]">
           <h2 className="card-title">{t(panel.view)}</h2>
           <button
             type="button"
@@ -95,7 +99,7 @@ export function SidePanel({ panel, views }: SidePanelProps) {
           </button>
         </header>
 
-        <div className="side-scroll min-h-0 flex-1 overflow-y-auto px-[18px] pt-chrome-top pb-5 [--scroll-track:var(--color-neutral-50)]">
+        <div className="side-scroll mr-2.5 min-h-0 flex-1 mb-chrome-top overflow-y-auto pr-1 pl-[22px] [scrollbar-gutter:stable] wide:mr-3.5 wide:pl-[26px] light-scroll">
           {views[panel.view]}
         </div>
       </div>

@@ -17,26 +17,26 @@ import { HeaderPopover } from "./HeaderPopover";
  * (`HeaderPopover`); the account's heads with Dashboard.
  */
 
-/** 32px circles around 20px icons: the strip's 22 in 36, a step down, the same line. */
+/** 32px circles around 20px icons: the strip's 22 in 36, a step down, the same line. In the gold of the logo, Dashboard and the account circle. */
 const ICON = { className: "size-5", strokeWidth: 1.75 };
-const ICON_BUTTON =
-  "relative grid size-8 place-items-center rounded-full text-neutral-100 transition-colors hover:bg-primary-800 aria-expanded:bg-primary-800";
+/** The 32px circle every icon of the bar sits in. */
+const CIRCLE = "grid size-8 place-items-center rounded-full transition-colors";
+const ICON_BUTTON = `relative ${CIRCLE} text-secondary-400 hover:bg-primary-800 aria-expanded:bg-primary-800`;
+
+/** The account's filled gold circle; signed out, the Sign in icon's in its place. */
+const GOLD_CIRCLE = `${CIRCLE} cursor-pointer bg-secondary-400 text-neutral-950 hover:bg-secondary-300`;
 
 /** The dark bar across the top. Position is the caller's. */
 const TOP_BAR =
   "flex h-topbar shrink-0 items-center gap-3.5 bg-primary-900 px-4 font-sans text-secondary-100 sm:px-6";
 
-/** Signed out, in the account circle's place: the app's button, round, in the circle's gold. */
-const SIGN_IN = `${BUTTON} h-8! rounded-full! border-secondary-400 bg-secondary-400 text-neutral-950 hover:border-secondary-300 hover:bg-secondary-300`;
-
 /**
  * Signed in, beside the account circle: the same round button, outlined in
- * the circle's gold, so the circle stays the one filled mark. Set apart from the bell and the cart:
- * those two are things to look at, these two are where to go. Gone below
+ * the circle's gold, so the circle stays the one filled mark. Gone below
  * `sm` (640px), where the bar gets crowded (the longest label, "Vezérlőpult",
  * meets the logo at about 398px); the account menu still has Dashboard.
  */
-const DASHBOARD = `${BUTTON} ml-3 h-8! rounded-full! max-sm:hidden border-secondary-400 bg-transparent text-secondary-400 hover:bg-primary-800`;
+const DASHBOARD = `${BUTTON} h-8! rounded-full! max-sm:hidden border-secondary-400 bg-transparent text-secondary-400 hover:bg-primary-800`;
 
 /**
  * The bell's count bubble: just inside the circle's corner, over the
@@ -47,7 +47,7 @@ const BADGE =
   "absolute top-0.5 right-0.5 grid h-3.5 min-w-3.5 place-items-center rounded-full pr-[3px] pl-[2px] text-[10px] leading-none font-bold text-primary-900";
 
 /**
- * `bar` is null when no host is signed in: no bell, and a Sign in button
+ * `bar` is null when no host is signed in: no bell, and a Sign in icon
  * where the account goes. `notices` are the bell's, the dashboard's alerts.
  */
 export function LandingHeader({
@@ -71,9 +71,9 @@ export function LandingHeader({
         </Link>
 
         {/*
-         * Bell, cart and account evenly apart, counted between their 32px
-         * circles: the bell's and the cart's hover circles, the account's
-         * fill.
+         * Bell, cart, Dashboard and account evenly apart, counted between
+         * their 32px circles: the bell's and the cart's hover circles, the
+         * account's fill.
          */}
         <div className="ml-auto flex items-center gap-3">
           {bar ? (
@@ -85,12 +85,14 @@ export function LandingHeader({
               button={
                 <>
                   <Icon name="bell" {...ICON} />
-                  <span
-                    aria-hidden="true"
-                    className={`${BADGE} bg-warning-400`}
-                  >
-                    {bar.alerts}
-                  </span>
+                  {bar.alerts ? (
+                    <span
+                      aria-hidden="true"
+                      className={`${BADGE} bg-warning-400`}
+                    >
+                      {bar.alerts}
+                    </span>
+                  ) : null}
                 </>
               }
             >
@@ -119,14 +121,20 @@ export function LandingHeader({
               id="landing-account"
               label={t("account")}
               title={t("account")}
-              buttonClassName="grid size-8 cursor-pointer place-items-center rounded-full bg-secondary-400 text-xs font-semibold tracking-[0.06em] text-neutral-950 transition-colors hover:bg-secondary-300 aria-expanded:bg-secondary-300"
+              buttonClassName={`${GOLD_CIRCLE} text-xs font-semibold tracking-[0.06em] aria-expanded:bg-secondary-300`}
               button={bar.initials}
             >
               <AccountList dashboard />
             </HeaderPopover>
           ) : (
-            <Link href="/sign-in" className={SIGN_IN}>
-              {t("signIn")}
+            /* Signed out, in the account circle's place and fill: a person, named by its tip. */
+            <Link
+              href="/sign-in"
+              aria-label={t("signIn")}
+              title={t("signIn")}
+              className={GOLD_CIRCLE}
+            >
+              <Icon name="user" {...ICON} />
             </Link>
           )}
         </div>

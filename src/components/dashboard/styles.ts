@@ -1,6 +1,6 @@
 /** The Festio lockup as a mask, so the caller picks its colour (`bg-*`) and height. */
 export const LOCKUP =
-  "block aspect-[148/32] mask-[url(/festio-lockup-alt.svg)] mask-contain mask-center mask-no-repeat";
+  "block aspect-[148/32] mask-[url(/festio-lockup.svg)] mask-contain mask-center mask-no-repeat";
 
 /**
  * The borderless tones: a fill a step deeper than the bordered ones' instead of
@@ -169,7 +169,7 @@ export const CONTENT_WIDTH = {
 /** One fixed height for every single-line field (dates and selects otherwise size themselves), its text centred without padding so a select's descenders are not cut; textareas keep growing. */
 export const FIELD =
   "w-full rounded-ui border px-3 [&:not(textarea)]:h-input [&:not(textarea)]:py-0 py-[9px] field-text transition-colors focus:outline-2 focus:-outline-offset-1 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-800";
-export const INPUT = `${FIELD} side-scroll [--scroll-track:var(--color-neutral-50)] font-normal border-neutral-400 bg-neutral-50 outline-neutral-500 hover:border-neutral-600 focus:border-neutral-500 disabled:border-neutral-400 date-icon`;
+export const INPUT = `${FIELD} side-scroll light-scroll font-normal border-neutral-400 bg-neutral-50 outline-neutral-500 hover:border-neutral-600 focus:border-neutral-500 disabled:border-neutral-400 date-icon`;
 
 export const ERROR = "hint-face font-medium text-danger-800";
 

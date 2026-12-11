@@ -85,5 +85,5 @@ A live build lists no `api/` route at all.
 - On staging, after a rollout, the files above answer 200 with their own content type, the
   logo shows, a modular invitation shows its cover art, and `/nothing.png` still gets the
   404 page. A page test can't catch this (it runs Next locally).
-- `context/features/pending/database.md`'s deploy Action plan gets a line: after each
+- `context/features/database.md`'s deploy Action plan gets a line: after each
   rollout, request a few `public/` files on the backend and fail if any isn't 200.

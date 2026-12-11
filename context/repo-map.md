@@ -34,7 +34,7 @@ one) — see the comments in `[locale]/layout.tsx` and `invite/[invite]/layout.t
 | `[locale]/dashboard/events/[id]/details/page.tsx` | Event editor (Event details)                                                                                                                    |
 | `[locale]/dashboard/events/[id]/guests/page.tsx`  | Event guest list                                                                                                                                |
 | `[locale]/dashboard/events/[id]/report/page.tsx`  | Draft: report a flood of unexpected replies                                                                                                     |
-| `[locale]/dashboard/settings/page.tsx`            | Settings: the account's own page, Home's date over its title; for now only Delete account                                                       |
+| `[locale]/dashboard/settings/page.tsx`            | Settings: the account's own page, an empty line over its title; for now only Delete account                                                     |
 | `[locale]/sign-in/page.tsx`, `sign-up/page.tsx`   | Sign in / sign up (`AuthPage`); signed in, they go to the dashboard                                                                             |
 | `[locale]/auth/action/page.tsx`                   | Where Firebase's email links open (console's custom action URL): confirm the email, or a new password (`AuthAction`); follows the link's `lang` |
 | `[locale]/contact/page.tsx`                       | Contact: a "coming soon" notice until the form (`features/pending/contact-page.md`)                                                             |
@@ -130,7 +130,7 @@ Host actions go through `host-save.ts` (`hostSave`: signed in, within the accoun
 
 ## Landing — `src/components/landing/`
 
-- `LandingHeader.tsx` — the landing page's dark top bar (`TOP_BAR`), once a copy of the dashboard's phone top bar: bell, cart and account, each opening `HeaderPopover.tsx` (what the dashboard's side panel shows for it, in a box under the icon), and Dashboard. Signed out, a Sign in button instead.
+- `LandingHeader.tsx` — the landing page's dark top bar (`TOP_BAR`), once a copy of the dashboard's phone top bar: bell, cart and account, each opening `HeaderPopover.tsx` (what the dashboard's side panel shows for it, in a box under the icon), and Dashboard. Signed out, a Sign in icon (a person) instead.
 - `AccountDeletedToast.tsx` — "Your account was deleted." once, from `?accountDeleted` (`ACCOUNT_DELETED_PARAM`), set by Settings.
 - `SiteFooter.tsx` — the site footer (links, search, language switcher); the landing page only, dashboards have none.
 

@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { FoldChevron } from "@/components/icons";
 import { NAV_HOVER } from "@/components/dashboard/NavLink";
 import { EventPickerList } from "@/components/dashboard/event-nav/EventPickerList";
-import { formatDay, PICKER_DATE_PARTS } from "@/lib/event";
+import { formatDay, PICKED_DATE_PARTS } from "@/lib/event";
 import { useDismiss } from "@/components/dashboard/event-nav/useDismiss";
 import type { PickerEvent } from "@/types/dashboard";
 
@@ -39,10 +39,22 @@ export function EventPicker({ events, picked }: EventPickerProps) {
       >
         {/* Read out with the event it is on, so the button says both. */}
         <span className="sr-only">{`${t("picker")}: `}</span>
-        {/* The chevron on the name's line, the date under both. */}
-        <span className="flex items-center gap-4">
+        {/*
+         * The chevron in a nav link's icon place, so the name
+         * and the date under it line up with the links' text.
+         */}
+        <span className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3">
+          {/*
+           * Its drawing is small for its box, so drawn at 24px in the icons'
+           * 18px place (the margin), its line thinned to theirs (1.75 at 18px).
+           */}
+          <FoldChevron
+            open={open}
+            className="-m-[3px] size-6"
+            strokeWidth={1.3}
+          />
           <span
-            className={`min-w-0 flex-1 overflow-hidden whitespace-nowrap ${
+            className={`overflow-hidden whitespace-nowrap ${
               picked ? "nav-current" : "nav-text text-neutral-700"
             }`}
           >
@@ -52,18 +64,13 @@ export function EventPicker({ events, picked }: EventPickerProps) {
                 ? t("noEvents")
                 : t("noUpcoming")}
           </span>
-          <FoldChevron
-            open={open}
-            className="size-4 text-neutral-700"
-            strokeWidth={2}
-          />
+          {picked ? (
+            /* The short date, as the list writes it, with the year. */
+            <span className="col-start-2 mt-0.5 muted-text leading-[1.4]">
+              {formatDay(picked.date, locale, PICKED_DATE_PARTS)}
+            </span>
+          ) : null}
         </span>
-        {picked ? (
-          /* The short date, as the list writes it. */
-          <span className="mt-0.5 block muted-text leading-[1.4]">
-            {formatDay(picked.date, locale, PICKER_DATE_PARTS)}
-          </span>
-        ) : null}
       </button>
 
       {open ? (

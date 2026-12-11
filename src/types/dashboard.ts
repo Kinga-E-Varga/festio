@@ -14,6 +14,7 @@ export type IconName =
   | "home"
   | "envelope"
   | "guests"
+  | "user"
   | "seating"
   | "templates"
   | "card"

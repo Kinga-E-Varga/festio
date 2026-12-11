@@ -54,7 +54,7 @@ other three.
    - A Claude agent (`.claude/agents/`) that checks the tests against the spec. To keep it
      from simply agreeing with the tests, it works in a fixed order:
      1. **Reads only the spec** (`context/project-overview.md`,
-        `context/features/pending/database.md`, and the specs of features built since) and
+        `context/features/database.md`, and the specs of features built since) and
         writes down every rule that should be tested, before it opens any test.
      2. **Reads the code and the tests**, and marks each rule: tested, weakly tested (the
         test can't really fail, or works out its expected value with the code under test),

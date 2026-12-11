@@ -1,8 +1,10 @@
 # Database, hosting and environments
 
-The plan agreed in chat before connecting anything. Steps 1–5 are built: the app reads and
-saves to the local emulator (see Order); what they left open is under Do later. Fields and names are a sketch to build from, not a final
-schema. Each step still gets its own spec in `current-feature.md` when it's built.
+The plan agreed in chat before connecting anything. **Built:** Order steps 1–9, step 10's
+code, and every Do later item. **What's left has its own file:** production
+(`pending/production.md`), payments (`pending/payments.md`) and the domain
+(`pending/subdomain-hosting.md`). The code is the source of truth; this file explains why it
+is shaped the way it is.
 
 ## Platform
 
@@ -33,7 +35,8 @@ schema. Each step still gets its own spec in `current-feature.md` when it's buil
 - Each cloud project has its own Firestore, Auth, Storage and App Hosting backend. Nothing
   is shared between them.
 - Prod data is never copied to staging (GDPR).
-- Prod gets point-in-time recovery or scheduled backups and delete protection.
+- Prod gets point-in-time recovery or scheduled backups and delete protection
+  (`pending/production.md`).
 
 ## Deploying (CI/CD)
 
@@ -261,16 +264,7 @@ than a chart needs.
 
 ### Payments
 
-- A **Merchant of Record** sells the package: it handles tax worldwide, invoices, refunds and
-  card details. Festio never sees card numbers.
-- **Payment cards live outside the event folder** so they survive the 60-day deletion:
-  host, event ID, what was bought, amount, currency, date, the provider's order number,
-  status (paid / failed / refunded). No guest data.
-- **Only the server changes an event's package**, after the provider confirms the payment.
-- **Upgrades pay the difference.** In the provider's shop that's three products: Free →
-  Standard, Free → Custom, Standard → Custom.
-- **Regional pricing:** prices can differ by country, grouped into a few levels. Prices live
-  in the provider's dashboard, not in our database; the pricing page asks the provider.
+The payment card and how paying works: `pending/payments.md`.
 
 ## Security rules
 
@@ -308,8 +302,8 @@ skip `refresh()` (`src/actions/guests.ts`); live updates also keep the nav count
 - `payments` and `slugs`: no browser access at all.
 - Cost: a card under an event (the guest list) costs one extra rules read when its listener attaches; events and replies cost none.
 
-**Storage rules:** the host uploads photos straight from the browser, so only the event's
-host can upload into its folder, images only, at most 1 MB a file. Each signed-in Storage request reads the event card once, billed as one Firestore read.
+**Storage rules:** closed to every browser. Photos go up and come down through the server
+(`api/photos`), which checks the host, the file type and size.
 
 **Tested in CI** against the emulator on every push to `main`: a guest can't read replies, host A
 can't read host B's event, nobody writes from the browser, uploads over the limit fail.
@@ -398,8 +392,8 @@ What WhatsApp, Facebook and other chat apps show when a link is pasted (Open Gra
 `noindex` doesn't stop them; it's only for search engines.
 
 - **The same for every invitation, Public or Protected:** the title "You're invited", in
-  the invitation's language, and one Festio picture for all events (still to be designed): a
-  plain image file in the app, not stored per event. Nothing personal, so a forwarded Protected link reveals nothing.
+  the invitation's language, and one Festio picture for all events (still to be designed,
+  `pending/link-preview-picture.md`): a plain image file in the app, not stored per event. Nothing personal, so a forwarded Protected link reveals nothing.
 - **Protected invitations' browser tab** also says "You're invited" until the password is
   typed; the event title shows after.
 - **Later, maybe:** a personal share picture made on request with `next/og` (names, date,
@@ -411,7 +405,7 @@ One folder per event, so the 60-day cleanup deletes the event's card and its fol
 
 ```
 events/<event>/
-    photos the host uploads for modular invitations (later)
+    photos the host uploads for modular invitations
 ```
 
 **Photo rules**, so photos stay cheap:
@@ -419,7 +413,7 @@ events/<event>/
 1. **Shrink before upload.** The browser resizes each photo to the biggest size the
    invitation ever shows it (the cover up to 1440 px wide) and saves it as WebP. The phone's
    original is never stored. A cover is about 300–500 KB, a smaller photo 150–200 KB.
-2. **Storage rules enforce it:** images only, with a maximum size per file (e.g. 1 MB).
+2. **The upload route enforces it:** WebP or JPEG only, with a maximum size per file.
 3. **Replacing a photo deletes the old one,** so trying out covers leaves no forgotten files.
 4. **Caching** keeps photos close to guests, so reloading a page on purpose mostly hits the
    cache; a page-view limit comes later if needed (see Rate limiting).
@@ -475,15 +469,12 @@ theirs with everything inside it and its Storage folder. Payment cards stay, for
 - **The deletion job's missed nights:** its `jobs/cleanup` status card. A planned Festio
   admin console (after this spec) will show errors and send the alerts the owner chooses,
   so no Monitoring alerts are set up meanwhile.
-- **Errors in guests' browsers:** **Sentry**'s free plan, added once real guests use it.
+- **Errors in guests' browsers:** **Sentry**'s free plan, added once real guests use it
+  (`pending/production.md`).
 
 ## Open
 
-- The Merchant of Record: Paddle (safe, regional pricing built in), Creem (cheaper, younger,
-  ask about regional pricing), Stripe Managed Payments (check it accepts sellers in your
-  country). The price levels and currencies.
-- Invoicing and your own books, to learn about with an accountant.
-- The exact options of each seating printable.
+- The exact options of each seating printable (with the seating chart).
 
 ## Working together
 
@@ -574,12 +565,8 @@ Steps 1–5 run fully on your machine; the first big handoff is step 6.
      IP). Refused reads: 50 refused `GetDocument`s added 50 PERMISSION_DENIED requests and no
      document reads (Monitoring's counter; the invoice not checked). Prices: europe-west4's
      in `PRICES`.
-   - **For `festio-prod`:** the console suggested the database ID `default`, a named
-     database the SDKs don't find (they use `(default)`). Create it with the CLI
-     (`firestore:databases:create "(default)" --location europe-west4`). The free tier goes
-     to the first database created while no free one exists, whatever its name: check
-     `freeTier: true` (Firestore Admin API). Run `deploy --only storage` interactively, or
-     grant the Storage service agent's Firestore role by hand.
+   - **For `festio-prod`:** what staging taught (the database ID, the free tier, the
+     Storage deploy) is in `pending/production.md`.
    - **Live updates for hosts** (see Security rules): built. The dashboard listens to the
      host's event cards, the guest list page to its event's replies (`onSnapshot`).
    - **Checked on staging, all done:** Google on a password account (Do later 9), the
@@ -622,23 +609,8 @@ Steps 1–5 run fully on your machine; the first big handoff is step 6.
     (`context/features/subdomain-links.md`); works locally on `*.localhost`. The hosting
     part needs our own domain, bought last: `context/features/pending/subdomain-hosting.md`,
     one of the last features.
-11. **Payments**, once the Merchant of Record is chosen.
-12. **`festio-prod`** with backups and the manual release button, close to launch. Before
-    real data: the cleanup job's missed-nights alert is live (the admin console, or a
-    Monitoring alert if it isn't ready).
-    - **Set up like staging (2026-12-09), same commands:** the `festio-functions` account
-      (`datastore.user` and `firebaseauth.admin` on the project, `storage.objectAdmin` on the Storage bucket only);
-      `github-deploy` gets `cloudfunctions.developer`, `cloudscheduler.admin`,
-      `artifactregistry.reader`, `firebaseextensions.viewer` and Service Account User on
-      `festio-functions` (they run as it), on the default `…-compute` account (Cloud Build
-      builds them as it) and on `<project>@appspot.gserviceaccount.com` (the CLI checks it
-      before every functions deploy). The functions themselves never run as `…-compute`. Deploy the indexes
-      before the function, or its first runs fail on the missing index. Image cleanup: 1 day.
-    - **Firebase CLI pitfalls met on staging:** a function's `serviceAccount` must be the
-      full email (the `name@` shorthand reaches Cloud Scheduler as it is: 400 "invalid
-      argument"); and a deploy skips a function whose code hasn't changed, even when its
-      last deploy failed halfway (name it, `--only functions:<name>`, to force it). A new
-      account can take a minute before every service sees it.
+11. **Moved — Payments:** `pending/payments.md`.
+12. **Moved — `festio-prod`:** `pending/production.md`.
 
 ## Do later
 
@@ -730,12 +702,8 @@ Work steps 1–5 left open, in the order to build them. Load one at a time
    URL couldn't be set:** the console's save fails and the Admin API answers
    `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`, so the emails still open Firebase's own page
    (`firebaseapp.com/__/auth/action`), which confirms on a press too.
-10. **To do — the email links' action URL, with Firebase support** (once `festio-prod` exists,
-    step 12). Firebase lets no project set the custom action URL itself any more
-    (`EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`); its support sets it on request. Ask once for
-    both projects: the steps and the message are in
-    `context/fixes/pending/email-links-firebase-page.md`. Then check each project's email
-    opens `/auth/action`, and mark this done.
+10. **Moved — the email links' action URL, with Firebase support:** waits for `festio-prod`,
+    so it's in `pending/production.md`.
 11. **Done (`chore: CI actions on their latest major versions`) — the CI's actions up to date** (`chore/`, before `festio-prod`, step 12).
     GitHub warns on every run of `.github/workflows/staging.yml`: `actions/checkout`,
     `actions/setup-node`, `actions/cache`, `actions/setup-java` and

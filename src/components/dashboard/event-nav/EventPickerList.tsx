@@ -113,7 +113,7 @@ export function EventPickerList({
        * About six events, then it scrolls, the next one cut in half so it
        * shows there is more; half the screen pushed the nav's pages too far.
        */}
-      <ul className="side-scroll max-h-[220px] overflow-y-auto [--scroll-track:var(--color-neutral-50)]">
+      <ul className="side-scroll max-h-[220px] overflow-y-auto light-scroll">
         {shown.map(item)}
         {past.length > 0 ? (
           <li aria-hidden="true" className="px-2 pt-2.5 pb-1 label-caps">

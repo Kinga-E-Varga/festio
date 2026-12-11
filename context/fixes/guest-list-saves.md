@@ -49,7 +49,7 @@ Not Started
 - **Is a full recount still worth keeping** somewhere as the safety net (`repairCounts` on
   page open already is one)?
 - **The refresh after each save** — `dashboard-reads.md` leaves it to live updates
-  (`context/features/pending/database.md` → Security rules → Live updates for hosts). Is
+  (`context/features/database.md` → Security rules → Live updates for hosts). Is
   that still the plan, or does this fix take it?
 - **Each save reads the cards it edits** to keep `sentAt` / `createdBy` and to spot a stale
   page: only those, not every reply.

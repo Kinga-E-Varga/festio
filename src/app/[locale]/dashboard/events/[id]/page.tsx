@@ -48,7 +48,6 @@ async function invitationPreview(
   if (!("Card" in loaded)) {
     const library = loadLibrary();
     return {
-      card: false,
       picture: (
         <ModularPreview
           library={library}
@@ -64,7 +63,6 @@ async function invitationPreview(
   const { template, Card } = loaded;
   const values = invitationValues(template, event, stored);
   return {
-    card: true,
     picture: (
       <SimplePreview template={template} label={label} corner={corner}>
         <Card values={cardValues(values, language)} />

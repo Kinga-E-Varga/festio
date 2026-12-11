@@ -45,7 +45,7 @@ Where the host sees it:
 ## Not in this fix
 
 The rules still run on the server's clock. Running them on the event's own `timeZone` is
-the separate time-zone work (`context/features/pending/database.md` → Order, step 2). This
+the separate time-zone work (`context/features/database.md` → Order, step 2). This
 fix stays correct after that change.
 
 ## Check

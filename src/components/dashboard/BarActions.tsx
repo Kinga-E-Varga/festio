@@ -52,7 +52,7 @@ export function countedViews(bar: BarData): BarView[] {
   ];
 }
 
-/** The account circle: the host's initials, opening Your account. */
+/** The account circle: the host's initials, opening Your account; while it is open, in the open icons' gold. */
 export function AccountButton({
   panel,
   initials,
@@ -69,7 +69,7 @@ export function AccountButton({
       aria-controls={SIDE_PANEL_ID}
       aria-expanded={panel.open && panel.view === "account"}
       aria-label={t("account")}
-      className="grid size-btn place-items-center rounded-full bg-primary-800 pl-[0.06em] text-xs leading-none font-semibold tracking-[0.06em] text-neutral-100 transition-colors hover:bg-primary-900"
+      className="grid size-btn place-items-center rounded-full bg-primary-800 pl-[0.06em] text-xs leading-none font-semibold tracking-[0.06em] text-neutral-100 transition-colors hover:bg-primary-900 aria-expanded:bg-secondary-400 aria-expanded:text-neutral-950"
     >
       {initials}
     </button>
@@ -114,7 +114,8 @@ export function BarActions({ panel, bar }: { panel: SidePanel; bar: BarData }) {
             className={`group icon-tip ${BAR_ICON}`}
           >
             <Icon name={each.icon} {...STRIP_ICON} />
-            {each.count ? (
+            {/* None at 0: a bubble only when there is something new. */}
+            {each.count?.value ? (
               <span aria-hidden="true" className={BADGE}>
                 {each.count.value}
               </span>

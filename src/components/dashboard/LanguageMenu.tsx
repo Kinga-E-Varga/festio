@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useRef, useState } from "react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { useDismiss } from "@/components/dashboard/event-nav/useDismiss";
@@ -17,7 +17,7 @@ import { LANGUAGE_NAMES, type Language } from "@/lib/language";
 /**
  * Every language, each named in its own language, so it reads to whoever
  * needs it. Picking one keeps the current page, re-resolved under the new
- * locale. The language menu's list and the phone's More menu's.
+ * locale. The language menu's list, the phone's More menu's and the footer's.
  */
 export function LanguageOptions({ onPick }: { onPick: () => void }) {
   const t = useTranslations("LanguageSwitcher");
@@ -54,13 +54,20 @@ export function LanguageOptions({ onPick }: { onPick: () => void }) {
 }
 
 /**
- * The host app's language behind one row at the docked nav's foot, built
- * like the nav's items: the globe, the current language's name, its code at
- * the end; the menu opens above it, as wide as the row.
+ * A button that opens the language list: its look and the list's place are
+ * the caller's, the rest is shared. `face` draws the button, open or shut.
  */
-export function LanguageMenu() {
+export function LanguageDropdown({
+  buttonClassName,
+  menuClassName,
+  face,
+}: {
+  buttonClassName: string;
+  menuClassName: string;
+  face: (open: boolean, locale: Language) => ReactNode;
+}) {
   const t = useTranslations("LanguageSwitcher");
-  const locale = useLocale();
+  const locale = useLocale() as Language;
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -72,24 +79,45 @@ export function LanguageMenu() {
         type="button"
         aria-expanded={open}
         aria-haspopup="true"
-        aria-label={`${t("label")}: ${LANGUAGE_NAMES[locale as Language]}`}
+        aria-label={`${t("label")}: ${LANGUAGE_NAMES[locale]}`}
         onClick={() => setOpen((current) => !current)}
-        className={`${QUIT_ITEM} w-full cursor-pointer wide:px-4`}
+        className={buttonClassName}
       >
-        <Icon name="globe" {...SIDE_ICON} />
-        <span aria-hidden="true" className="flex-1 text-left">
-          {LANGUAGE_NAMES[locale as Language]}
-        </span>
-        <span aria-hidden="true" className="hint-text tracking-[0.06em]">
-          {t(locale as Language)}
-        </span>
+        {face(open, locale)}
       </button>
 
       {open ? (
-        <div className={`${MENU_BOX} bottom-full left-0 mb-2 w-full`}>
+        <div className={`${MENU_BOX} bottom-full mb-2 ${menuClassName}`}>
           <LanguageOptions onPick={close} />
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * The host app's language behind one row at the docked nav's foot, built
+ * like the nav's items: the globe, the current language's name, its code at
+ * the end; the menu opens above it, as wide as the row.
+ */
+export function LanguageMenu() {
+  const t = useTranslations("LanguageSwitcher");
+
+  return (
+    <LanguageDropdown
+      buttonClassName={`${QUIT_ITEM} w-full cursor-pointer wide:px-4`}
+      menuClassName="left-0 w-full"
+      face={(_open, locale) => (
+        <>
+          <Icon name="globe" {...SIDE_ICON} />
+          <span aria-hidden="true" className="flex-1 text-left">
+            {LANGUAGE_NAMES[locale]}
+          </span>
+          <span aria-hidden="true" className="hint-text tracking-[0.06em]">
+            {t(locale)}
+          </span>
+        </>
+      )}
+    />
   );
 }

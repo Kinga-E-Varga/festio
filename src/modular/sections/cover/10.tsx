@@ -18,7 +18,8 @@ const ROW =
 /*
  * The picture's room: upright the whole width, as tall as the screen
  * leaves once the words have theirs (`flex-[1_1_0]`), from 40% of the
- * width up to 77%, just round the two squares; on an upright tablet (a
+ * width less 16px a side, times 77%, just round the two
+ * squares kept clear of the screen's edges (`FRAME`); on an upright tablet (a
  * page 672px or wider, the screen taller than wide) up to 65%, so the
  * picture doesn't take the whole screen; so on a short phone the
  * picture shrinks rather than the cover growing past the screen, and with
@@ -30,22 +31,22 @@ const ROW =
  * left half, the words in the other. A size container for the frame inside.
  */
 const ART =
-  "relative max-h-[77cqw] @max-md/page:max-h-[calc((100cqw-32px)*1.1)] [@container_screen_(aspect-ratio<=1)]:@2xl/page:max-h-[65cqw] min-h-[40cqw] w-full flex-[1_1_0] [container-type:size] cover-side:max-h-none cover-side:min-h-0 cover-side:w-1/2 cover-side:flex-initial";
+  "relative max-h-[calc((100cqw-32px)*0.77)] @max-md/page:max-h-[calc((100cqw-32px)*1.1)] [@container_screen_(aspect-ratio<=1)]:@2xl/page:max-h-[65cqw] min-h-[40cqw] w-full flex-[1_1_0] [container-type:size] cover-side:max-h-none cover-side:min-h-0 cover-side:w-1/2 cover-side:flex-initial";
 
 /*
  * The picture itself: a size container so the block, the photo and the
  * digits keep their proportions to it; they read the layout from
  * `cover-side`, the page's, as the frame is narrower than the step. Upright
  * the room's full height from its top, centred, as wide as that allows,
- * the whole width when the room is at its tallest (16px short of each
- * edge on a phone, `ART`). Landscape a touch taller than wide, at the room's right:
+ * never closer than 16px to either side of the screen, at every width:
+ * that close when the room is at its tallest (`ART`). Landscape a touch taller than wide, at the room's right:
  * as tall as the room less 16px above and below, never over 900px, nor
  * wider than 92% of the room, the row's half (`ROW`): so the block keeps
  * clear of the screen's left edge by 4% of the page, as the words keep
  * from the right one (`WORDS`' `px-[4%]`).
  */
 const FRAME =
-  "absolute top-0 left-1/2 aspect-[100/77] h-full max-w-full @max-md/page:max-w-[calc(100%-32px)] -translate-x-1/2 [container-type:size] cover-side:inset-auto cover-side:top-1/2 cover-side:right-0 cover-side:aspect-[0.97] cover-side:h-[min(calc(100cqh-32px),900px,calc(92cqw/0.97))] cover-side:translate-x-0 cover-side:-translate-y-1/2";
+  "absolute top-0 left-1/2 aspect-[100/77] h-full max-w-[calc(100%-32px)] -translate-x-1/2 [container-type:size] cover-side:inset-auto cover-side:max-w-full cover-side:top-1/2 cover-side:right-0 cover-side:aspect-[0.97] cover-side:h-[min(calc(100cqh-32px),900px,calc(92cqw/0.97))] cover-side:translate-x-0 cover-side:-translate-y-1/2";
 
 /*
  * The two shapes, the block and the photo, share one proportion

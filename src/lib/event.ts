@@ -184,7 +184,7 @@ export const DATE_PARTS: Intl.DateTimeFormatOptions = {
   year: "numeric",
 };
 
-/** "Wednesday, 9 December 2026": today's date in the bar of Home and Settings. */
+/** "Wednesday, 9 December 2026": today's date in Home's bar. */
 export const TODAY_PARTS = {
   weekday: "long",
   day: "numeric",
@@ -192,10 +192,16 @@ export const TODAY_PARTS = {
   year: "numeric",
 } as const satisfies Intl.DateTimeFormatOptions;
 
-/** "5 Sept": the day and short month alone, for the event picker. */
+/** "5 Sept": the day and short month alone, for the event picker's list. */
 export const PICKER_DATE_PARTS: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "short",
+};
+
+/** "5 Sept 2026": the picked event's date, under its name in the picker. */
+export const PICKED_DATE_PARTS: Intl.DateTimeFormatOptions = {
+  ...PICKER_DATE_PARTS,
+  year: "numeric",
 };
 
 /** An ISO `YYYY-MM-DD` day, `days` calendar days on. Plain calendar maths: no clock involved. */

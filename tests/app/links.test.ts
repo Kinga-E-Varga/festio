@@ -130,7 +130,7 @@ test("a host page that finds nothing shows Festio's not-found page", async () =>
 
 test("an address with a dot is Festio's 404 page", async () => {
   /* A real file still loads. */
-  expect((await page("/festio-icon-colour.svg")).status).toBe(200);
+  expect((await page("/festio-icon-monochrome.svg")).status).toBe(200);
   for (const host of [undefined, inviteHost(SLUG)]) {
     const { status, body } = await page("/missing.png", undefined, host);
     expect(status, host).toBe(404);

@@ -34,7 +34,7 @@ export function SideNav({ events, storedEventId }: SideNavProps) {
        * drawer, centred in a row as tall as the top bar it covers.
        */}
       <Link
-        href="/dashboard"
+        href="/"
         aria-label="Festio"
         className="flex h-topbar shrink-0 items-center px-[22px] nav:h-auto nav:pt-chrome-top wide:px-[26px]"
       >

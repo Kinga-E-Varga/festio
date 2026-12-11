@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { EventPageBar } from "@/components/dashboard/EventPageBar";
 import { TitleRule } from "@/components/dashboard/EventPageHeader";
 import { DeleteAccount } from "@/components/dashboard/settings/DeleteAccount";
 import { CONTENT_WIDTH } from "@/components/dashboard/styles";
 import { loadHostSummary } from "@/db/reads/dashboard";
 import { loadHostLogin } from "@/db/reads/host";
-import { isPast, TODAY_PARTS } from "@/lib/event";
+import { isPast } from "@/lib/event";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Meta");
@@ -14,9 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SettingsPage() {
-  const [t, format, { events }, login] = await Promise.all([
+  const [t, { events }, login] = await Promise.all([
     getTranslations("Settings"),
-    getFormatter(),
     loadHostSummary(),
     loadHostLogin(),
   ]);
@@ -27,12 +26,8 @@ export default async function SettingsPage() {
 
   return (
     <>
-      {/* Home's date over Event settings' title; outside the `@container` below, so its width is main's. */}
-      <EventPageBar
-        label={format.dateTime(new Date(), TODAY_PARTS)}
-        title={t("pageTitle")}
-        look="settings"
-      />
+      {/* Laid out like Event settings' bar, its top line left empty; outside the `@container` below, so its width is main's. */}
+      <EventPageBar label="" title={t("pageTitle")} look="settings" />
       <TitleRule />
 
       <div className={`@container mt-8 ${CONTENT_WIDTH.form}`}>

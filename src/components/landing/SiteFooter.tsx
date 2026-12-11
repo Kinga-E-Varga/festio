@@ -11,13 +11,15 @@ export function SiteFooter() {
       <div className="grid grid-cols-2 gap-7 px-[18px] pt-8 pb-[26px] nav:grid-cols-[repeat(3,1fr)_1.2fr] nav:gap-10 nav:px-8 nav:pt-11 nav:pb-[34px]">
         {FOOTER_COLUMNS.map((column) => (
           <div key={column.labelKey}>
-            <h2 className="mb-3.5 label-caps">{t(column.labelKey)}</h2>
+            <h2 className="mb-3.5 label-caps text-primary-900">
+              {t(column.labelKey)}
+            </h2>
             <ul className="space-y-[9px]">
               {column.linkKeys.map((key) => (
                 <li key={key}>
                   <a
                     href="#"
-                    className="text-[12.5px] text-primary-900 transition-colors hover:text-secondary-700"
+                    className="text-[12.5px] text-primary-900 underline-offset-[3px] transition-colors hover:underline"
                   >
                     {t(key)}
                   </a>
@@ -38,16 +40,16 @@ export function SiteFooter() {
             <label htmlFor="footer-search" className="sr-only">
               {t("search")}
             </label>
-            <div className="flex h-input items-center gap-2 rounded-ui border border-secondary-500 bg-neutral-100 px-2.5 transition-colors focus-within:border-primary-900">
+            <div className="flex h-input items-center gap-2 rounded-ui border border-secondary-500 bg-neutral-50 px-2.5 outline-neutral-500 transition-colors hover:border-neutral-600 focus-within:border-neutral-500 focus-within:outline-2 focus-within:-outline-offset-1">
               <Icon
                 name="search"
-                className="size-4 shrink-0 text-neutral-800"
+                className="size-4 shrink-0 text-secondary-600"
               />
               <input
                 id="footer-search"
                 type="search"
                 placeholder={t("search")}
-                className="w-full bg-transparent text-[11.5px] text-neutral-950 placeholder:text-neutral-800 focus:outline-none"
+                className="w-full bg-transparent text-[11.5px] text-neutral-950 placeholder:text-secondary-600 focus:outline-none"
               />
             </div>
           </form>
@@ -55,7 +57,7 @@ export function SiteFooter() {
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3 border-t border-secondary-500 px-[18px] py-4 text-[11.5px] text-neutral-900 nav:flex-nowrap nav:px-8">
-        <p className="order-3 flex-1 basis-full text-center nav:order-none nav:basis-auto">
+        <p className="order-3 flex-1 basis-full text-center text-primary-900 nav:order-none nav:basis-auto">
           {t("copyright", { year: "2026" })}
         </p>
         <LanguageSwitcher />

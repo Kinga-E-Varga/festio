@@ -56,8 +56,9 @@ export function HeaderPopover({
         }}
         className={`absolute top-full right-0 z-10 mt-2 w-80 max-w-[calc(100vw-32px)] text-neutral-800 ${MENU_SURFACE}`}
       >
-        <h2 className="px-[18px] pt-4 card-title">{title}</h2>
-        <div className="side-scroll max-h-[60vh] overflow-y-auto px-[18px] pt-3 pb-4 [--scroll-track:var(--color-neutral-50)]">
+        {/* The gaps above and below the list are the title's and the box's, outside the scroll, so the list scrolls under neither. */}
+        <h2 className="px-[18px] pt-4 pb-3 card-title">{title}</h2>
+        <div className="side-scroll mb-4 max-h-[60vh] overflow-y-auto px-[18px] light-scroll">
           {children}
         </div>
       </div>

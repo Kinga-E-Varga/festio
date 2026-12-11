@@ -29,6 +29,13 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M17.5 15.25A5.75 5.75 0 0 1 20.25 20" />
     </>
   ),
+  /* One person, drawn like one of the guests: signing in. */
+  user: (
+    <>
+      <circle cx="12" cy="8.25" r="3.75" />
+      <path d="M5.25 20a6.75 6.75 0 0 1 13.5 0" />
+    </>
+  ),
   seating: (
     <>
       <path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7z" />

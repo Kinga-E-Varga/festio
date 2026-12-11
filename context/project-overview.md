@@ -86,7 +86,7 @@ Full spec in `context/features/print.md`.
 
 ## Seating chart (paid)
 
-Standard and Custom only. Full spec in `context/features/seating-chart.md`. Not built yet.
+Standard and Custom only. Not built yet.
 
 ## Security
 

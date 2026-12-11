@@ -323,7 +323,6 @@
   }
 }
 
-
 /*
  * The Birthday cake cover's floor height (`cover/4.tsx`), set on its stage
  * from the cover's height. Registered as a length so it is worked out there,
@@ -702,6 +701,12 @@
     background: var(--scroll-thumb, var(--color-neutral-400));
     border-radius: 4px;
   }
+}
+
+/* `side-scroll`'s colours on a light box (`neutral-50`), as the side panel's: a light thumb. */
+@utility light-scroll {
+  --scroll-thumb: var(--color-neutral-200);
+  --scroll-track: var(--color-neutral-50);
 }
 
 /* The quick labels' look, from the element's `data-tip`, hidden until shown; a long label wraps. */

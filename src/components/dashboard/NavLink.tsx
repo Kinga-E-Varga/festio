@@ -18,7 +18,7 @@ export const NAV_HOVER = "hover:bg-secondary-400/30 hover:text-neutral-950";
 
 interface NavLinkProps {
   item: NavItem;
-  /** Its margins: inset in the nav; the side panel pulls it out to its edge. */
+  /** Its margins: inset in the nav; none in the side panel, whose list is pulled out instead. */
   margin?: string;
 }
 
