@@ -13,9 +13,9 @@ export async function loadTemplate(id: string): Promise<TemplateModule | null> {
 }
 
 /**
- * A simple template, or null. For the pages that only know how to draw a
- * card — the guest page and the print page — a modular template reads as
- * not found until they learn sections.
+ * A simple template, or null. For the page that only knows how to draw a
+ * card — the print page — a modular template reads as not found until it
+ * learns sections.
  */
 export async function loadSimpleTemplate(
   id: string,

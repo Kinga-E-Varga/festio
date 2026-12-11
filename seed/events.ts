@@ -249,6 +249,48 @@ export const SEED_EVENTS: SeedEvent[] = [
       package: "custom",
       templateId: "olive-garden",
     },
+    /*
+     * Saved once: Olive Garden's sections with the hosts' names, the rest
+     * from the samples. People is off, with a draft that guests never get.
+     */
+    invitation: {
+      kind: "modular",
+      palette: "linen",
+      fontPair: "alegreya-alegreya-sans",
+      pattern: "dots",
+      corners: "soft",
+      envelope: false,
+      sections: [
+        ...[
+          ["header", "5"],
+          ["cover", "10"],
+          ["textbox", "13"],
+          ["date-time", "12"],
+          ["story", "1"],
+          ["location", "3"],
+          ["schedule", "1"],
+          ["transportation", "6"],
+          ["accommodation", "1"],
+          ["notes", "1"],
+          ["contact", "3"],
+          ["playlist", "4"],
+          ["rsvp", "1"],
+          ["footer", "4"],
+        ].map(([section, variant]) => ({ section, variant, on: true })),
+        { section: "people", variant: "1", on: false },
+      ],
+      values: {
+        header: { markText: "Ioana & Radu" },
+        cover: {
+          names: true,
+          namesStart: "Ioana",
+          namesMiddle: "&",
+          namesEnd: "Radu",
+        },
+        people: { heading: "Doar o ciornă ascunsă" },
+      },
+      version: 1,
+    },
     replies: [],
     guestList: [],
   },

@@ -2,76 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
-import type { RsvpSkin } from "@/components/invitation/RsvpForm";
-import { REPLY_CONTROL_HEIGHT } from "@/components/invitation/styles";
+import { useReplySend } from "@/components/invitation/useReplySend";
 import { useRsvpForm } from "@/components/invitation/useRsvpForm";
 import { text } from "@/modular/content";
 import { CardIcon } from "@/modular/cards/CardIcon";
-import {
-  BODY,
-  BODY_SM,
-  CAPTION,
-  CARD,
-  FIELD_CORNER,
-  H3,
-  MUTED,
-  PILL,
-} from "@/modular/styles";
+import { BODY, CARD, H3, MUTED } from "@/modular/styles";
 import type { Question } from "@/db/schemas/event";
 import type { VariantProps } from "@/types/modular";
-
-/*
- * Square, hairline-boxed fields on the page's surface, plain semibold
- * labels, the two choices side by side, and Send solid in the accent,
- * turning secondary under the pointer. Fields, choices and Send share one
- * height, `REPLY_CONTROL_HEIGHT`; the form is spaced tightly — 20px between
- * groups, 6px from a label to its field.
- */
-/* The skin's own type: 14px controls, 12px labels set tight. */
-const LABEL =
-  "text-[12px] leading-tight font-semibold text-[color:var(--m-ink)]";
-const CONTROL_TYPE = "text-[14px] leading-5";
-const FIELD = `w-full ${REPLY_CONTROL_HEIGHT} ${FIELD_CORNER} border-1 border-[var(--m-line)] bg-[var(--m-surface)] px-3 py-2 ${CONTROL_TYPE} text-[color:var(--m-ink)] transition-colors placeholder:text-[color:var(--m-ink-muted)] focus:border-[var(--m-accent)] focus:outline-none`;
-const CHOICE = `inline-flex ${REPLY_CONTROL_HEIGHT} flex-1 cursor-pointer items-center justify-center ${PILL} border-1 px-3 ${CONTROL_TYPE} transition-colors`;
-const PANEL = `absolute inset-x-0 top-full z-10 mt-1 grid overflow-hidden ${FIELD_CORNER} border-1 border-[var(--m-line)] bg-[var(--m-surface)] py-1 shadow-md shadow-(color:--m-shadow)/40`;
-const OPTION = `flex cursor-pointer items-center gap-2 px-3 py-1.5 ${CONTROL_TYPE} text-[color:var(--m-ink)] transition-colors hover:bg-[var(--m-surface-alt)]`;
-const DROPDOWN = {
-  label: `${LABEL} mb-1.5 block`,
-  toggle: `${FIELD} flex cursor-pointer items-center justify-between gap-2 text-left`,
-  placeholder: MUTED,
-  chevron: MUTED,
-};
-/* A needs tick: the native checkbox, drawn square in the line, filled with the accent and an accent-ink tick once picked. */
-const TICK =
-  "grid size-4 shrink-0 cursor-pointer appearance-none place-content-center border-1 border-[var(--m-line)] bg-[var(--m-surface)] transition-colors checked:border-[var(--m-accent)] checked:bg-[var(--m-accent)] before:size-2.5 before:scale-0 before:bg-[var(--m-accent-ink)] before:transition-transform before:[clip-path:polygon(0_56%,40%_96%,100%_22%,90%_12%,40%_76%,10%_46%)] checked:before:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--m-accent)]";
-
-/** The skin, shared by Split and Band. */
-export const SKIN: RsvpSkin = {
-  label: LABEL,
-  input: FIELD,
-  choice: {
-    picked: `${CHOICE} border-[var(--m-accent)] bg-[var(--m-accent-soft)] font-semibold text-[color:var(--m-ink)]`,
-    unpicked: `${CHOICE} border-[var(--m-line)] bg-[var(--m-surface)] text-[color:var(--m-ink)] hover:border-[var(--m-accent)]`,
-  },
-  remove: `${MUTED} transition-colors hover:text-[color:var(--m-secondary)]`,
-  addPerson: `inline-flex cursor-pointer items-center gap-1.5 py-2 ${CONTROL_TYPE} font-semibold text-[color:var(--m-secondary)] transition-colors hover:text-[color:var(--m-ink)]`,
-  submit: `inline-flex ${REPLY_CONTROL_HEIGHT} ${PILL} cursor-pointer items-center justify-center gap-2.5 bg-[var(--m-accent)] px-5 ${CONTROL_TYPE} font-semibold tracking-wide text-[color:var(--m-accent-ink)] transition-[background-color,color,transform] duration-150 hover:-translate-y-px hover:bg-[var(--m-secondary)] hover:text-[color:var(--m-secondary-ink)]`,
-  privacy: `${CAPTION} ${MUTED} text-center`,
-  warning: `${BODY_SM} text-center text-[color:var(--m-error)]`,
-  space: { group: "gap-5", field: "gap-1.5", legend: "mb-2", send: "mt-1" },
-  age: {
-    ...DROPDOWN,
-    panel: PANEL,
-    option: `${OPTION} has-checked:bg-[var(--m-accent-soft)] has-focus-visible:outline-1 has-focus-visible:-outline-offset-1 has-focus-visible:outline-[var(--m-accent)]`,
-    tick: "sr-only",
-  },
-  needs: {
-    ...DROPDOWN,
-    panel: `${PANEL} grid-cols-2`,
-    option: OPTION,
-    tick: TICK,
-  },
-};
 
 /**
  * The reply form's state and its Send, shared by Split and Band.
@@ -79,18 +16,24 @@ export const SKIN: RsvpSkin = {
 export function useReply(
   onRsvp: VariantProps["onRsvp"],
   questions?: Question[],
+  repliesPaused?: boolean,
 ) {
   const form = useRsvpForm(questions);
+  const { send, sending, failure, stopped } = useReplySend(
+    form,
+    onRsvp,
+    repliesPaused,
+  );
 
-  function send() {
-    const payload = form.buildPayload();
-    if (!payload) return;
-    onRsvp?.(payload);
-    form.markSent();
-  }
-
-  return { form, send };
+  return { form, send, sending, failure, paused: stopped };
 }
+
+/*
+ * The box that takes the form's place: as tall as the form roughly was, so
+ * the page doesn't jump up. The thank-you and the paused card share it.
+ */
+const STAND_IN =
+  "flex min-h-72 flex-col items-center justify-center bg-[var(--m-surface)] text-center @3xl:min-h-80";
 
 /**
  * The thank-you card that takes the form's place once sent, a "Thank you"
@@ -116,9 +59,7 @@ export function ThankYouCard({
   const thankYou = text(values, "thankYou");
 
   return (
-    <div
-      className={`${CARD} ${className} flex min-h-72 flex-col items-center justify-center bg-[var(--m-surface)] text-center @3xl:min-h-80`}
-    >
+    <div className={`${CARD} ${className} ${STAND_IN}`}>
       <CardIcon name="check" tone="accent" />
       {thankYou ? <p className={`${H3} mt-5`}>{thankYou}</p> : null}
       <h3
@@ -129,6 +70,21 @@ export function ThankYouCard({
         {thanks || reply("sentTitle")}
       </h3>
       <p className={`${BODY} ${MUTED} max-w-xs`}>{reply("sentNote")}</p>
+    </div>
+  );
+}
+
+/**
+ * In the form's place while replies are closed (time, cap): the phone on its
+ * disc, the guest's way on, and the closed line in the thank-you's "Thank
+ * you!" style. Guests are told only that, never why. Shared by Split and Band.
+ */
+export function PausedCard({ className = "" }: { className?: string }) {
+  const reply = useTranslations("Rsvp");
+  return (
+    <div className={`${CARD} ${className} ${STAND_IN}`}>
+      <CardIcon name="phone" tone="accent" />
+      <p className={`${H3} mt-5 max-w-xs text-balance`}>{reply("paused")}</p>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { LANGUAGE_LOCALE, type Language } from "@/lib/language";
 import type {
   Group,
   ListItem,
+  SectionDefinition,
   SectionValues,
   ToggleField,
 } from "@/types/modular";
@@ -226,4 +227,13 @@ export function safeLink(value: string | undefined): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Whether a section has anything for the host to edit: the Content tab
+ * leaves it out if not. Here, not in `fields.ts`, so the guest page's
+ * `ModularInvitation` can ask without pulling the editor's samples in.
+ */
+export function hasContent(definition: SectionDefinition): boolean {
+  return definition.fields.length > 0;
 }

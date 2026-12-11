@@ -59,6 +59,21 @@
     "writes": 0,
     "authChecks": 0
   },
+  "guest: modular, locked": {
+    "reads": 3,
+    "writes": 0,
+    "authChecks": 0
+  },
+  "guest: modular invitation": {
+    "reads": 1,
+    "writes": 0,
+    "authChecks": 0
+  },
+  "guest: modular invitation, again": {
+    "reads": 1,
+    "writes": 0,
+    "authChecks": 0
+  },
   "panel: latest replies": {
     "reads": 67,
     "writes": 0,

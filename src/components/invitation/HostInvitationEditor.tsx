@@ -39,7 +39,7 @@ interface HostInvitationEditorProps {
    * guest page inside is drawn in it; absent, it shares the host's.
    */
   guestMessages?: AbstractIntlMessages;
-  /** Where BACK goes when no Festio page is behind this one: the event's Overview. */
+  /** Where Quit editor goes: the event's Overview. */
   backTo?: string;
   /** The event Save writes to. Absent (a template's preview), Save keeps it in memory. */
   saving?: InvitationSaving;

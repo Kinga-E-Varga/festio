@@ -298,11 +298,10 @@ no-preference)`.
 - **The page coming out (modular)** (`strip.ts`, the `strip` prop): copies of the page's
   sections and header, drawn by `ModularInvitation` (no anchors, no edit buttons, its own
   vars and fonts). The sections, laid out at the column's real width, stand upright in the
-  pocket, scaled to 5 units in from the body's sides and cut off below the envelope. Past
-  `INVITE_COLUMN` (1440px) the content's width, not the column's, fits the pocket: the side
-  bands are clipped off (`clip`) and spread out to the edges over the final growth; so is
-  the gap above the cover (measured from the page's `[data-cover]`), the card moved up so
-  the cover starts at the pocket's top. The strip has a tight shadow and a small soft one in the envelope's
+  pocket, its whole width scaled to 5 units in from the body's sides (every width: a `wide`
+  cover spans the screen, so no side is ever cut) and cut off below the envelope. The gap
+  above the cover (measured from the page's `[data-cover]`) is cut off (`clip`), the card
+  moved up so the cover starts at the pocket's top, and comes back over the final growth. The strip has a tight shadow and a small soft one in the envelope's
   shadow colour (`env-strip-shade`, its own box beside the clipped `env-strip-body`, so the
   cut never clips it): it comes in as the slide starts (0.3 s, `SHADE_MS`) and goes over the
   final growth, as the page has none. After

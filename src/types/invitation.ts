@@ -1,7 +1,9 @@
 import type { z } from "zod";
 import type { rsvpStatusSchema } from "@/db/schemas/common";
 import type { GuestReplyInput } from "@/db/schemas/reply";
+import type { SaveError } from "@/db/writes/save";
 import type { LocalizedText } from "@/lib/language";
+import type { ActionResult } from "@/types/actions";
 import type { PackageId, EventKind } from "@/types/dashboard";
 import type { EnvelopeColors } from "@/types/envelope";
 import type { ModularTemplateModule } from "@/types/modular";
@@ -192,3 +194,11 @@ export type RsvpStatus = z.infer<typeof rsvpStatusSchema>;
  * reply against.
  */
 export type RsvpPayload = GuestReplyInput;
+
+/**
+ * Sends a guest's reply and answers how it went. The host's previews answer
+ * nothing: the reply counts as sent, and nothing is saved.
+ */
+export type RsvpSubmit = (
+  payload: RsvpPayload,
+) => Promise<ActionResult<undefined, SaveError>> | void;

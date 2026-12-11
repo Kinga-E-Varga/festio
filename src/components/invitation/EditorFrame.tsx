@@ -5,6 +5,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { STRIP_ICON } from "@/components/dashboard/styles";
 import { Toast, type ToastTone } from "@/components/dashboard/Toast";
 import { Icon } from "@/components/icons";
+import { useRouter } from "@/i18n/navigation";
 import { useLeaveFestio } from "@/lib/history";
 import type { IconName } from "@/types/dashboard";
 
@@ -104,7 +105,10 @@ function EditorStrip<Id extends string>({
   backTo,
 }: EditorStripProps<Id>) {
   const t = useTranslations("HostEditor");
-  const quit = useLeaveFestio(backTo ?? "/dashboard");
+  const router = useRouter();
+  const leave = useLeaveFestio("/dashboard");
+  /* An event's editor goes to that event's Overview; the template preview, back where the host came from. */
+  const quit = backTo ? () => router.push(backTo) : leave;
   const save = action.kind === "save";
   const label = t(action.kind);
 

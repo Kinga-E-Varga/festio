@@ -1,4 +1,3 @@
-import { INVITE_COLUMN } from "@/modular/vars";
 import { CARD_SIDE, CARD_TOP, mix, SLIDE_EASE, SLIDE_PAST } from "./card";
 import { DRAWING } from "./drawing.generated";
 import { clamp01, cubic, easeInOut, FLAP_MS, LIFTED, SLIDE_MS } from "./motion";
@@ -6,11 +5,11 @@ import { clamp01, cubic, easeInOut, FLAP_MS, LIFTED, SLIDE_MS } from "./motion";
 /*
  * A modular invitation's page coming out of the envelope, once the flap is
  * open. A copy of its sections, laid out at the column's real width, stands
- * upright in the pocket, scaled to CARD_SIDE in from the body's sides, its top
- * CARD_TOP below the fold, cut off below the envelope. Past INVITE_COLUMN
- * only the content's width fits the pocket: the side bands are cut off, and
- * so is the gap above the cover, the cover starting at the pocket's top;
- * both come back as it grows to full size. Its shadow, in the envelope's
+ * upright in the pocket, its whole width scaled to CARD_SIDE in from the
+ * body's sides (a wide cover spans the screen, so no side is ever cut), its
+ * top CARD_TOP below the fold, cut off below the envelope. The gap above the
+ * cover is cut off too, the cover starting at the pocket's top; it comes
+ * back as the strip grows to full size. Its shadow, in the envelope's
  * shadow colour, comes in as the slide starts and goes as it
  * grows to full size: the page has none. In three steps, all
  * from the lifted pose: while the flap turns, the envelope grows a little, the strip with it (to
@@ -44,9 +43,7 @@ const { vb, fold, body } = DRAWING;
 export interface StripPlaces {
   /** The copy of the sections: the column's width, the height it shows. */
   width: number;
-  /** The side bands past the content, each side (px, 0 up to INVITE_COLUMN). */
-  side: number;
-  /** The gap above the cover (px, 0 up to INVITE_COLUMN). */
+  /** The gap above the cover (px). */
   gap: number;
   height: number;
   /** The column's box in the stage, its header's height and the scroller's bottom. */
@@ -80,8 +77,8 @@ export interface StripPlaces {
 /** One frame: the strip's transform in the pocket, the envelope's move, the header's fade (0 to 1). */
 export interface StripFrame {
   strip: string;
-  /** The cut, in the copy's own px: the side bands' (each side) and the gap above the cover's; all of them in the pocket, none at full size. */
-  clip: { side: number; top: number };
+  /** The gap above the cover cut off, in the copy's own px: all of it in the pocket, none at full size. */
+  clip: number;
   /** The strip's shadow, 0 to 1. */
   shade: number;
   /** The copy's height: down to the scroller's bottom at the size it is drawn, as it is still growing after the envelope has gone. */
@@ -110,8 +107,7 @@ export function stripPlaces(
   const originX = offX + env.width / 2;
   const originY = offY + ((body.y0 + body.y1) / 2 - vb.y) * k;
   const width = column.width;
-  const content = Math.min(width, INVITE_COLUMN);
-  const local = ((body.x1 - body.x0 - 2 * CARD_SIDE) * k) / content;
+  const local = ((body.x1 - body.x0 - 2 * CARD_SIDE) * k) / width;
   /* The growth on top of the lift that brings the strip to full size. */
   const grow = 1 / (local * lift);
   const top = (fold + CARD_TOP - vb.y) * k;
@@ -141,7 +137,6 @@ export function stripPlaces(
   const headerAt = Math.max(growAt + FINAL_MS, CAP_MS + SLIDE_MS);
   return {
     width,
-    side: (width - content) / 2,
     gap,
     height: bottom - (column.top + headerHeight),
     column: {
@@ -191,7 +186,7 @@ export function stripFrame(p: StripPlaces, t: number): StripFrame {
   const shown = top - p.gap * cut * p.local;
   return {
     strip: `translate(${left - (p.width * p.local) / 2}px, ${shown}px) scale(${p.local})`,
-    clip: { side: p.side * cut, top: p.gap * cut },
+    clip: p.gap * cut,
     shade: easeInOut(clamp01((t - CAP_MS) / SHADE_MS)) * cut,
     height:
       Math.max(p.height, (p.bottom - y) / (p.local * lift * g)) + p.gap * cut,

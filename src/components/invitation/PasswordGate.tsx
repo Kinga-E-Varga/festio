@@ -5,14 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { unlockInvitation } from "@/actions/guest";
 import { orFailed } from "@/lib/action";
-import {
-  BOXED_INPUT,
-  REPLY_LABEL,
-  REPLY_NOTE,
-  REPLY_TITLE,
-  SOLID,
-  WARNING,
-} from "./styles";
+import type { NoticeSkin } from "./notice-look";
 
 type GateError = "wrong" | "tooMany" | "failed";
 
@@ -27,7 +20,13 @@ const MESSAGE: Record<GateError, string> = {
  * server checks it; once it's right, its cookie reloads the page into the
  * invitation. The password never reaches this browser.
  */
-export function PasswordGate({ slug }: { slug: string }) {
+export function PasswordGate({
+  slug,
+  skin,
+}: {
+  slug: string;
+  skin: NoticeSkin;
+}) {
   const t = useTranslations("Rsvp");
   const { register, handleSubmit, formState } = useForm<{ password: string }>({
     defaultValues: { password: "" },
@@ -43,25 +42,29 @@ export function PasswordGate({ slug }: { slug: string }) {
   return (
     <form onSubmit={handleSubmit(open)} className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className={REPLY_TITLE}>{t("passwordTitle")}</h1>
-        <p className={REPLY_NOTE}>{t("passwordHint")}</p>
+        <h1 className={skin.title}>{t("passwordTitle")}</h1>
+        <p className={skin.note}>{t("passwordHint")}</p>
       </div>
       <label className="flex flex-col gap-2">
-        <span className={REPLY_LABEL}>{t("passwordLabel")}</span>
+        <span className={skin.label}>{t("passwordLabel")}</span>
         <input
           {...register("password", { required: true })}
           type="password"
           autoComplete="off"
           autoFocus
-          className={BOXED_INPUT}
+          className={skin.input}
         />
       </label>
       {error ? (
-        <p role="alert" className={WARNING}>
+        <p role="alert" className={skin.warning}>
           {t(MESSAGE[error])}
         </p>
       ) : null}
-      <button type="submit" disabled={formState.isSubmitting} className={SOLID}>
+      <button
+        type="submit"
+        disabled={formState.isSubmitting}
+        className={skin.submit}
+      >
         {t("passwordSubmit")}
       </button>
     </form>

@@ -4,7 +4,8 @@ import { RsvpForm } from "@/components/invitation/RsvpForm";
 import { text } from "@/modular/content";
 import { BAND_LINE, CARD, ITALIC_LINE, MUTED, PAD } from "@/modular/styles";
 import type { VariantProps } from "@/types/modular";
-import { SKIN, ThankYouCard, useReply } from "./reply";
+import { PausedCard, ThankYouCard, useReply } from "./reply";
+import { SKIN } from "./skin";
 
 /*
  * The heading beside the card from `@3xl`, as with `SPLIT`, at least 6%
@@ -50,9 +51,14 @@ export function BoldBand({
   values,
   onRsvp,
   questions,
+  repliesPaused,
   tone,
 }: VariantProps & { tone: keyof typeof ON_BAND }) {
-  const { form, send } = useReply(onRsvp, questions);
+  const { form, send, sending, failure, paused } = useReply(
+    onRsvp,
+    questions,
+    repliesPaused,
+  );
   const heading = text(values, "heading");
   const note = text(values, "note");
 
@@ -76,11 +82,19 @@ export function BoldBand({
           </p>
         ) : null}
       </div>
-      {form.derived.sent ? (
+      {paused ? (
+        <PausedCard className={CARD_WIDTH} />
+      ) : form.derived.sent ? (
         <ThankYouCard values={values} className={CARD_WIDTH} />
       ) : (
         <div className={`${CARD} ${CARD_WIDTH} bg-[var(--m-surface)]`}>
-          <RsvpForm form={form} skin={SKIN} onSubmit={send} />
+          <RsvpForm
+            form={form}
+            skin={SKIN}
+            onSubmit={send}
+            sending={sending}
+            failure={failure}
+          />
         </div>
       )}
     </div>

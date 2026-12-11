@@ -98,3 +98,11 @@ export function modularVars(
 export function fontClasses(fontPair: FontPair): string {
   return `${fontPair.fonts.primary.className} ${fontPair.fonts.secondary.className}`;
 }
+
+/**
+ * A modular page's root: the pair's faces, the body face and the ink. The
+ * invitation and the pages standing in for it (password, cancel) share it.
+ */
+export function pageFace(fontPair: FontPair): string {
+  return `invite font-[family-name:var(--font-primary)] text-[color:var(--m-ink)] ${fontClasses(fontPair)}`;
+}

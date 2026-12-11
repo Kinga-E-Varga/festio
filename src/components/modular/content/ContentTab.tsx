@@ -13,7 +13,7 @@ import { RollArrow, RollPanel } from "../design/RollOut";
 import { SectionBar } from "../design/SectionBar";
 import { BOX_MARK, SECTION_CARD, SECTION_REVEAL } from "../design/styles";
 import { PaletteColors } from "./palette";
-import { hasContent } from "@/modular/fields";
+import { hasContent } from "@/modular/content";
 import { sectionsOn } from "@/modular/state";
 import { SectionFields } from "./SectionFields";
 

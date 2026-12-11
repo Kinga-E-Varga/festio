@@ -41,6 +41,9 @@ const BASELINE = "tests/cost/baseline.json";
 const LAST_RUN = "tests/cost/last-run.md";
 const BIG = "botez-sofia";
 const PROTECTED = seedEvent("maria-andrei");
+/* The seed's modular event, its card saved; Hidden in the seed, Protected here. */
+const MODULAR = seedEvent("revelion");
+const MODULAR_PASSWORD = "festio1";
 
 const measured: Measured = {};
 
@@ -99,6 +102,9 @@ beforeAll(async () => {
   await db
     .doc(paths.event(BIG))
     .update({ templateId: "wolf-dance", expectedGuests: 150 });
+  await db
+    .doc(paths.event(MODULAR.id))
+    .update({ visibility: "protected", password: MODULAR_PASSWORD });
 });
 
 test("what each page and save costs, against the baseline", async () => {
@@ -129,6 +135,20 @@ test("what each page and save costs, against the baseline", async () => {
   );
   await fromApp("guest: protected, locked", "/", undefined, inviteHost(slug));
   await fromApp("guest: protected, unlocked", "/", unlock, inviteHost(slug));
+  /* Locked first: the card is read for its look and not yet kept, the worst case. */
+  const modular = inviteHost(MODULAR.event.slug);
+  const modularUnlock = unlockHeader({
+    id: MODULAR.id,
+    event: { slug: MODULAR.event.slug, password: MODULAR_PASSWORD },
+  });
+  await fromApp("guest: modular, locked", "/", undefined, modular);
+  await fromApp("guest: modular invitation", "/", modularUnlock, modular);
+  await fromApp(
+    "guest: modular invitation, again",
+    "/",
+    modularUnlock,
+    modular,
+  );
   await action("src/actions/host.ts", "loadLatestReplies", {
     path: "/dashboard",
     cookie: host,

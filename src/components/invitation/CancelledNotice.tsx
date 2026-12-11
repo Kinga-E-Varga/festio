@@ -1,9 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { InvitationTemplate } from "@/types/invitation";
 import { InviteNotice } from "./InviteNotice";
-import { REPLY_LINE, REPLY_TITLE } from "./styles";
+import type { NoticeLook } from "./notice-look";
 
 /**
  * A cancelled event's page: the cancel, and the host's own message to guests.
@@ -11,21 +10,23 @@ import { REPLY_LINE, REPLY_TITLE } from "./styles";
  * in the invitation's language: a guest link has no locale of its own.
  */
 export function CancelledNotice({
-  template,
+  look,
   message,
 }: {
-  template: InvitationTemplate;
+  look: NoticeLook;
   message?: string;
 }) {
   const t = useTranslations("Rsvp");
   return (
-    <InviteNotice template={template}>
-      <h1 className={REPLY_TITLE}>{t("cancelledTitle")}</h1>
-      {message ? (
-        <p className={`${REPLY_LINE} text-balance whitespace-pre-line`}>
-          {message}
-        </p>
-      ) : null}
+    <InviteNotice look={look}>
+      <div className="flex flex-col gap-2">
+        <h1 className={look.skin.title}>{t("cancelledTitle")}</h1>
+        {message ? (
+          <p className={`${look.skin.line} text-balance whitespace-pre-line`}>
+            {message}
+          </p>
+        ) : null}
+      </div>
     </InviteNotice>
   );
 }

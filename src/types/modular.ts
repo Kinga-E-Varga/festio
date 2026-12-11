@@ -3,7 +3,7 @@ import type { Language, LocalizedText } from "@/lib/language";
 import type { CornersId } from "@/modular/corners";
 import type { EnvelopeColor, PaletteEnvelopeRole } from "@/types/envelope";
 import type { EventKind } from "@/types/dashboard";
-import type { RsvpPayload, TemplateFonts } from "@/types/invitation";
+import type { RsvpSubmit, TemplateFonts } from "@/types/invitation";
 import type { Question } from "@/db/schemas/event";
 
 /**
@@ -454,8 +454,10 @@ export interface VariantProps {
   ground: SectionGround;
   /** The section right before this one is drawn in two columns (`split`). */
   afterSplit?: boolean;
-  /** The RSVP variant hands the guest's reply up; every other one ignores it. */
-  onRsvp?: (payload: RsvpPayload) => void;
+  /** The RSVP variant hands the guest's reply up and shows how it went; every other one ignores it. */
+  onRsvp?: RsvpSubmit;
+  /** Replies are closed (time, cap) as the page opens; only the RSVP variants read it. */
+  repliesPaused?: boolean;
   /** The host's own reply questions; only the RSVP variants read them. */
   questions?: Question[];
   /** Only the header's variants read it. */

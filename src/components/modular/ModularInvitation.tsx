@@ -14,7 +14,7 @@ import { useSealed } from "@/components/envelope/useSealed";
 import { Icon } from "@/components/icons";
 import { localized, type Language, type LocalizedText } from "@/lib/language";
 import { cornerVars } from "@/modular/corners";
-import { hasContent } from "@/modular/fields";
+import { hasContent } from "@/modular/content";
 import {
   bandOf,
   bareGrounds,
@@ -23,9 +23,9 @@ import {
 } from "@/modular/ground";
 import { HEADER_ID, MENU_MAX, MENU_RANK, RSVP_ID } from "@/modular/nav";
 import { GROUND_FILL, UNDER_HEADER } from "@/modular/styles";
-import { fontClasses, modularVars } from "@/modular/vars";
+import { fontClasses, modularVars, pageFace } from "@/modular/vars";
 import type { Question } from "@/db/schemas/event";
-import type { RsvpPayload } from "@/types/invitation";
+import type { RsvpSubmit } from "@/types/invitation";
 import type {
   InvitationBasics,
   MenuLink,
@@ -45,7 +45,9 @@ interface ModularInvitationProps {
    * parent (the panel's room too): that parent must be positioned.
    */
   framed?: boolean;
-  onRsvp?: (payload: RsvpPayload) => void;
+  onRsvp?: RsvpSubmit;
+  /** Replies are closed (time, cap) as the page opens: the RSVP section shows so in the form's place. */
+  repliesPaused?: boolean;
   /** The host's own reply questions, asked in the RSVP section. Keep the same array while they don't change. */
   questions?: Question[];
   /** The editor in Edit mode: a section's Design and Content buttons. */
@@ -127,6 +129,7 @@ export const ModularInvitation = memo(function ModularInvitation({
   language,
   framed = false,
   onRsvp,
+  repliesPaused,
   questions,
   edit,
   hero,
@@ -169,7 +172,7 @@ export const ModularInvitation = memo(function ModularInvitation({
     /* The sticker look (`TEXT_CUT`, `STICKER`): the outline in the surface and 50 more weight, only with a pattern on, so they read over it. */
     "--m-text-cut": design.pattern ? "1" : "0",
   } as CSSProperties;
-  const face = `invite font-[family-name:var(--font-primary)] text-[color:var(--m-ink)] ${fontClasses(design.fontPair)}`;
+  const face = pageFace(design.fontPair);
 
   /*
    * The header and the sections, drawn here and again as the envelope's
@@ -273,7 +276,10 @@ export const ModularInvitation = memo(function ModularInvitation({
                 language={language}
                 ground={grounds[index]}
                 afterSplit={afterSplit}
-                onRsvp={copy ? undefined : onRsvp}
+                onRsvp={!copy && definition.id === RSVP_ID ? onRsvp : undefined}
+                repliesPaused={
+                  definition.id === RSVP_ID ? repliesPaused : undefined
+                }
                 questions={definition.id === RSVP_ID ? questions : undefined}
               />
             </Suspense>

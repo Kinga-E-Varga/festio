@@ -54,7 +54,7 @@ interface PrintEditorProps {
    * invitation's language — never the locale the host reads Festio in.
    */
   defaultNote: string;
-  /** Where BACK goes when no Festio page is behind this one: the event's Overview. */
+  /** Where Quit editor goes: the event's Overview. */
   backTo?: string;
 }
 

@@ -346,6 +346,25 @@ export function resolveDesign(
 }
 
 /**
+ * The design as a guest's browser gets it: the values of the sections on
+ * the page and of those they read, nothing else. A section that is off
+ * keeps its values on the card, the host's draft or the samples it started
+ * from; they never leave the server.
+ */
+export function guestDesign(design: ModularDesign): ModularDesign {
+  const shown = new Set(
+    design.sections.flatMap(({ definition }) => [
+      definition.id,
+      ...(definition.reads ?? []),
+    ]),
+  );
+  const values = Object.fromEntries(
+    Object.entries(design.values).filter(([id]) => shown.has(id)),
+  );
+  return { ...design, values };
+}
+
+/**
  * Whether two states hold the same choices and values. Every update above
  * spreads the old object, so keys keep their order and JSON compares them.
  */

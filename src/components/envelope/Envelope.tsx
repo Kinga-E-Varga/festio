@@ -392,7 +392,7 @@ export function Envelope({
     const box = column.getBoundingClientRect();
     if (!box.width) return null;
     const head = column.firstElementChild?.getBoundingClientRect().height ?? 0;
-    /* The gap above the cover (past INVITE_COLUMN), cut off in the pocket. */
+    /* The gap above the cover, cut off in the pocket. */
     const cover = column.querySelector("[data-cover]")?.getBoundingClientRect();
     const places = stripPlaces(
       root.getBoundingClientRect(),
@@ -426,8 +426,8 @@ export function Envelope({
       stripCopy.current.style.transform = frame.strip;
       stripCopy.current.style.height = `${frame.height}px`;
     }
-    /* The side bands and the gap above the cover, cut off in the pocket. */
-    const cut = `${frame.clip.top}px ${frame.clip.side}px 0`;
+    /* The gap above the cover, cut off in the pocket. */
+    const cut = `${frame.clip}px 0 0`;
     if (stripBody.current) stripBody.current.style.clipPath = `inset(${cut})`;
     if (stripShade.current) {
       stripShade.current.style.inset = cut;

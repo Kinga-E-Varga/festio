@@ -41,10 +41,10 @@ one) — see the comments in `[locale]/layout.tsx` and `invite/[invite]/layout.t
 
 **Guest invitation**, outside next-intl entirely, no language switch:
 
-| Path                         | Purpose                                                                                                                       |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `invite/[invite]/layout.tsx` | Its own root layout — same fonts/chrome; `lang` and the message catalog come from the invitation's own `language`             |
-| `invite/[invite]/page.tsx`   | Public guest-facing invitation. URL is its subdomain (`maria-birthday.festio.eu`) — `src/proxy.ts` rewrites it here invisibly |
+| Path                         | Purpose                                                                                                                                                                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invite/[invite]/layout.tsx` | Its own root layout — same fonts/chrome; `lang` and the message catalog come from the invitation's own `language`                                                                                                             |
+| `invite/[invite]/page.tsx`   | Public guest-facing invitation, simple or modular (the modular design resolved here, `guestDesign` sending only what is shown). URL is its subdomain (`maria-birthday.festio.eu`) — `src/proxy.ts` rewrites it here invisibly |
 
 **Never on a live site** (`pageExtensions` in `next.config.ts`): a `route.dev.ts` is a route only on `npm run dev`, a `route.testing.ts` only in the test builds. Dev: `api/dev/template-draft/route.dev.ts` — the template preview's Finalize: writes `drafts/templates/<id>.json` (git-ignored) for the `template` skill; `api/dev/sample-photo/route.dev.ts` — the preview's Upload photo: saves a picked photo into `public/modular/samples/`, answers its path. Tests: `api/test/db-count/route.testing.ts` — the read and write counts `npm run cost` takes after each page (`src/db/count.ts`); 404 unless counting is on, which needs the emulators.
 
@@ -80,7 +80,7 @@ One file per template, **auto-discovered — no registration step.**
 
 Two folders: `simple/` (basic invitations) and `modular/` (custom invitations). An id is unique across both.
 
-- `index.ts` — `loadSimpleTemplate(id)` imports `./simple/<id>` only; the guest and print pages use it, so a modular template is not found there. `loadTemplate(id)` (the `/templates/<id>` page, the host's invitation page) tries `simple/`, then `modular/`. `loadEventTemplate(event, load)` — an event's template by either loader, or the 404 page. `modularTemplates()` lists every modular template (`import.meta.glob`). Adding a template never touches this file.
+- `index.ts` — `loadSimpleTemplate(id)` imports `./simple/<id>` only; the print page uses it, so a modular template is not found there. `loadTemplate(id)` (the `/templates/<id>` page, the host's invitation page, the guest page) tries `simple/`, then `modular/`. `loadEventTemplate(event, load)` — an event's template by either loader, or the 404 page. `modularTemplates()` lists every modular template (`import.meta.glob`). Adding a template never touches this file.
 - `simple/<id>/index.tsx` — a simple template (e.g. `simple/wolf-dance/`). Holds identity, package, palette, fonts, editable fields, sections, design. A field's `fallback` is `LocalizedText`: all three languages when it is a phrase, a plain string when it is sample content.
 - `modular/<id>/index.ts` — a modular template (e.g. `modular/olive-garden/`), a preset only: `kind: "modular"`, palette id, font-pair id, `{ section, variant }` list, and `values` — only the samples it changes from `DEFAULTS`.
 - `TemplateCard.tsx` — a simple template's card, loaded in the browser from `simple/`.
@@ -91,7 +91,7 @@ Two folders: `simple/` (basic invitations) and `modular/` (custom invitations). 
 - `HostInvitationEditor.tsx` — host editing wrapper; `EditPanel.tsx` — the edit surface.
 - `EditorFrame.tsx` — the editors' page: the invitation or sheet, and the labelled strip at its right edge (Save or Export, the panel's views, Quit editor; Save last in the phone's top bar); the side panel opens beside it. Shared by the simple and modular editors and the print page; `StripButton` is one strip button (also the preview's Finalize). `SidePanel.tsx` — the panel itself: the open view's title and an X, then the caller's fields.
 - `RsvpPanel.tsx` / `RsvpForm.tsx` / `useRsvpForm.ts` — guest RSVP. `RsvpQuestion.tsx` — one question in the form, suggested or the host's own (text, yes/no, choice).
-- `InviteNotice.tsx` — a guest page in the invitation's look standing in for it: `PasswordGate.tsx` (Protected), `CancelledNotice.tsx` (cancelled). A link whose event's data is deleted gets `MissingPage` (`src/components/MissingPage.tsx`, Festio's look) instead; an unknown or Hidden one, `invite/[invite]/not-found.tsx` (the same page).
+- `InviteNotice.tsx` — a guest page in the invitation's look standing in for it: `PasswordGate.tsx` (Protected), `CancelledNotice.tsx` (cancelled). Its look (`NoticeLook`): `notice-look.ts` for a simple template, `src/components/modular/notice-look.ts` for a modular design. `useReplySend.ts` — a reply form's Send and its outcomes, shared by `RsvpPanel` and the modular RSVP section. A link whose event's data is deleted gets `MissingPage` (`src/components/MissingPage.tsx`, Festio's look) instead; an unknown or Hidden one, `invite/[invite]/not-found.tsx` (the same page).
 - `ScaledStage.tsx` — scales the invitation to its container.
 - `useInvitationSave.ts` — Save for both invitation editors: the confirm, then an optional `prepare` (the modular editor's photo upload), one save at a time, the version, the toast.
 - `PanelTabs.tsx` — the Design / Content / Form tabs (`TABS`, `useTabViews` for the strip), shared by both invitation editors.

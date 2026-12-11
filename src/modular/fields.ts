@@ -14,11 +14,6 @@ import type {
   SectionValues,
 } from "@/types/modular";
 
-/** Whether a section has anything for the host to edit: the Content tab leaves it out if not. */
-export function hasContent(definition: SectionDefinition): boolean {
-  return definition.fields.length > 0;
-}
-
 /** What `variant` draws; an id the section does not list reads as its first. */
 function variantShows(
   definition: SectionDefinition,
