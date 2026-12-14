@@ -27,13 +27,32 @@ const PAGES = [
 /** Invitations' links: all invitations, then the four most popular event kinds. */
 const LINKS: (GalleryKind | undefined)[] = [undefined, ...NAV_KINDS];
 
-/** A wide nav link: gold on the current page, else light and gold on hover. */
+/** A wide nav link: gold and thicker on the current page, else light, gold and thicker on hover. */
 const barItem = (current: boolean) =>
-  `${BAR_LINK} ${current ? "text-secondary-400" : "text-secondary-100 hover:text-secondary-400"}`;
+  `${BAR_LINK} ${current ? "font-medium text-secondary-400" : "text-secondary-100 hover:font-medium hover:text-secondary-400"}`;
 
-/** The Invitations link: gold too while its list is open. */
+/** The Invitations link: gold and thicker too while its list is open. */
 const BAR_MENU_OPEN =
-  "group-focus-within:text-secondary-400 group-hover:text-secondary-400";
+  "group-focus-within:text-secondary-400 group-hover:text-secondary-400 group-focus-within:font-medium group-hover:font-medium";
+
+/**
+ * A bar link's word, with room kept for its thicker hovered weight: an
+ * unseen medium copy under it sets the width, so the links beside it never
+ * shift.
+ */
+function BarWord({ children }: { children: string }) {
+  return (
+    <span className="grid">
+      <span className="col-start-1 row-start-1">{children}</span>
+      <span
+        aria-hidden="true"
+        className="invisible col-start-1 row-start-1 font-medium"
+      >
+        {children}
+      </span>
+    </span>
+  );
+}
 
 /** A side nav row, shaped and marked like the dashboard nav's: the current page gold. */
 const sideItem = (current: boolean) =>
@@ -93,7 +112,7 @@ function WideNav() {
           aria-current={onGallery ? "page" : undefined}
           className={`${barItem(onGallery)} ${BAR_MENU_OPEN} gap-1`}
         >
-          {t("invitations")}
+          <BarWord>{t("invitations")}</BarWord>
           <Icon
             name="chevron"
             className="size-3.5 transition-transform group-focus-within:rotate-180 group-hover:rotate-180"
@@ -124,7 +143,7 @@ function WideNav() {
           aria-current={isCurrent(href) ? "page" : undefined}
           className={barItem(isCurrent(href))}
         >
-          {t(label)}
+          <BarWord>{t(label)}</BarWord>
         </Link>
       ))}
     </nav>

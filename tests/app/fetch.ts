@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { request } from "node:http";
 import type { DbCount } from "@/db/count";
+import { DEFAULT_LANGUAGE, LANGUAGES } from "@/lib/language";
 import { APP_BASE, APP_URL } from "./global";
 
 interface Answer {
@@ -103,9 +104,22 @@ interface ActionManifest {
 }
 
 /**
+ * The language cookie a browser holds on a host page: next-intl's proxy set
+ * it when the page opened. Without it the proxy sets it on the action's
+ * answer, and Next then sends the whole page back with it, as if the action
+ * had set a cookie: a render no browser pays.
+ */
+function localeCookie(path: string): string {
+  const first = path.split("/")[1];
+  const language = LANGUAGES.find((lang) => lang === first) ?? DEFAULT_LANGUAGE;
+  return `NEXT_LOCALE=${language}`;
+}
+
+/**
  * A Server Action of the app copy called as the browser calls it: a POST to
- * the page it runs on (`host` for an invitation's), `args` as its arguments.
- * The answer is React's stream, the action's return value inside it.
+ * the page it runs on (`host` for an invitation's), `args` as its arguments,
+ * with the host page's language cookie (`localeCookie`). The answer is
+ * React's stream, the action's return value inside it.
  */
 export async function action(
   file: string,
@@ -127,6 +141,10 @@ export async function action(
     ([, found]) => found.filename === file && found.exportedName === name,
   )?.[0];
   if (!id) throw new Error(`No Server Action ${name} in ${file}`);
+  /* An invitation is outside next-intl: no language cookie there. */
+  const sent = host
+    ? cookie
+    : [cookie, localeCookie(path)].filter(Boolean).join("; ");
   const answer = await send(path, {
     method: "POST",
     host,
@@ -134,7 +152,7 @@ export async function action(
       "Next-Action": id,
       Accept: "text/x-component",
       "Content-Type": "text/plain;charset=UTF-8",
-      ...(cookie ? { Cookie: cookie } : {}),
+      ...(sent ? { Cookie: sent } : {}),
     },
     body: JSON.stringify(args),
   });

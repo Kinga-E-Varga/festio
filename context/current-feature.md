@@ -1,4 +1,4 @@
-# Current Feature: Shared editor pieces out of `modular/design/`
+# Current Feature: Actions on host pages render the page too
 
 ## Status
 
@@ -6,38 +6,34 @@ Completed
 
 ## Goals
 
-One pure refactor, joining two pending fixes (`context/fixes/pending/modular-shared-styles.md`
-and `context/fixes/pending/editor-cards-out-of-modular.md`). No change to how anything looks
-or behaves.
+From `context/fixes/pending/action-page-render.md`.
 
-- **One shared home for the editor pieces**, e.g. `src/components/editor/` with its own
-  `styles.ts`, that `invitation/`, `modular/` and `print/` all import from. Nothing imports
-  another feature's local `styles.ts` any more.
-- **Move the shared styles** out of `src/components/modular/design/styles.ts`: `DESIGN_BOX`,
-  `BOX_GAP`, `MARK_SLOT`, `BOX_MARK`, `BOX_MARK_STROKE`, `SECTION_CARD`, `SECTION_REVEAL`,
-  `SECTION_NAME`, `DESIGN_BAND` (each only if used outside `design/`).
-- **Move the shared components:** `RollArrow`, `RollPanel` (`RollOut.tsx`), `SectionBar`,
-  `VariantBands`, and the cards every editor uses: `EnvelopeCard` (modular Design tab +
-  simple editor), `PickCard` and `SwitchCard` (print panel).
-- **Keep in `design/`** only what the Design tab alone uses (e.g. `DESIGN_BOX_BUTTON`).
-- **Update every import** in `design/`, `content/`, `replies/`, `invitation/EditPanel.tsx`,
-  `print/PrintPanel.tsx`, and the maps: `context/map/modular.md`, `context/repo-map.md`.
+- **Find out if it holds for every host action**, not only `loadLatestReplies` (the side
+  panel's latest replies): does each Server Action on a host page also pay for a fresh
+  render of that page (its reads and session check)?
+- **Find out why:** whether next-intl's rewrite (`/dashboard` → `/en/dashboard` inside the
+  server) causes it on its own, or the action asks for it (e.g. `revalidatePath`,
+  `refresh`, a cookie set).
+- **Fix it so an action's answer carries only its own data**, where it doesn't need the
+  page refreshed. Actions that must refresh the page after a save keep doing so.
+- `npm run cost`: "panel: latest replies" back to its own reads (53 reads, 1 session
+  check, from 67 and 2); accept the lower baseline (`COST_UPDATE=1`).
 
 ## Notes
 
-- Today's importers from `design/` outside it: `invitation/EditPanel.tsx`,
-  `modular/content/ContentTab.tsx`, `modular/replies/QuestionList.tsx`, `RepliesTab.tsx`,
-  `replies/styles.ts`, `print/PrintPanel.tsx`. Grep each piece again before moving it
-  (excluding the context folders).
-- `SwitchCard` already imports `PanelSwitch` from `src/components/invitation/`: check the
-  new folder doesn't create an import cycle with `invitation/`.
-- Check in the browser afterwards:
-  - simple editor's Design tab: envelope switch, the card opening rolling out;
-  - modular Design tab: envelope, sections, a section's styles rolling out;
-  - modular Content tab (a card's fields) and Form tab (a question's form);
-  - print panel: card style, background switch.
-- Pure refactor: `npm test`, `npm run build` and `npm run test:app` must pass unchanged
-  (`test:app` because it touches `src/components/invitation/`).
-- Small: no plan needed. Branch `fix/editor-shared-pieces`.
+- Found while building subdomain links: the test app now starts on `localhost` (as in
+  prod), not `127.0.0.1`; the hop that hid it is gone. The baseline was accepted at the
+  higher number, so `npm run cost` won't flag it today.
+- An investigation first (`superpowers:systematic-debugging`): measure, find the cause,
+  then decide the fix. Report findings before changing code.
+- Next.js 16: read the Server Actions guide
+  (`node_modules/next/dist/docs/01-app/02-guides/server-actions.md`) before changing how
+  actions answer.
+- Host actions go through `hostSave` (`src/actions/host-save.ts`), which refreshes; the
+  read-only ones (`loadLatestReplies`, `checkSlug`) shouldn't need to.
+- Touches `src/actions/` and maybe `src/proxy.ts` / `src/i18n/` (a risky path at complete):
+  `npm test`, `npm run build`, `npm run test:app` and `npm run cost` before committing.
 - Simplify: ran 2026-12-14
-- Both notes moved from `context/fixes/pending/` to `context/fixes/` (done, kept).
+- **Outcome:** the cause is next-intl's `NEXT_LOCALE` cookie set by the proxy, not the
+  rewrite; a real browser already holds it, so prod rarely pays. Decided: fix the test
+  helper `action()` to send it, no app change. Findings in `context/fixes/action-page-render.md`.

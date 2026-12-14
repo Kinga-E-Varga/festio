@@ -38,7 +38,7 @@ const TOP_BAR =
  * `sm` (640px), where the bar gets crowded (the longest label, "Vezérlőpult",
  * meets the logo at about 398px); the account menu still has Dashboard.
  */
-const DASHBOARD = `${BAR_LINK} rounded-full text-secondary-400 max-lg:hidden hover:bg-primary-800`;
+const DASHBOARD = `${BAR_LINK} font-medium rounded-full text-secondary-400 max-lg:hidden hover:bg-primary-800`;
 
 /**
  * The bell's count bubble: just inside the circle's corner, over the
