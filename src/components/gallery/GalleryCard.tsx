@@ -3,14 +3,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { GalleryEntry } from "@/lib/gallery";
 import { PACKAGES } from "@/lib/packages";
-import {
-  BADGE,
-  FRAMED,
-  PICTURE,
-  PREVIEW_BOX,
-  SWATCH_BAND,
-  SWATCH_STRIP,
-} from "./styles";
+import { BADGE, FRAMED, PICTURE, PREVIEW_BOX, SWATCH_STRIP } from "./styles";
 import { WhenVisible } from "./WhenVisible";
 
 /**
@@ -51,15 +44,11 @@ export function GalleryCard({
         <span className={BADGE}>
           {tPackages("price", { amount: PACKAGES[entry.package].price })}
         </span>
-        <span aria-hidden="true" className={SWATCH_STRIP}>
-          {entry.swatches.map((color, index) => (
-            <span
-              key={index}
-              style={{ "--swatch": color } as CSSProperties}
-              className={SWATCH_BAND}
-            />
-          ))}
-        </span>
+        <span
+          aria-hidden="true"
+          style={{ "--swatches": swatchBands(entry.swatches) } as CSSProperties}
+          className={SWATCH_STRIP}
+        />
       </span>
       <span className="row-face text-neutral-900 group-hover:text-accent-800">
         {entry.name}
@@ -67,4 +56,16 @@ export function GalleryCard({
       </span>
     </Link>
   );
+}
+
+/**
+ * The colours as equal bands of one gradient with hard stops. One element,
+ * so no seams: six side by side, each a fraction of a pixel wide, showed hairlines.
+ */
+function swatchBands(colors: readonly string[]) {
+  const width = 100 / colors.length;
+  const stops = colors.map(
+    (color, index) => `${color} ${index * width}% ${(index + 1) * width}%`,
+  );
+  return `linear-gradient(to right, ${stops.join(", ")})`;
 }

@@ -17,8 +17,8 @@
   account's deletion: host, event ID, what was bought, amount, currency, date, the provider's
   order number, status (paid / failed / refunded). No guest data.
 - **Only the server changes an event's package**, after the provider confirms the payment.
-  The event's `package` is what has been bought; no paid flag. An event is saved only once
-  it's paid for (or Free on a Free template); drafts live on the host's device.
+  The event's `package` is what has been bought; no paid flag. When an event is saved
+  (only once it's paid for) and where its draft lives: `context/features/pending/event-making.md`.
 - **Upgrades pay the difference.** In the provider's shop that's three products: Free →
   Standard, Free → Custom, Standard → Custom.
 - **Regional pricing:** prices can differ by country, grouped into a few levels. Prices live

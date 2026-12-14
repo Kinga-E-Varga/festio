@@ -1,4 +1,4 @@
-# Current Feature: Template gallery
+# Current Feature: Shared editor pieces out of `modular/design/`
 
 ## Status
 
@@ -6,42 +6,38 @@ Completed
 
 ## Goals
 
-- A public `/templates` page, no sign-in, listing every template (simple and modular) on
-  its own: adding a template file is enough.
-- Each card shows the real invitation scaled down (simple: whole card; modular: cover
-  only), the name and its type ("· Card" or "· Website", the public names) and a price badge (Free / 100 RON / 200 RON).
-  A click opens `/templates/[id]`.
-- Cards ordered by name, all packages mixed.
-- A filter bar of dropdowns: Event, Type, Price, Colour, Style, with a Clear link. On
-  phones, one Filters button opens a slide-up panel. Every choice is in the address
-  (`?kind=wedding&type=modular`).
-- Event options: every event kind, the most popular first (Wedding, Birthday, Christening,
-  Kids' party, Engagement, Bachelor party, Dinner party, Reunion; not Other, which is every event). The nav's
-  dropdown takes the first four of the same list.
-- Colour: 8 families (Red, Pink, Orange, Yellow & gold, Green, Blue, Purple,
-  Brown), up to 2, the palette's two main colours (accent and secondary, never the
-  ground), tagged on the **palette** (simple: in the template's file; modular: the shared
-  palettes in `src/modular/`). Plus **Dark**, from the palette's `scheme`, never
-  tagged. Swatches in the dropdown.
-- Style: 8 (Elegant, Romantic, Minimal, Modern, Playful, Rustic & natural, Botanical, Bold), up to
-  3, tagged in each template's file.
-- The landing page's top bar (`LandingHeader`) gets a nav: in the middle on wide screens
-  and big tablets, a slide-out side nav on phones. Its "Invitations" item has a dropdown
-  (All, Wedding, Birthday, Christening, Kids' party) linking to `/templates` with that
-  filter on.
-- The dashboard's "New event" button opens `/templates`.
-- Kept light: no database reads, built ahead of time; cards render as they scroll into
-  view; covers still, photos lazy; one fixed CSS scale per card.
+One pure refactor, joining two pending fixes (`context/fixes/pending/modular-shared-styles.md`
+and `context/fixes/pending/editor-cards-out-of-modular.md`). No change to how anything looks
+or behaves.
+
+- **One shared home for the editor pieces**, e.g. `src/components/editor/` with its own
+  `styles.ts`, that `invitation/`, `modular/` and `print/` all import from. Nothing imports
+  another feature's local `styles.ts` any more.
+- **Move the shared styles** out of `src/components/modular/design/styles.ts`: `DESIGN_BOX`,
+  `BOX_GAP`, `MARK_SLOT`, `BOX_MARK`, `BOX_MARK_STROKE`, `SECTION_CARD`, `SECTION_REVEAL`,
+  `SECTION_NAME`, `DESIGN_BAND` (each only if used outside `design/`).
+- **Move the shared components:** `RollArrow`, `RollPanel` (`RollOut.tsx`), `SectionBar`,
+  `VariantBands`, and the cards every editor uses: `EnvelopeCard` (modular Design tab +
+  simple editor), `PickCard` and `SwitchCard` (print panel).
+- **Keep in `design/`** only what the Design tab alone uses (e.g. `DESIGN_BOX_BUTTON`).
+- **Update every import** in `design/`, `content/`, `replies/`, `invitation/EditPanel.tsx`,
+  `print/PrintPanel.tsx`, and the maps: `context/map/modular.md`, `context/repo-map.md`.
 
 ## Notes
 
-- **Before `/feature complete`: remind the user to check every Colour and Style tag** (the palettes' `colorFamilies`, the templates' `styles`). Done: colours (new list, retagged, Wolf Dance Green + Brown) and styles (up to 3, Coastal Fun + Bold, Rustic shown as "Rustic & natural").
-- Simplify: ran 2026-12-11
-- Plan: `context/plans/template-gallery.md`
-- Spec: `context/features/template-gallery.md`. Step 1 of event making
-  (`context/features/event-making.md`, not settled yet).
-- New work: a "cover only" render of a modular invitation, without motion.
-- Existing templates need Colour (on their palettes) and Style tags.
-- Before going live, Christening, Birthday and Kids' party each need at least one
-  template; today all three templates are weddings only. Not part of this feature.
-- Later: most popular first (needs a count of events per template); more types.
+- Today's importers from `design/` outside it: `invitation/EditPanel.tsx`,
+  `modular/content/ContentTab.tsx`, `modular/replies/QuestionList.tsx`, `RepliesTab.tsx`,
+  `replies/styles.ts`, `print/PrintPanel.tsx`. Grep each piece again before moving it
+  (excluding the context folders).
+- `SwitchCard` already imports `PanelSwitch` from `src/components/invitation/`: check the
+  new folder doesn't create an import cycle with `invitation/`.
+- Check in the browser afterwards:
+  - simple editor's Design tab: envelope switch, the card opening rolling out;
+  - modular Design tab: envelope, sections, a section's styles rolling out;
+  - modular Content tab (a card's fields) and Form tab (a question's form);
+  - print panel: card style, background switch.
+- Pure refactor: `npm test`, `npm run build` and `npm run test:app` must pass unchanged
+  (`test:app` because it touches `src/components/invitation/`).
+- Small: no plan needed. Branch `fix/editor-shared-pieces`.
+- Simplify: ran 2026-12-14
+- Both notes moved from `context/fixes/pending/` to `context/fixes/` (done, kept).

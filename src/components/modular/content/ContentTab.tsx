@@ -9,9 +9,13 @@ import type {
   ModularLibrary,
   ModularState,
 } from "@/types/modular";
-import { RollArrow, RollPanel } from "../design/RollOut";
-import { SectionBar } from "../design/SectionBar";
-import { BOX_MARK, SECTION_CARD, SECTION_REVEAL } from "../design/styles";
+import { RollArrow, RollPanel } from "@/components/editor/RollPanel";
+import { SectionBar } from "@/components/editor/SectionBar";
+import {
+  BOX_MARK,
+  SECTION_CARD,
+  SECTION_REVEAL,
+} from "@/components/editor/styles";
 import { PaletteColors } from "./palette";
 import { hasContent } from "@/modular/content";
 import { sectionsOn } from "@/modular/state";

@@ -9,5 +9,3 @@ left for later. Not ordered or scheduled. Each needs its own discussion before w
 - **Custom free-form section**: a plain section the host fills with whatever they want.
 - **Click-to-load maps**: a placeholder that loads the real map only when the guest
   clicks (phase 1 uses "Open in Maps" links only, for GDPR reasons).
-- **Modular print**: a separate printable layout with fixed slots (core spec, Print). The
-  slots are still unsettled.

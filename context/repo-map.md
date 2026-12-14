@@ -114,6 +114,15 @@ Two folders: `simple/` (basic invitations) and `modular/` (custom invitations). 
 - `useEditing.ts` — whether an editor's side panel is open: open on arrival where it sits beside the invitation, shut where it would cover it. The simple, modular and print editors.
 - `styles.ts`, `icons.tsx` — local to invitations.
 
+## Editor pieces — `src/components/editor/`
+
+What every editor's side panel shares: the modular Design, Content and Form tabs, the simple editor and the print panel.
+
+- `styles.ts` — the bars' classes: `BAR_SURFACE`, `SECTION_CARD`, `SECTION_REVEAL`, `SECTION_NAME`, the mark (`MARK_SLOT`, `BOX_MARK`, `BOX_MARK_STROKE`, `BOX_GAP`), a style's band (`DESIGN_BAND`, `DESIGN_BAND_BUTTON`).
+- `SectionBar.tsx` — a card's top row: its mark, its name, the arrow. `RollPanel.tsx` — `RollPanel` (rolls out what is under a bar) and `RollArrow` (its arrow, "Change" / "Close").
+- `VariantBands.tsx` — choices in bands under a bar, the current one ticked (a section's styles).
+- `PickCard.tsx` — a card whose bar rolls out a choice (the envelope's opening, print's card style). `SwitchCard.tsx` — an on/off card (print's background). `EnvelopeCard.tsx` — the Design tab's Envelope group (modular and simple editors).
+
 ## Print — `src/components/print/`
 
 - `PrintEditor.tsx` — the page shell: host action bar, panel, preview.

@@ -2,8 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { INFO_SOFT, INPUT } from "@/components/dashboard/styles";
-import { PickCard } from "@/components/modular/design/PickCard";
-import { SwitchCard } from "@/components/modular/design/SwitchCard";
+import { PickCard } from "@/components/editor/PickCard";
+import { SwitchCard } from "@/components/editor/SwitchCard";
 import { SidePanel } from "@/components/invitation/SidePanel";
 import type { PrintSettings, PrintShape } from "@/types/print";
 

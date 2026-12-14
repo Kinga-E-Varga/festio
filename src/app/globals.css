@@ -1327,6 +1327,61 @@
     box-shadow: none;
   }
 
+  /*
+   * Opened out, the two pages meet at the fold, and each one's drop shadow
+   * would fall across the other as a hard dark line, landing flat only once
+   * the cover lies down. So neither casts on the fold side (the inside page's
+   * left edge, the cover's reverse's right edge, as it is turned), and the
+   * fold is a soft shade printed into both faces near it instead: it swings
+   * with the cover from the first moment, so nothing arrives at the end.
+   */
+  .fold-page:not(.fold-flap) .leaf {
+    clip-path: inset(-24px -24px -24px 0);
+  }
+
+  .fold .leaf[data-face="back"] {
+    clip-path: inset(-24px 0 -24px -24px);
+  }
+
+  .fold-page:not(.fold-flap) .leaf::after,
+  .fold .leaf[data-face="back"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    /*
+     * The shade is the page's own colour, deepened and multiplied over it, so
+     * a tinted page darkens in its own hue instead of greying; bare paper
+     * takes a warm paper shade. It eases out from the fold, with no kink
+     * where a band could show.
+     */
+    --fold-ink: color-mix(in oklab, var(--fold-paper, #ebe8e3) 85%, black);
+    /* A crisp line right at the fold, over a soft, wide shade. */
+    --fold-line:
+      var(--fold-ink),
+      color-mix(in oklab, var(--fold-ink) 35%, transparent) 0.12%,
+      transparent 0.3%;
+    --fold-soft:
+      color-mix(in oklab, var(--fold-ink) 30%, transparent),
+      color-mix(in oklab, var(--fold-ink) 14%, transparent) 2.5%,
+      color-mix(in oklab, var(--fold-ink) 5%, transparent) 5%, transparent 8%;
+    background:
+      linear-gradient(to right, var(--fold-line)),
+      linear-gradient(to right, var(--fold-soft));
+    mix-blend-mode: multiply;
+  }
+
+  .fold .leaf[data-tint="true"] {
+    --fold-paper: var(--print-card);
+  }
+
+  /* Turned, the reverse's own right edge is the fold. */
+  .fold .leaf[data-face="back"]::after {
+    background:
+      linear-gradient(to left, var(--fold-line)),
+      linear-gradient(to left, var(--fold-soft));
+  }
+
   .fold-page {
     position: absolute;
     inset-block: 0;

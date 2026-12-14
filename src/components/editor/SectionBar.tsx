@@ -3,8 +3,8 @@ import { BOX_GAP, MARK_SLOT, SECTION_NAME } from "./styles";
 
 /**
  * A section card's top row: its mark (a switch, a lock, or a page number)
- * in the mark slot, its name, and the arrow, if any, at the far end. Shared
- * by the Design and Content tabs.
+ * in the mark slot, its name, and the arrow, if any, at the far end. Every
+ * editor panel's cards use it.
  */
 export function SectionBar({
   mark,

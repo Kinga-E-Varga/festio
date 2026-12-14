@@ -3,7 +3,7 @@
 import { type ReactNode, useState } from "react";
 import { Icon } from "@/components/icons";
 import type { IconName } from "@/types/dashboard";
-import { RollArrow } from "./RollOut";
+import { RollArrow } from "./RollPanel";
 import { SectionBar } from "./SectionBar";
 import {
   BOX_MARK,

@@ -55,7 +55,7 @@ export const PREVIEW_BOX = "block h-(--card-h)";
  * has no hover, always there, under the preview, so it covers none of it.
  */
 export const SWATCH_STRIP =
-  "z-10 flex h-6 transition-[translate] duration-300 ease-out [@media(hover:hover)]:absolute [@media(hover:hover)]:inset-x-0 [@media(hover:hover)]:bottom-0 [@media(hover:hover)]:translate-y-full group-hover:translate-y-0 group-focus-visible:translate-y-0";
+  "z-10 block h-6 bg-(image:--swatches) transition-[translate] duration-300 ease-out [@media(hover:hover)]:absolute [@media(hover:hover)]:inset-x-0 [@media(hover:hover)]:bottom-0 [@media(hover:hover)]:translate-y-full group-hover:translate-y-0 group-focus-visible:translate-y-0";
 
 /** A filter control at rest: the dropdowns' buttons, the Filters button, a chip not picked. */
 export const FILTER_OFF =
@@ -68,9 +68,6 @@ export const FILTER_SET = "border-accent-800 bg-accent-150 text-accent-900";
 export const CHIP =
   "inline-flex items-center gap-2 rounded-ui border px-3 py-1.5 field-text transition-colors";
 export const CHIP_ON = "border-accent-800 bg-accent-800 text-neutral-50";
-
-/** One colour of the bar, its colour from the caller's `--swatch`. */
-export const SWATCH_BAND = "flex-1 bg-(--swatch)";
 
 /** A colour family's swatch, its colour from the caller's `--swatch`. */
 export const SWATCH =

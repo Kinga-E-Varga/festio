@@ -14,15 +14,15 @@ import type {
   SectionSamples,
   SectionState,
 } from "@/types/modular";
-import { RollArrow } from "./RollOut";
-import { SectionBar } from "./SectionBar";
+import { RollArrow } from "@/components/editor/RollPanel";
+import { SectionBar } from "@/components/editor/SectionBar";
 import {
   BOX_MARK,
   BOX_MARK_STROKE,
   SECTION_CARD as CARD,
   SECTION_REVEAL as REVEAL,
-} from "./styles";
-import { VariantBands } from "./VariantBands";
+} from "@/components/editor/styles";
+import { VariantBands } from "@/components/editor/VariantBands";
 
 interface SectionsListProps {
   library: ModularLibrary;

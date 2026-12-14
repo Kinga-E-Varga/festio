@@ -9,7 +9,7 @@ import {
   PalettePicker,
   PatternPicker,
 } from "./LookPickers";
-import { EnvelopeCard } from "./EnvelopeCard";
+import { EnvelopeCard } from "@/components/editor/EnvelopeCard";
 import { SectionsList } from "./SectionsList";
 import { TemplatePicker } from "./TemplatePicker";
 

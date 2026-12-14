@@ -15,7 +15,7 @@ import { DateFormatSelect } from "./DateFormatSelect";
 import { TAB_LABEL, type PanelTabId } from "./PanelTabs";
 import { INPUT } from "@/components/dashboard/styles";
 import type { CardOpening } from "@/components/envelope/card";
-import { EnvelopeCard } from "@/components/modular/design/EnvelopeCard";
+import { EnvelopeCard } from "@/components/editor/EnvelopeCard";
 import { SidePanel } from "./SidePanel";
 
 /** Content and Replies each show the fields of one scope; Design has the envelope switch. */

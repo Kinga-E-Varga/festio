@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { Icon } from "@/components/icons";
-import { RollPanel } from "./RollOut";
+import { RollPanel } from "./RollPanel";
 import {
   BOX_MARK,
   BOX_MARK_STROKE,

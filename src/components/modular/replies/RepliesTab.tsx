@@ -21,7 +21,7 @@ import { newId } from "@/lib/id";
 import { inputOf } from "@/lib/questions";
 import type { Language } from "@/lib/language";
 import { resolveQuestions } from "@/lib/suggested";
-import { RollPanel } from "../design/RollOut";
+import { RollPanel } from "@/components/editor/RollPanel";
 import { QuestionForm } from "./QuestionForm";
 import { QuestionList } from "./QuestionList";
 import {
@@ -29,7 +29,7 @@ import {
   BOX_MARK_STROKE,
   MARK_SLOT,
   SECTION_NAME,
-} from "../design/styles";
+} from "@/components/editor/styles";
 import { QUESTION_ROW, SUGGESTION_CHIP } from "./styles";
 
 interface RepliesTabProps {

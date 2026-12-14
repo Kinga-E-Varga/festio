@@ -1,5 +1,5 @@
 import { BUTTON } from "@/components/dashboard/styles";
-import { BAR_SURFACE, BOX_GAP } from "../design/styles";
+import { BAR_SURFACE, BOX_GAP } from "@/components/editor/styles";
 
 /**
  * A question's bar in the Form tab: a section card's surface and height,

@@ -21,14 +21,14 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import type { Question } from "@/db/schemas/event";
-import { RollArrow, RollPanel } from "../design/RollOut";
+import { RollArrow, RollPanel } from "@/components/editor/RollPanel";
 import {
   BOX_MARK,
   BOX_MARK_STROKE,
   MARK_SLOT,
   SECTION_NAME,
   SECTION_REVEAL,
-} from "../design/styles";
+} from "@/components/editor/styles";
 import { QUESTION_ROW } from "./styles";
 
 interface QuestionListProps {

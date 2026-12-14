@@ -1,7 +1,7 @@
 # Template gallery
 
 The page where a visitor picks a template. It's step 1 of event making
-(`context/features/event-making.md`), but a feature of its own, built first.
+(`context/features/pending/event-making.md`), but a feature of its own, built first.
 
 ## Goal
 
