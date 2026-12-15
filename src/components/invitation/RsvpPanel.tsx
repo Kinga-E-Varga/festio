@@ -199,7 +199,7 @@ function Shell({
        * visible above the bar — not the full viewport the fixed panel floats
        * over. Above the breakpoint the panel is back in flow and this goes.
        */}
-      <div className="invite:hidden h-[70px] shrink-0" />
+      <div className="invite:hidden h-reply-peek shrink-0" />
 
       <aside className={`reply ${PANEL}`} data-open={open} inert={inert}>
         <div className="edge" data-axis="reply" data-shape={edge} />

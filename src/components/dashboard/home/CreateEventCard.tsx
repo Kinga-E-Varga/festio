@@ -5,14 +5,14 @@ import { Link } from "@/i18n/navigation";
 
 /**
  * Home's first box, the one thing a host starts from: the whole box is the
- * link to the template gallery, in the accent colour, like the picker's New event.
+ * link to Create, in the accent colour, like the picker's New event.
  */
 export function CreateEventCard() {
   const t = useTranslations("Dashboard");
 
   return (
     <Link
-      href="/templates"
+      href="/create"
       className={`flex items-center gap-6 rounded-ui bg-accent-800 text-left text-accent-50 transition-colors hover:bg-accent-900 ${BOX_PAD}`}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-1.5">

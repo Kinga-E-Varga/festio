@@ -28,6 +28,7 @@ const TONE_ORDER: Record<NoticeTone, number> = {
   deadline: 1,
   deletion: 1,
   hidden: 2,
+  setup: 3,
 };
 
 /** Where each notice takes the host, by key. One without a page yet has none. */
@@ -37,6 +38,8 @@ const NOTICE_HREF: Partial<Record<string, (eventId: string) => string>> = {
   repliesClosing: (eventId) => eventPath(eventId, "guests"),
   repliesClosed: (eventId) => eventPath(eventId, "guests"),
   hidden: (eventId) => eventPath(eventId, "details"),
+  setupGuests: (eventId) => eventPath(eventId, "guests"),
+  setupClose: (eventId) => eventPath(eventId, "details"),
 };
 
 /** A notice's page — the same from the card, the rail and the event's to-dos. */
@@ -136,6 +139,25 @@ function eventNotices(
       key: "hidden",
       tone: "hidden",
     });
+  }
+  /* Setup the host can still do while it is Hidden: only on the Overview. */
+  if (overview && event.visibility === "hidden") {
+    if (!event.preloaded) {
+      notices.push({
+        ...base,
+        id: `setup-guests-${event.id}`,
+        key: "setupGuests",
+        tone: "setup",
+      });
+    }
+    if (!event.repliesCloseAt) {
+      notices.push({
+        ...base,
+        id: `setup-close-${event.id}`,
+        key: "setupClose",
+        tone: "setup",
+      });
+    }
   }
   /* Over, with its data not yet deleted: the last chance to export it. */
   if (past && !event.dataDeleted) {

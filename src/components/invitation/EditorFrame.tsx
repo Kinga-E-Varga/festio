@@ -19,6 +19,8 @@ export type EditorAction =
       /** Unsaved changes; Save is off without them. */
       dirty: boolean;
       onSave: () => void;
+      /** In place of "Save": a draft's Continue. */
+      label?: string;
     }
   | { kind: "export"; onExport: () => void };
 
@@ -80,6 +82,8 @@ interface EditorStripProps<Id extends string> {
   onClose: () => void;
   action: EditorAction;
   backTo?: string;
+  /** What Quit says, where it goes elsewhere than out of the editor: a draft's goes to the gallery. */
+  backLabel?: string;
 }
 
 /**
@@ -103,6 +107,7 @@ function EditorStrip<Id extends string>({
   onClose,
   action,
   backTo,
+  backLabel,
 }: EditorStripProps<Id>) {
   const t = useTranslations("HostEditor");
   const router = useRouter();
@@ -110,10 +115,11 @@ function EditorStrip<Id extends string>({
   /* An event's editor goes to that event's Overview; the template preview, back where the host came from. */
   const quit = backTo ? () => router.push(backTo) : leave;
   const save = action.kind === "save";
-  const label = t(action.kind);
+  const label = (save && action.label) || t(action.kind);
+  const quitLabel = backLabel ?? t("quit");
 
   return (
-    <div className="relative z-50 flex shrink-0 items-center border-neutral-300 bg-neutral-125 font-sans max-invite:order-first max-invite:h-topbar max-invite:justify-between max-invite:border-b max-invite:px-2 invite:h-full invite:w-[72px] invite:flex-col invite:border-l invite:pt-chrome-top invite:pb-chrome-top">
+    <div className="relative z-50 flex shrink-0 items-center border-neutral-300 bg-neutral-125 font-sans max-invite:order-first max-invite:h-topbar max-invite:justify-between max-invite:border-b max-invite:px-2 invite:h-full invite:w-strip invite:flex-col invite:border-l invite:pt-chrome-top invite:pb-chrome-top">
       <div className="flex items-center max-invite:flex-1 max-invite:justify-evenly invite:flex-col invite:gap-5">
         {views.map((each) => {
           const current = open && view === each.id;
@@ -155,20 +161,27 @@ function EditorStrip<Id extends string>({
         {/*
          * Its circle where the dashboard strip's Quit dashboard sits: 12px
          * under the rule, no label, but its name in a tip on hover, as there.
-         * As wide as its circle there, so the tip starts beside it; none in
-         * the top bar, where Quit is at the window's left edge.
+         * As wide as its circle there, so the tip starts beside it. In the
+         * top bar, at the window's left edge, no tip but its label under it
+         * like the other buttons, on one line.
          */}
         <div className={`mb-3 ${DIVIDER}`} />
         <button
           type="button"
           data-leaves
           onClick={quit}
-          aria-label={t("quit")}
-          data-tip={t("quit")}
-          className={`${STRIP_ITEM} invite:w-auto invite:icon-tip`}
+          aria-label={quitLabel}
+          data-tip={quitLabel}
+          className={`${STRIP_ITEM} max-invite:w-auto max-invite:min-w-16 max-invite:px-1 invite:w-auto invite:icon-tip`}
         >
           <span className={STRIP_CIRCLE}>
             <Icon name="quit" {...ITEM_ICON} />
+          </span>
+          <span
+            aria-hidden="true"
+            className={`${STRIP_LABEL} whitespace-nowrap invite:hidden`}
+          >
+            {quitLabel}
           </span>
         </button>
       </div>

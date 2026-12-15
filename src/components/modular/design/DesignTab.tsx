@@ -23,6 +23,8 @@ interface DesignTabProps {
   /** `show`: a section to bring into view once the change is drawn. */
   onChange: (next: ModularState, show?: string) => void;
   onTemplate: (id: string) => void;
+  /** On an event being made: the gallery, for every template. */
+  moreTemplates?: string;
   /** The Design tab's one section with its styles out. */
   openStyles: string | null;
   onOpenStyles: (id: string | null) => void;
@@ -41,6 +43,7 @@ export function DesignTab({
   language,
   onChange,
   onTemplate,
+  moreTemplates,
   openStyles,
   onOpenStyles,
   onStylePicked,
@@ -48,11 +51,11 @@ export function DesignTab({
   return (
     <div className="flex flex-col">
       <TemplatePicker
-        templates={library.templates}
-        palettes={library.palettes}
-        fontPairs={library.fontPairs}
+        library={library}
+        language={language}
         current={templateId}
         onPick={onTemplate}
+        moreTemplates={moreTemplates}
       />
       <PalettePicker
         palettes={library.palettes}

@@ -1,10 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { saveEventSettings } from "@/actions/event";
-import { checkSlug } from "@/actions/slug";
 import { EXPECTED_GUESTS_MAX } from "@/lib/config";
 import {
   dateLocked,
@@ -17,15 +16,9 @@ import {
 import { PASSWORD_PATTERN, TITLE_MIN } from "@/db/limits";
 import { orFailed } from "@/lib/action";
 import type { Language } from "@/lib/language";
-import {
-  isReservedSlug,
-  isValidSlug,
-  normalizeSlug,
-  SLUG_MAX,
-  SLUG_MIN,
-  slugSuggestions,
-} from "@/lib/slug";
-import type { DashboardEvent, EventKind, Visibility } from "@/types/dashboard";
+import { normalizeSlug } from "@/lib/slug";
+import type { DashboardEvent, Visibility } from "@/types/dashboard";
+import { useSlugCheck } from "./useSlugCheck";
 
 /**
  * A change a guest already holding the link would notice. Each one raises a
@@ -56,7 +49,6 @@ const NONE_ACKNOWLEDGED: Record<WarningId, boolean> = {
 
 interface EventFieldValues {
   title: string;
-  kind: EventKind;
   /** The invitation's own language, never the language the host reads Festio in. */
   language: Language;
   date: string;
@@ -68,16 +60,6 @@ interface EventFieldValues {
   expected: string;
   preloaded: boolean;
 }
-
-/** The server's answer for one typed link. */
-interface SlugAnswer {
-  slug: string;
-  free: boolean;
-  suggestions: string[];
-}
-
-/** How long typing has to pause before a link is checked with the server. */
-const SLUG_CHECK_DELAY = 300;
 
 export function useEventForm(event: DashboardEvent) {
   const t = useTranslations("EventEditor");
@@ -94,7 +76,6 @@ export function useEventForm(event: DashboardEvent) {
     useForm<EventFieldValues>({
       defaultValues: {
         title: event.title,
-        kind: event.kind,
         language: original.language,
         date: event.date,
         closeEarly: Boolean(event.repliesCloseAt),
@@ -108,7 +89,6 @@ export function useEventForm(event: DashboardEvent) {
     });
 
   const title = useWatch({ control, name: "title" });
-  const kind = useWatch({ control, name: "kind" });
   const language = useWatch({ control, name: "language" });
   const date = useWatch({ control, name: "date" });
   const closeEarly = useWatch({ control, name: "closeEarly" });
@@ -124,8 +104,6 @@ export function useEventForm(event: DashboardEvent) {
   /* The card's version this form last read or saved; the server checks it. */
   const [version, setVersion] = useState(event.version);
   const [saving, setSaving] = useState(false);
-  /* The last link the server checked; links are unique across Festio, so only it knows. */
-  const [slugAnswer, setSlugAnswer] = useState<SlugAnswer | null>(null);
 
   /** From the event day on, the date stays put; the rest stays editable. */
   const lockDate = dateLocked(event);
@@ -207,7 +185,9 @@ export function useEventForm(event: DashboardEvent) {
     titleError = t("titleTooShort", { min: TITLE_MIN });
   }
 
-  const expectedValue = Number.parseInt(expected, 10) || 0;
+  /* The field's number as typed (`1e2` is 100); not a whole one counts as empty. */
+  const typed = Number(expected);
+  const expectedValue = Number.isInteger(typed) ? typed : 0;
   let expectedError: ExpectedError | null = null;
   if (expectedValue < 1) {
     expectedError = "required";
@@ -222,52 +202,12 @@ export function useEventForm(event: DashboardEvent) {
     expectedError = "tooLow";
   }
 
-  /* Only a new, well-formed link is worth asking about. */
-  const checkLink = cleanSlug !== original.slug && isValidSlug(cleanSlug);
-
-  useEffect(() => {
-    if (!checkLink) return;
-    /* An answer that comes back after the host typed on is dropped. */
-    let current = true;
-    const timer = setTimeout(async () => {
-      try {
-        const result = await checkSlug(event.id, cleanSlug);
-        if (current && result.success) {
-          setSlugAnswer({ slug: cleanSlug, ...result.data });
-        }
-      } catch {
-        /* Offline: no hint, the save still checks. */
-      }
-    }, SLUG_CHECK_DELAY);
-    return () => {
-      current = false;
-      clearTimeout(timer);
-    };
-  }, [checkLink, cleanSlug, event.id]);
-
-  const taken =
-    checkLink && slugAnswer?.slug === cleanSlug && !slugAnswer.free
-      ? slugAnswer
-      : null;
-
-  let slugError: string | null = null;
-  if (cleanSlug.length < SLUG_MIN) {
-    slugError = t("slugTooShort", { min: SLUG_MIN });
-  } else if (cleanSlug.length > SLUG_MAX) {
-    slugError = t("slugTooLong", { max: SLUG_MAX });
-  } else if (cleanSlug !== original.slug && isReservedSlug(cleanSlug)) {
-    /* A name reserved later never stops an event that already has it. */
-    slugError = t("slugReserved");
-  } else if (taken) {
-    slugError = t("slugTaken");
-  }
-  let slugOptions: string[] = [];
-  if (taken) {
-    slugOptions = taken.suggestions;
-  } else if (slugError && cleanSlug.length >= SLUG_MIN) {
-    /* A reserved name: these are unchecked, so the save may still find one taken. */
-    slugOptions = slugSuggestions(cleanSlug, effectiveDate.slice(0, 4));
-  }
+  const { slugError, slugOptions } = useSlugCheck(
+    event.id,
+    cleanSlug,
+    original.slug,
+    effectiveDate.slice(0, 4),
+  );
 
   /* Only Protected shows the field, so only Protected can show its error. */
   let passwordError: string | null = null;
@@ -301,14 +241,13 @@ export function useEventForm(event: DashboardEvent) {
     const result = await orFailed(
       saveEventSettings(event.id, {
         title: values.title,
-        kind: values.kind,
         language: values.language,
         date: values.date,
         repliesCloseAt: (values.closeEarly && values.closeAt) || undefined,
         slug: normalizeSlug(values.slug),
         visibility: values.visibility,
         password: values.password || undefined,
-        expectedGuests: Number.parseInt(values.expected, 10),
+        expectedGuests: Number(values.expected),
         preloaded: values.preloaded,
         version,
       }),
@@ -332,7 +271,6 @@ export function useEventForm(event: DashboardEvent) {
     dateLocked: lockDate,
     values: {
       title,
-      kind,
       language,
       date,
       closeEarly,
@@ -345,7 +283,6 @@ export function useEventForm(event: DashboardEvent) {
     },
     set: {
       title: edit("title"),
-      kind: edit("kind"),
       language: (value: Language) => {
         edit("language")(value);
         if (value === original.language) acknowledge("language", false);

@@ -10,25 +10,36 @@ import { UploadRefused, uploadPhoto } from "./upload-photos";
  * The photos a host picked in the editor and hasn't saved: each shrunk and
  * kept in the browser as a `blob:` URL until Save uploads the ones the card
  * uses. `state` is the editor's, `saved` what Save last kept, `preview` the
- * state the invitation draws (it may lag behind `state`).
+ * state the invitation draws (it may lag behind `state`). `initial` (a
+ * draft's photos, by their fresh `blob:` URLs) are tries from the start.
  */
 export function usePhotoTries(
   state: ModularState,
   saved: ModularState,
   preview: ModularState,
+  initial?: ReadonlyMap<string, Blob>,
 ) {
-  const [tries, setTries] = useState<ReadonlyMap<string, Blob>>(new Map());
+  const [tries, setTries] = useState<ReadonlyMap<string, Blob>>(
+    () => initial ?? new Map(),
+  );
   /* Every URL still made, so leaving the editor revokes them. */
-  const made = useRef(new Set<string>());
+  const made = useRef(new Set<string>(initial?.keys()));
   /* Tries dropped but not revoked yet: the preview may still draw one. */
   const dropped = useRef(new Set<string>());
+  /* Mounted: a remount straight after the cleanup (Strict Mode, Fast Refresh) keeps the URLs. */
+  const mounted = useRef(false);
 
   useEffect(() => {
     const urls = made.current;
-    /* Dev only: a Fast Refresh runs this too, revoking tries still in use. */
+    mounted.current = true;
     return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
-      urls.clear();
+      mounted.current = false;
+      /* Revoked only if the editor really left: a draft's photos are made before it mounts. */
+      window.setTimeout(() => {
+        if (mounted.current) return;
+        urls.forEach((url) => URL.revokeObjectURL(url));
+        urls.clear();
+      });
     };
   }, []);
 
@@ -110,5 +121,5 @@ export function usePhotoTries(
     return next;
   }
 
-  return { add, mine, remove, prepare, settle };
+  return { tries, add, mine, remove, prepare, settle };
 }

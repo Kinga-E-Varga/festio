@@ -185,10 +185,17 @@
     "nextPage": "Pagina următoare"
   },
   "Rail": {
-    "cartEmpty": "Invitațiile începute, dar încă nesalvate, te așteaptă aici.",
+    "cartEmpty": "Evenimentele gata de finalizare așteaptă aici.",
+    "cartRemove": "Elimină",
+    "cartRemoveTitle": "Elimini această ciornă?",
+    "cartRemoveHint": "Se șterge din acest browser și nu mai poate fi recuperată.",
+    "cartKeep": "Păstrează",
+    "cartRemoveConfirm": "Elimină ciorna",
     "noReplies": "Niciun răspuns încă.",
     "repliesLoading": "Se încarcă ultimele răspunsuri…",
-    "repliesFailed": "Ultimele răspunsuri nu s-au putut încărca. Închide panoul și deschide-l din nou ca să încerci iar."
+    "repliesFailed": "Ultimele răspunsuri nu s-au putut încărca. Închide panoul și deschide-l din nou ca să încerci iar.",
+    "cartCheckout": "Finalizează",
+    "cartRemoveMadeHint": "Iese din coș și din acest browser. Evenimentul a fost deja creat și rămâne în panoul tău: șterge-l de acolo dacă nu ai nevoie de el."
   },
   "Event": {
     "reportFlood": "Raportează răspunsuri suspecte",
@@ -244,6 +251,8 @@
     "seeGuestList": "Vezi lista de invitați"
   },
   "Packages": {
+    "tag": "Pachetul {name}",
+    "amount": "{amount} RON",
     "price": "{amount, plural, =0 {Gratuit} other {# RON}}",
     "free": {
       "name": "Gratuit",
@@ -275,6 +284,9 @@
     "repliesClosingBody": "Formularul de răspuns se închide pe {date}, {custom, select, yes {la ora pe care ai ales-o} other {cu o zi înainte de eveniment}}.",
     "repliesClosedBody": "Formularul de răspuns s-a închis pe {date}. Poți adăuga în continuare în lista de invitați răspunsurile primite la telefon.",
     "hiddenBody": "E setată ca Ascunsă: nimeni n-o poate deschide, nici măcar un invitat care are linkul.",
+    "setupGuestsBody": "Adaugă numele celor invitați și răspunsurile vor fi potrivite cu ele.",
+    "setupCloseBody": "Până alegi, formularul de răspuns se închide cu o zi înainte de eveniment.",
+    "created": "Evenimentul tău e gata. Termină configurarea mai jos.",
     "deletingBody": "Invitația și toate răspunsurile se șterg pe {date}. Exportă-le înainte dacă vrei să le păstrezi.",
     "attentionBody": "Nume necunoscute sau repetate. Rezolvă-le în partea de sus a paginii Invitați.",
     "pausedBody": "Au venit mult mai multe răspunsuri decât numărul de invitați, așa că formularul e în pauză. Sunt invitați reali? Mărește numărul. Dacă nu, raportează."
@@ -283,7 +295,6 @@
     "leaveUnsaved": "Ai modificări nesalvate. Pleci oricum?",
     "eventName": "Nume eveniment",
     "eventNameHint": "Singurul loc în care o vede un invitat este titlul filei din browser.",
-    "occasion": "Ocazie",
     "language": "Limba invitației",
     "languageHint": "Limba afișată în formularul de răspuns de pe invitație. Nu are legătură cu limba în care folosești tu Festio.",
     "date": "Data",
@@ -382,7 +393,6 @@
     "package": "Pachet",
     "titleRequired": "Dă un nume evenimentului.",
     "titleTooShort": "Folosește cel puțin {min} caractere.",
-    "occasionHint": "Ajută Festio să îți sugereze șabloanele potrivite evenimentului tău.",
     "closeDefaultChoice": "Cu o zi înainte de eveniment",
     "closeEarlyChoice": "Mai devreme",
     "listSwitch": "Verifică răspunsurile după o listă de invitați",
@@ -452,7 +462,8 @@
     "openings": {
       "rise": "Se ridică",
       "slide": "Alunecă afară"
-    }
+    },
+    "moreTemplates": "Mai multe șabloane"
   },
   "ContentTab": {
     "open": "Editează {section}",
@@ -624,6 +635,16 @@
       "task": "Fă invitația publică",
       "why": "E setată ca Ascunsă, așa că nimeni n-o poate deschide încă."
     },
+    "setupGuests": {
+      "action": "Deschide lista de invitați",
+      "task": "Adaugă lista de invitați (opțional)",
+      "why": "Adaugă numele celor invitați și răspunsurile vor fi potrivite cu ele."
+    },
+    "setupClose": {
+      "action": "Deschide setările evenimentului",
+      "task": "Alege când se închid răspunsurile",
+      "why": "Până alegi, formularul de răspuns se închide cu o zi înainte de eveniment."
+    },
     "deleting": {
       "action": "Exportă toate datele",
       "task": "Exportă datele evenimentului",
@@ -659,7 +680,9 @@
     "contact": "Contact · Festio",
     "settings": "Setările contului · Festio",
     "gallery": "Invitații · Festio",
-    "pricing": "Prețuri · Festio"
+    "pricing": "Prețuri · Festio",
+    "create": "Creează evenimentul · Festio",
+    "checkout": "Finalizare comandă · Festio"
   },
   "Settings": {
     "pageTitle": "Setările contului",
@@ -857,7 +880,10 @@
     "full": "Evenimentul a atins limita de răspunsuri. Verifică dacă sunt răspunsuri false sau mărește numărul de invitați în Setările evenimentului (până la {max}; pentru mai mult, contactează-ne).",
     "tooMany": "Prea multe salvări într-un timp scurt. Te rugăm să încerci din nou în câteva minute.",
     "activeEvents": "Anulează mai întâi evenimentele viitoare sau așteaptă până după ce au trecut.",
-    "unfinished": "Nu am putut termina ștergerea contului. Se va termina singură în cel mult o zi, sau conectează-te din nou ca să se termine acum."
+    "unfinished": "Nu am putut termina ștergerea contului. Se va termina singură în cel mult o zi, sau conectează-te din nou ca să se termine acum.",
+    "freeUsed": "Ai folosit deja evenimentul gratuit din acest an.",
+    "paymentsSoon": "Invitațiile cu plată vor fi disponibile în curând.",
+    "datePast": "Data evenimentului trebuie să fie după ziua de azi."
   },
   "VerifyEmail": {
     "banner": "Verifică-ți căsuța de email ca să-ți confirmi adresa.",
@@ -933,5 +959,76 @@
       "botanical": "Botanic",
       "bold": "Îndrăzneț"
     }
+  },
+  "Create": {
+    "noStorage": "Ciornele nu pot fi păstrate în acest browser, așa că termină dintr-o dată sau folosește alt browser.",
+    "useTemplate": "Folosește acest șablon",
+    "back": "Înapoi",
+    "backToGallery": "Înapoi la invitații",
+    "phoneView": "Mobil",
+    "desktopView": "Desktop",
+    "draftSaveFailed": "Modificările tale nu au putut fi păstrate pe acest dispozitiv. Încearcă din nou.",
+    "title": "Creează evenimentul",
+    "stepWhen": "Data și limba",
+    "stepInvitation": "Invitația",
+    "stepDetails": "Nume, link și invitați",
+    "stepCheckout": "Finalizare",
+    "stepSetup": "Ultimii pași",
+    "laterInvitation": "Alege un design și fă-l al tău.",
+    "laterDetails": "Dă un nume evenimentului, alege linkul și spune câți invitați ai.",
+    "laterCheckout": "Evenimentul tău așteaptă în coș, gata de finalizare.",
+    "laterSetup": "Alege cine îl poate vedea, adaugă lista de invitați, stabilește când se închid răspunsurile.",
+    "change": "Schimbă",
+    "continue": "Continuă",
+    "date": "Data evenimentului",
+    "dateHint": "Apare pe invitație. O poți schimba mai târziu din Setările evenimentului.",
+    "dateInvalid": "Alege o dată de după azi.",
+    "invitationHint": "Invitația pe care o alegi stabilește pachetul evenimentului.",
+    "chooseInvitation": "Alege o invitație",
+    "editInvitation": "Editează invitația",
+    "includesTitle": "Pachetul include:",
+    "everyPackage": "Fiecare pachet include",
+    "chooseAnother": "Alege alta",
+    "templateGone": "Această invitație nu mai este disponibilă.",
+    "includes": {
+      "templates": {
+        "free": "O invitație card gratuită",
+        "standard": "Orice invitație card",
+        "custom": "Orice invitație, card sau site"
+      },
+      "design": "Personalizezi secțiunile, paleta, fonturile și fotografiile",
+      "questions": "Întrebările tale în formular și lista de invitați",
+      "seating": "Plan de așezare la mese",
+      "print": "Invitație de descărcat pentru tipar"
+    },
+    "signInFirst": "Intră în cont sau creează unul ca să alegi linkul evenimentului. Ciorna rămâne neschimbată.",
+    "titleHint": "ex. Nunta Anei și a lui Mihai",
+    "linkHint": "Oaspeții deschid invitația la această adresă. Oricine are linkul o poate găsi, așa că pentru intimitate alege mai târziu Protejat.",
+    "guestsCount": "{count, plural, one {# invitat} few {# invitați} other {# de invitați}}",
+    "total": "Total:",
+    "freeNote": "Folosești evenimentul gratuit pentru {year}. Următorul gratuit vine pe {date}.",
+    "termsTick": "Accept <link>Termenii</link>.",
+    "useFree": "Folosește evenimentul gratuit",
+    "finishSaving": "Finalizează salvarea",
+    "saving": "Se salvează evenimentul…",
+    "paySoonTitle": "Plățile vin în curând",
+    "paySoonBody": "Invitațiile plătite nu sunt disponibile încă. Evenimentele rămân în coș în acest browser, ca să revii la ele.",
+    "close": "Închide",
+    "draftGone": "Această ciornă nu mai este în acest browser. Poți începe una nouă mai jos.",
+    "inCart": "Evenimentul tău este în coș.",
+    "goToCheckout": "Mergi la finalizare",
+    "createAnother": "Creează alt eveniment",
+    "standardInstead": "Ai deja un eveniment Free în coș, așa că acesta va fi Standard: {price}, cu plan de așezare inclus.",
+    "standardFreeUsed": "Ai folosit deja evenimentul gratuit din acest an, așa că acesta va fi Standard: {price}, cu plan de așezare inclus. Următorul gratuit vine pe {date}.",
+    "checkoutTitle": "Finalizare comandă",
+    "checkoutEmpty": "Coșul tău este gol. Evenimentele ajung aici după ce le completezi detaliile.",
+    "checkoutSignIn": "Conectează-te pentru a finaliza. Coșul rămâne așa cum este.",
+    "payTotal": "Plătește {price}",
+    "languageHint": "Ce citesc invitații tăi: textele invitației și formularul de răspuns. O poți schimba mai târziu din Setările evenimentului.",
+    "cartTotal": "Total coș ({count, plural, one {# eveniment} few {# evenimente} other {# de evenimente}})",
+    "invitationKind": "{kind, select, simple {Invitație card} other {Invitație site}}",
+    "freeInCart": "Folosit deja de alt eveniment din coș. O invitație gratuită aici va fi Standard: {price}.",
+    "freeUsed": "Folosit deja anul acesta. O invitație gratuită aici va fi Standard: {price}. Următorul gratuit vine pe {date}.",
+    "datePassedPick": "Data acestui eveniment a trecut. Alege una nouă."
   }
 }

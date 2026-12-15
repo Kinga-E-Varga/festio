@@ -16,7 +16,7 @@ import {
 } from "@/components/dashboard/styles";
 import { Link, usePathname } from "@/i18n/navigation";
 import { NAV_KINDS, kindHref, type GalleryKind } from "@/lib/gallery";
-import { BAR_LINK } from "./styles";
+import { BAR_LINK } from "@/components/dashboard/styles";
 
 /** The nav's pages after Invitations, in order. */
 const PAGES = [

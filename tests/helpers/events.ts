@@ -43,7 +43,6 @@ export async function createEvent(
   const doc = eventSchema.parse({
     hostId: TEST_HOST,
     title: "Test event",
-    kind: "wedding",
     language: "en",
     date: "2030-06-15",
     timeZone: "Europe/Bucharest",

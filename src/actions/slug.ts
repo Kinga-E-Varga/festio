@@ -17,22 +17,26 @@ const OFFERED = 3;
 /**
  * Whether a link is free for this event, and when it isn't, a few free ones
  * to pick instead. Only a hint for the form: the save claims the link for real.
+ * `eventId` null is an event not made yet: no own link to ignore, and the
+ * suggestions' year is `year` (the typed date's), else this year.
  */
 export async function checkSlug(
-  eventId: string,
+  eventId: string | null,
   slug: string,
+  year?: string,
 ): Promise<ActionResult<{ free: boolean; suggestions: string[] }, SaveError>> {
   return hostSave(
     z.string(),
     slug,
     async (hostId, typed) => {
-      const event = await readOwnEvent(hostId, eventId);
+      const event = eventId ? await readOwnEvent(hostId, eventId) : null;
       const parsed = slugSchema.safeParse(typed);
       if (!parsed.success || isReservedSlug(parsed.data)) {
         return { free: false, suggestions: [] };
       }
 
-      const claim = { eventId, hostId, now: new Date() };
+      /* "" never matches a real event, so any link on a card counts as taken. */
+      const claim = { eventId: eventId ?? "", hostId, now: new Date() };
       const read = (path: string) => db.doc(path).get();
       const found = await readSlug(read, parsed.data);
       if (found && slugFree(found.card, found.hostId, claim)) {
@@ -42,7 +46,7 @@ export async function checkSlug(
       /* Plenty of candidates, read at once, so a few free ones are left over. */
       const candidates = slugSuggestions(
         parsed.data,
-        event.date.slice(0, 4),
+        event?.date.slice(0, 4) ?? year ?? String(new Date().getFullYear()),
         9,
       );
       const snaps = candidates.length
@@ -61,7 +65,11 @@ export async function checkSlug(
       }
       return { free: false, suggestions };
     },
-    /* Asked while the host types: a lookup, not one of their saves. */
-    { refresh: false, limit: false },
+    /*
+     * An event's own link: a lookup, not one of their saves. A new event's
+     * (/create's details step, any signed-in account) counts as a save, so
+     * it can't be asked without end; typing's debounce keeps it far below.
+     */
+    { refresh: false, limit: eventId ? false : "save" },
   );
 }

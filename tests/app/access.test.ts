@@ -160,6 +160,14 @@ test("the latest replies come only when asked, and only the host's own", async (
   expect(mentions(signedOut.body, NEWEST_GUEST)).toBe(false);
 });
 
+test("creating an event signed out goes to sign-in", async () => {
+  const signedOut = await action("src/actions/new-event.ts", "createEvent", {
+    path: "/checkout",
+    args: [{}],
+  });
+  expect(signedOut.redirect).toContain("/sign-in");
+});
+
 /**
  * Runs a check on the cached event with a template, then puts its cards back
  * as seeded: the event, its link, no invitation and no other link.

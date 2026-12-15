@@ -185,10 +185,17 @@
     "nextPage": "Next page"
   },
   "Rail": {
-    "cartEmpty": "Invitations you start but haven't saved yet wait here.",
+    "cartEmpty": "Events ready to check out wait here.",
+    "cartRemove": "Remove",
+    "cartRemoveTitle": "Remove this draft?",
+    "cartRemoveHint": "It's deleted from this browser and can't be brought back.",
+    "cartKeep": "Keep it",
+    "cartRemoveConfirm": "Remove draft",
     "noReplies": "No replies yet.",
     "repliesLoading": "Loading the latest replies…",
-    "repliesFailed": "The latest replies couldn't be loaded. Close this panel and open it again to retry."
+    "repliesFailed": "The latest replies couldn't be loaded. Close this panel and open it again to retry.",
+    "cartCheckout": "Checkout",
+    "cartRemoveMadeHint": "It leaves your cart and this browser. The event was already made and stays on your dashboard: delete it there if you don't need it."
   },
   "Event": {
     "reportFlood": "Report issue",
@@ -244,6 +251,8 @@
     "seeGuestList": "See the guest list"
   },
   "Packages": {
+    "tag": "{name} package",
+    "amount": "{amount} RON",
     "price": "{amount, plural, =0 {Free} other {# RON}}",
     "free": {
       "name": "Free",
@@ -275,6 +284,9 @@
     "repliesClosingBody": "The reply form closes on {date}, {custom, select, yes {the time you set} other {the day before the event}}.",
     "repliesClosedBody": "The reply form closed on {date}. You can still add replies that reach you in any other way.",
     "hiddenBody": "It's set to Hidden: nobody can open it, not even a guest with the link.",
+    "setupGuestsBody": "Add the names you invite and replies are matched to them.",
+    "setupCloseBody": "Until you choose, the reply form closes the day before the event.",
+    "created": "Your event is ready. Finish setting it up below.",
     "deletingBody": "The invitation and every reply are deleted on {date}. Export them first if you want to keep them.",
     "attentionBody": "Unknown or repeated names. Sort them out at the top of Guests.",
     "pausedBody": "Far more replies than guests invited, so the form is paused. Real guests? Raise the number. If not, report it."
@@ -283,7 +295,6 @@
     "leaveUnsaved": "You have unsaved changes. Leave anyway?",
     "eventName": "Event name",
     "eventNameHint": "The only place a guest meets it is the browser tab title.",
-    "occasion": "Occasion",
     "language": "Invitation language",
     "languageHint": "What your guests read — the reply form, Festio's own wording, and the date. It has nothing to do with the language you read Festio in.",
     "date": "Date",
@@ -382,7 +393,6 @@
     "package": "Package",
     "titleRequired": "Give your event a name.",
     "titleTooShort": "Use at least {min} characters.",
-    "occasionHint": "Helps Festio suggest the templates that suit your event.",
     "closeDefaultChoice": "The day before the event",
     "closeEarlyChoice": "Earlier",
     "listSwitch": "Match replies against an invite list",
@@ -452,7 +462,8 @@
     "openings": {
       "rise": "Rises",
       "slide": "Slides out"
-    }
+    },
+    "moreTemplates": "More templates"
   },
   "ContentTab": {
     "open": "Edit {section}",
@@ -624,6 +635,16 @@
       "task": "Make your invitation public",
       "why": "It's set to Hidden, so nobody can open it yet."
     },
+    "setupGuests": {
+      "action": "Open guest list",
+      "task": "Add your guest list (optional)",
+      "why": "Add the names you invite and replies are matched to them."
+    },
+    "setupClose": {
+      "action": "Open event settings",
+      "task": "Choose when replies close",
+      "why": "Until you choose, the reply form closes the day before the event."
+    },
     "deleting": {
       "action": "Export all event data",
       "task": "Export your event data",
@@ -659,7 +680,9 @@
     "contact": "Contact · Festio",
     "settings": "Account settings · Festio",
     "gallery": "Invitations · Festio",
-    "pricing": "Pricing · Festio"
+    "pricing": "Pricing · Festio",
+    "create": "Create your event · Festio",
+    "checkout": "Checkout · Festio"
   },
   "Settings": {
     "pageTitle": "Account settings",
@@ -857,7 +880,10 @@
     "full": "This event has reached its reply limit. Check for fake replies, or raise Guests invited in Event settings (up to {max}; for more, contact us).",
     "tooMany": "Too many saves in a short time. Please try again in a few minutes.",
     "activeEvents": "Cancel your upcoming events first, or wait until they have passed.",
-    "unfinished": "We couldn't finish deleting your account. It will finish on its own within a day, or sign in again to finish it now."
+    "unfinished": "We couldn't finish deleting your account. It will finish on its own within a day, or sign in again to finish it now.",
+    "freeUsed": "You've already used this year's free event.",
+    "paymentsSoon": "Paid invitations are coming soon.",
+    "datePast": "The event's date has to be after today."
   },
   "VerifyEmail": {
     "banner": "Check your inbox to confirm your email.",
@@ -933,5 +959,76 @@
       "botanical": "Botanical",
       "bold": "Bold"
     }
+  },
+  "Create": {
+    "noStorage": "Drafts can't be kept in this browser, so finish in one go or use another browser.",
+    "useTemplate": "Use this template",
+    "back": "Back",
+    "backToGallery": "Back to invitations",
+    "phoneView": "Mobile",
+    "desktopView": "Desktop",
+    "draftSaveFailed": "Your changes couldn't be kept on this device. Try again.",
+    "title": "Create your event",
+    "stepWhen": "Date & language",
+    "stepInvitation": "Invitation",
+    "stepDetails": "Name, link & guests",
+    "stepCheckout": "Checkout",
+    "stepSetup": "Finish setup",
+    "laterInvitation": "Pick a design and make it your own.",
+    "laterDetails": "Name your event, choose its link and say how many guests you invite.",
+    "laterCheckout": "Your event waits in your cart, ready to check out.",
+    "laterSetup": "Choose who can see it, add your guest list, set when replies close.",
+    "change": "Change",
+    "continue": "Continue",
+    "date": "Date of the event",
+    "dateHint": "It shows on your invitation. You can change it later in Event settings.",
+    "dateInvalid": "Pick a date after today.",
+    "invitationHint": "The invitation you pick sets your event's package.",
+    "chooseInvitation": "Choose an invitation",
+    "editInvitation": "Edit invitation",
+    "includesTitle": "Package includes:",
+    "everyPackage": "Every package includes",
+    "chooseAnother": "Choose another",
+    "templateGone": "This invitation is no longer available.",
+    "includes": {
+      "templates": {
+        "free": "A free Card invitation",
+        "standard": "Any Card invitation",
+        "custom": "Any invitation, Card or Website"
+      },
+      "design": "Customise the sections, palette, fonts and photos",
+      "questions": "Your own reply questions and guest list",
+      "seating": "A seating chart",
+      "print": "A printable invitation to download"
+    },
+    "signInFirst": "Sign in or create an account to choose your event's link. Your draft stays as it is.",
+    "titleHint": "e.g. Anna & Mark's wedding",
+    "linkHint": "Guests open your invitation at this address. Anyone with the link can find it, so for privacy choose Protected later.",
+    "guestsCount": "{count, plural, one {# guest} other {# guests}}",
+    "total": "Total:",
+    "freeNote": "This uses your free event for {year}. Your next free one comes on {date}.",
+    "termsTick": "I accept the <link>Terms</link>.",
+    "useFree": "Use my free event",
+    "finishSaving": "Finish saving",
+    "saving": "Saving your event…",
+    "paySoonTitle": "Payments are coming soon",
+    "paySoonBody": "Paid invitations aren't open yet. Your events stay in your cart in this browser, so you can come back to them.",
+    "close": "Close",
+    "draftGone": "This draft isn't in this browser any more. You can start a new one below.",
+    "inCart": "Your event is in your cart.",
+    "goToCheckout": "Go to checkout",
+    "createAnother": "Create another event",
+    "standardInstead": "You already have a Free event in your cart, so this one will be Standard: {price}, seating chart included.",
+    "standardFreeUsed": "You've already used this year's free event, so this one will be Standard: {price}, seating chart included. Your next free one comes on {date}.",
+    "checkoutTitle": "Checkout",
+    "checkoutEmpty": "Your cart is empty. Events wait here once their details are done.",
+    "checkoutSignIn": "Sign in to check out. Your cart stays as it is.",
+    "payTotal": "Pay {price}",
+    "languageHint": "What your guests read: the invitation's wording and the reply form. You can change it later in Event settings.",
+    "cartTotal": "Cart total ({count, plural, one {# event} other {# events}})",
+    "invitationKind": "{kind, select, simple {Card invitation} other {Website invitation}}",
+    "freeInCart": "Taken by another event in your cart. A free invitation here will be Standard: {price}.",
+    "freeUsed": "Already used this year. A free invitation here will be Standard: {price}. Your next free one comes on {date}.",
+    "datePassedPick": "This event's date has passed. Pick a new one."
   }
 }

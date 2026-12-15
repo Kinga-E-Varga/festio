@@ -14,3 +14,14 @@ export function newId(): string {
   ).join("");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
+
+/** A lower-case UUID v4, the shape `newId` makes; photo paths are built on it. */
+export const UUID_PATTERN =
+  "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
+
+const UUID = new RegExp(`^${UUID_PATTERN}$`);
+
+/** An id the browser picked (a draft's event id, a draft photo's name): exactly a lower-case UUID v4. */
+export function isUuid(value: string): boolean {
+  return UUID.test(value);
+}

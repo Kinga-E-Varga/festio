@@ -15,10 +15,9 @@ import {
 import { INSET_INPUT } from "@/components/dashboard/event-editor/styles";
 import { ERROR, INFO_SOFT, MINI } from "@/components/dashboard/styles";
 import { ConfirmEmailPrompt } from "@/components/dashboard/VerifyEmail";
+import { SlugField } from "@/components/dashboard/event-editor/SlugField";
 import type { EventForm } from "@/components/dashboard/event-editor/useEventForm";
 import { Icon } from "@/components/icons";
-import { BASE_DOMAIN } from "@/lib/domain";
-import { SLUG_MAX } from "@/lib/slug";
 import type { DashboardEvent, Visibility } from "@/types/dashboard";
 
 const ORDER: Visibility[] = ["hidden", "public", "protected"];
@@ -119,42 +118,17 @@ export function LinkSection({
               </ChangeWarning>
             }
           >
-            <div className="flex h-input items-stretch rounded-ui border border-neutral-400 bg-neutral-50 transition-colors hover:border-neutral-600 has-[:focus]:border-neutral-500">
-              <input
-                id="event-slug"
-                type="text"
-                maxLength={SLUG_MAX}
-                value={values.slug}
-                onChange={(control) => set.slug(control.target.value)}
-                className={INSET_INPUT}
-              />
-              <span className="grid place-items-center bg-neutral-200 px-3 row-text whitespace-nowrap">
-                .{BASE_DOMAIN}
-              </span>
-            </div>
-            {derived.slugOptions.length > 0 ? (
-              <p className="flex flex-wrap items-center gap-1.5 hint-text">
-                {t("slugFree")}
-                {derived.slugOptions.map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => set.slug(option)}
-                    className="rounded-ui border border-accent-700 bg-neutral-50 px-2 py-0.5 font-medium text-accent-700 transition-colors hover:bg-accent-200"
-                  >
-                    {option}
-                  </button>
-                ))}
-              </p>
-            ) : null}
-            <span className="flex h-input items-center gap-[9px] rounded-ui border border-neutral-400 bg-neutral-50 px-3 field-text">
-              <Icon name="link" className="size-4 shrink-0 text-neutral-700" />
-              <span className="flex-1 truncate">{derived.link}</span>
-              <CopyButton
-                value={`https://${derived.link}`}
-                label={t("copyLink")}
-              />
-            </span>
+            <SlugField
+              input={{
+                id: "event-slug",
+                value: values.slug,
+                onChange: (control) => set.slug(control.target.value),
+              }}
+              options={derived.slugOptions}
+              onPick={set.slug}
+              link={derived.link}
+              copyLabel={t("copyLink")}
+            />
             <p className="hint-text">{t("addressHint")}</p>
           </EditRow>
 

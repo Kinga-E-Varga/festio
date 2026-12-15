@@ -350,6 +350,18 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="m6 9 6 6 6-6" />
     </>
   ),
+  phone: (
+    <>
+      <rect x="6.75" y="3" width="10.5" height="18" rx="2" />
+      <path d="M11 17.75h2" />
+    </>
+  ),
+  desktop: (
+    <>
+      <rect x="3" y="4.25" width="18" height="12" rx="1.5" />
+      <path d="M9 20h6M12 16.25V20" />
+    </>
+  ),
 };
 
 export function Icon({

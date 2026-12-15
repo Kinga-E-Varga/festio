@@ -90,3 +90,15 @@ export const LIVE_REFRESH_QUIET_MS = 1000;
 
 /** Seconds the "send the link again" button waits after a send (Firebase limits it too). */
 export const RESEND_WAIT_SECONDS = 60;
+
+/** The day (`MM-DD`) each account's free event comes back, once a year. */
+export const FREE_EVENT_RESET = "01-01";
+
+/**
+ * The one clock that day is read on, for every account: an event's own zone
+ * is the browser's pick, so switching it near the reset could earn extra free events.
+ */
+export const FREE_EVENT_ZONE = "Europe/Bucharest";
+
+/** Milliseconds of quiet in the editor before a draft's changes are written to the browser. */
+export const DRAFT_SAVE_DELAY_MS = 800;

@@ -13,10 +13,10 @@ import {
 } from "@/components/dashboard/event-editor/SettingsCard";
 import { INPUT } from "@/components/dashboard/styles";
 import type { EventForm } from "@/components/dashboard/event-editor/useEventForm";
-import { EVENT_KINDS, TITLE_MAX, TITLE_MIN } from "@/db/limits";
+import { TITLE_MAX, TITLE_MIN } from "@/db/limits";
 import { formatDay } from "@/lib/event";
 import { LANGUAGES, LANGUAGE_NAMES, type Language } from "@/lib/language";
-import type { DashboardEvent, EventKind } from "@/types/dashboard";
+import type { DashboardEvent } from "@/types/dashboard";
 
 /** A field with a short value, kept from stretching across the card. */
 const SHORT = "w-full @min-[420px]:max-w-[280px]";
@@ -67,7 +67,6 @@ interface SectionProps {
  */
 export function DetailsSection({ event, form, editing }: SectionProps) {
   const t = useTranslations("EventEditor");
-  const tOccasions = useTranslations("Occasions");
   const locale = useLocale();
   const { values, set } = form;
 
@@ -76,28 +75,6 @@ export function DetailsSection({ event, form, editing }: SectionProps) {
       {editing.open ? (
         <div>
           <NameRow form={form} />
-
-          <EditRow
-            htmlFor="event-kind"
-            label={t("occasion")}
-            hint={t("occasionHint")}
-          >
-            <div className={SHORT}>
-              <Select
-                id="event-kind"
-                value={values.kind}
-                onChange={(control) =>
-                  set.kind(control.target.value as EventKind)
-                }
-              >
-                {EVENT_KINDS.map((id) => (
-                  <option key={id} value={id}>
-                    {tOccasions(id)}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </EditRow>
 
           <EditRow
             htmlFor="event-language"
@@ -158,7 +135,6 @@ export function DetailsSection({ event, form, editing }: SectionProps) {
       ) : (
         <ReadRows>
           <ReadRow label={t("eventName")}>{values.title}</ReadRow>
-          <ReadRow label={t("occasion")}>{tOccasions(values.kind)}</ReadRow>
           <ReadRow label={t("language")}>
             {LANGUAGE_NAMES[values.language]}
           </ReadRow>

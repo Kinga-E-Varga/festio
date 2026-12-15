@@ -31,11 +31,14 @@ export async function POST(req: Request) {
     const data = await req.formData();
     const event = data.get("event");
     const photo = data.get("photo");
+    /* A draft photo's own key: a retry gets the stored one back (`writePhoto`). */
+    const name = data.get("name") ?? undefined;
     if (
       typeof event !== "string" ||
       !event ||
       event.includes("/") ||
-      !(photo instanceof File)
+      !(photo instanceof File) ||
+      (name !== undefined && typeof name !== "string")
     ) {
       return refuse("invalid", 400);
     }
@@ -47,6 +50,7 @@ export async function POST(req: Request) {
         e.templateId
           ? (await loadTemplate(e.templateId))?.template.kind === "modular"
           : false,
+      name,
     );
     return Response.json({ path });
   } catch (error) {

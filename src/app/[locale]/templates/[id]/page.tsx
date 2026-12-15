@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { HostInvitationEditor } from "@/components/invitation/HostInvitationEditor";
-import { ModularEditor } from "@/components/modular/ModularEditor";
-import { fallbackValues } from "@/lib/invitation";
-import { DEFAULT_QUESTIONS } from "@/lib/suggested";
+import { TemplateScreen } from "@/components/create/TemplateScreen";
+import { TemplateView } from "@/components/create/TemplateView";
+import { UseTemplate } from "@/components/create/UseTemplate";
+import { getPathname } from "@/i18n/navigation";
+import { GALLERY_KINDS } from "@/lib/gallery";
+import { EVENT_DATE, cardValues, fallbackValues } from "@/lib/invitation";
+import { DEFAULT_QUESTIONS, resolveQuestions } from "@/lib/suggested";
 import { loadLibrary } from "@/modular";
 import { DEFAULT_BASICS } from "@/modular/defaults";
-import { initialState, resolveDesign } from "@/modular/state";
+import { guestDesign, initialState, resolveDesign } from "@/modular/state";
 import { loadTemplate } from "@/templates";
 
 type Props = PageProps<"/[locale]/templates/[id]">;
@@ -25,53 +28,76 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * A template on its own, before any host has picked it or an event exists —
- * the same editor a host gets on a real event, just seeded from the
- * template's own fallback copy instead of the event's invitation.
- * A modular template gets the modular editor, seeded from `DEFAULT_BASICS`
- * and the whole library, so the Design tab can offer every palette, pair,
- * pattern and section.
+ * A template on its own, before any host has picked it: the invitation as
+ * a guest sees it, envelope and all, with the template's sample words and
+ * date, under a bar with Use this template (`TemplateScreen`). The
+ * invitation is drawn in an iframe of this page with `?frame`, the
+ * invitation alone. `?draft=` (the host came from a draft's step 1) and
+ * `?kind=` (the gallery's Event filter) go back with the back arrow. The editor is
+ * `/templates/<id>/edit`.
  */
-export default async function TemplatePreviewPage({ params }: Props) {
-  const { id } = await params;
+export default async function TemplatePage({ params, searchParams }: Props) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
 
   const loaded = await loadTemplate(id);
   if (!loaded) notFound();
 
   const { template } = loaded;
-
-  /*
-   * There is no invitation here to hold a language of its own, so the
-   * preview speaks the host's — the only person who ever sees this page.
-   * The route's own locale is already one of `LANGUAGES`; `[locale]` is
-   * matched against that same list before anything renders.
-   */
+  /* No invitation yet to hold a language: the host's, the only one here. */
   const language = await getLocale();
+  const questions = resolveQuestions(DEFAULT_QUESTIONS, language);
+  const draftId = typeof query.draft === "string" ? query.draft : undefined;
+  const kind = GALLERY_KINDS.find((each) => each === query.kind);
 
-  if (template.kind === "modular") {
+  let view;
+  if ("Card" in loaded) {
+    /* The same sample date as a modular template's. */
+    const values = {
+      ...fallbackValues(loaded.template, language),
+      [EVENT_DATE]: DEFAULT_BASICS.date,
+    };
+    const { Card } = loaded;
+    view = (
+      <TemplateView
+        kind="simple"
+        template={loaded.template}
+        values={values}
+        questions={questions}
+      >
+        <Card values={cardValues(values, language)} />
+      </TemplateView>
+    );
+  } else {
     const library = loadLibrary();
-    const initial = initialState(template, library, language);
+    const design = resolveDesign(
+      initialState(loaded.template, library, language),
+      library,
+    );
     /* A palette or pair id that names nothing is a typo in the template file. */
-    if (!resolveDesign(initial, library)) notFound();
-    return (
-      <ModularEditor
-        library={library}
-        initial={initial}
-        templateId={template.id}
+    if (!design) notFound();
+    view = (
+      <TemplateView
+        kind="modular"
+        design={guestDesign(design)}
         basics={DEFAULT_BASICS}
         language={language}
-        /* A preview starts with what a new event asks; what the host adds stays in memory. */
-        questions={DEFAULT_QUESTIONS}
+        questions={questions}
       />
     );
   }
 
+  if ("frame" in query) return view;
+
+  const back = new URLSearchParams();
+  if (kind) back.set("kind", kind);
+  if (draftId) back.set("draft", draftId);
+
   return (
-    <HostInvitationEditor
-      template={template}
-      initial={fallbackValues(template, language)}
-      language={language}
-      questions={DEFAULT_QUESTIONS}
+    <TemplateScreen
+      name={template.name}
+      back={back.size ? `/templates?${back}` : "/templates"}
+      frame={`${getPathname({ href: `/templates/${template.id}`, locale: language })}?frame`}
+      action={<UseTemplate templateId={template.id} draftId={draftId} />}
     />
   );
 }

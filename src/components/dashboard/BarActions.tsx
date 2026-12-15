@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/icons";
 import { Link } from "@/i18n/navigation";
+import { CartCount } from "@/components/dashboard/CartCount";
 import { SIDE_PANEL_ID } from "@/components/dashboard/SidePanel";
 import { BAR_ICON, QUIT_RULE, STRIP_ICON } from "@/components/dashboard/styles";
 import type {
@@ -37,7 +38,7 @@ interface BarView {
 /** The side panel's views in the strip's order. */
 export function countedViews(bar: BarData): BarView[] {
   return [
-    /* The cart holds unsaved invitations, kept on the device: no count yet. */
+    /* The cart holds unsaved invitations, kept on the device: its count is read there (`CartCount`). */
     { view: "cart", icon: "cart" },
     {
       view: "alerts",
@@ -115,6 +116,7 @@ export function BarActions({ panel, bar }: { panel: SidePanel; bar: BarData }) {
           >
             <Icon name={each.icon} {...STRIP_ICON} />
             {/* None at 0: a bubble only when there is something new. */}
+            {each.view === "cart" ? <CartCount className={BADGE} /> : null}
             {each.count?.value ? (
               <span aria-hidden="true" className={BADGE}>
                 {each.count.value}

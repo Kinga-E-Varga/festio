@@ -22,9 +22,12 @@ export class SignedOut extends Error {
 export async function uploadPhoto(
   eventId: string,
   blob: Blob,
+  /** A draft photo's key: sent again, the server answers with the one it stored. */
+  key?: string,
 ): Promise<string> {
   const body = new FormData();
   body.append("event", eventId);
+  if (key) body.append("name", key);
   const name = blob.type === "image/jpeg" ? "photo.jpg" : "photo.webp";
   body.append("photo", blob, name);
   let response: Response;

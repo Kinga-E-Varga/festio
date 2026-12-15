@@ -11,7 +11,7 @@ import {
 } from "firebase/auth";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useState, type ComponentProps } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { startSession } from "@/actions/auth";
 import {
@@ -22,9 +22,9 @@ import {
   ERROR,
   INPUT,
 } from "@/components/dashboard/styles";
-import { Checkbox } from "@/components/dashboard/event-editor/Checkbox";
 import { AuthTitle, Field } from "@/components/auth/AuthShell";
 import { ForgotPassword } from "@/components/auth/ForgotPassword";
+import { TermsBox } from "@/components/auth/TermsBox";
 import { ACCOUNT_PASSWORD_MIN, HOST_NAME_MAX } from "@/db/limits";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ACCOUNT_EXITS, leaveAccount } from "@/lib/account-exit";
@@ -42,29 +42,22 @@ interface AuthFields {
   terms: boolean;
 }
 
-/** The Terms box, on sign-up and on the step a new Google account gets. */
-function TermsBox(props: ComponentProps<"input">) {
-  const t = useTranslations("Auth");
-  return (
-    <label className="flex cursor-pointer items-start gap-[9px] meta-text">
-      <Checkbox
-        {...props}
-        look={{
-          box: "border-neutral-600 bg-neutral-50 checked:border-accent-800 checked:bg-accent-800",
-          tick: "text-neutral-50",
-        }}
-      />
-      {t("terms")}
-    </label>
-  );
-}
-
 /**
  * Sign in or sign up, by email and password or with Google. The browser
  * signs in with Firebase; the server turns that into the session and, for
- * a new host, the `users` card.
+ * a new host, the `users` card. Then the dashboard, or `onSignedIn` when
+ * the form sits inside another page (Create's details step), which also
+ * passes `onSwitch` so the other mode opens in place, not on its own page.
  */
-export function AuthForm({ mode }: { mode: AuthMode }) {
+export function AuthForm({
+  mode,
+  onSignedIn,
+  onSwitch,
+}: {
+  mode: AuthMode;
+  onSignedIn?: () => void;
+  onSwitch?: () => void;
+}) {
   const t = useTranslations("Auth");
   const tError = useTranslations("SaveErrors");
   const language = useLocale() as Language;
@@ -80,10 +73,16 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   /* Sign-in only: the form swapped for "send me a reset link". */
   const [forgot, setForgot] = useState(false);
   /* The card's title follows the view: sign in, sign up or the reset link. */
-  const title = (
-    <AuthTitle>
-      {forgot ? t("forgotTitle") : signUp ? t("signUpTitle") : t("signInTitle")}
-    </AuthTitle>
+  const titleText = forgot
+    ? t("forgotTitle")
+    : signUp
+      ? t("signUpTitle")
+      : t("signInTitle");
+  /* Inside another page, under its own title: a card's size. */
+  const title = onSignedIn ? (
+    <h3 className="mb-4 card-title">{titleText}</h3>
+  ) : (
+    <AuthTitle>{titleText}</AuthTitle>
   );
   const { register, handleSubmit, trigger, getValues, formState } =
     useForm<AuthFields>({
@@ -121,7 +120,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     });
     if (result.success) {
       await signOut(clientAuth());
-      router.replace("/dashboard");
+      if (onSignedIn) onSignedIn();
+      else router.replace("/dashboard");
       return true;
     }
     /* An account marked for deletion: signing in finished it (or stopped again). A full load, so nothing of it stays in the tab. */
@@ -205,7 +205,9 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           <TermsBox
             checked={accepted}
             onChange={(control) => setAccepted(control.target.checked)}
-          />
+          >
+            {t("terms")}
+          </TermsBox>
           {problem ? <p className={ERROR}>{t(problem)}</p> : null}
           <button
             type="button"
@@ -304,7 +306,9 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             <div className="flex flex-col gap-1.5">
               <TermsBox
                 {...register("terms", { required: t("termsRequired") })}
-              />
+              >
+                {t("terms")}
+              </TermsBox>
               {errors.terms ? (
                 <p className={ERROR}>{errors.terms.message}</p>
               ) : null}
@@ -339,9 +343,15 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
         <p className="text-center meta-text">
           {signUp ? t("haveAccount") : t("noAccount")}{" "}
-          <Link href={signUp ? "/sign-in" : "/sign-up"} className={LINK_TEXT}>
-            {signUp ? t("toSignIn") : t("toSignUp")}
-          </Link>
+          {onSwitch ? (
+            <button type="button" onClick={onSwitch} className={LINK_TEXT}>
+              {signUp ? t("toSignIn") : t("toSignUp")}
+            </button>
+          ) : (
+            <Link href={signUp ? "/sign-in" : "/sign-up"} className={LINK_TEXT}>
+              {signUp ? t("toSignIn") : t("toSignUp")}
+            </Link>
+          )}
         </p>
       </div>
     </>

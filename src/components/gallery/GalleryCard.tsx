@@ -1,16 +1,15 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import type { GalleryEntry } from "@/lib/gallery";
 import { PACKAGES } from "@/lib/packages";
+import { CardLink } from "./CardLink";
 import { BADGE, FRAMED, PICTURE, PREVIEW_BOX, SWATCH_STRIP } from "./styles";
 import { WhenVisible } from "./WhenVisible";
 
 /**
  * One template in the gallery: its invitation drawn small (once it scrolls
  * near), the price on its corner, its colours along the foot on hover, the
- * name under it. The whole card opens
- * it in the editor.
+ * name under it. The whole card opens its template page (`CardLink`).
  */
 export function GalleryCard({
   entry,
@@ -24,10 +23,7 @@ export function GalleryCard({
   const tPackages = useTranslations("Packages");
 
   return (
-    <Link
-      href={`/templates/${entry.id}`}
-      className="group flex flex-col gap-2.5"
-    >
+    <CardLink id={entry.id} className="group flex flex-col gap-2.5">
       <span className={`${PICTURE} ${FRAMED}`}>
         <span className={PREVIEW_BOX}>
           <WhenVisible
@@ -54,7 +50,7 @@ export function GalleryCard({
         {entry.name}
         <span className="muted-text"> · {t(`types.${entry.type}`)}</span>
       </span>
-    </Link>
+    </CardLink>
   );
 }
 

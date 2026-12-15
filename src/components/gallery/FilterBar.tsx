@@ -32,10 +32,14 @@ type Pick = (key: FilterKey, value: string | undefined) => void;
  * and each pick is a history entry Back returns through.
  */
 export function showFilters(filters: GalleryFilters) {
+  /* A draft the host came with stays in the address, for the cards' links. */
+  const draft = new URLSearchParams(window.location.search).get("draft");
+  const query = new URLSearchParams(filterQuery(filters));
+  if (draft) query.set("draft", draft);
   window.history.pushState(
     null,
     "",
-    `${window.location.pathname}${filterQuery(filters)}`,
+    `${window.location.pathname}${query.size ? `?${query}` : ""}`,
   );
 }
 

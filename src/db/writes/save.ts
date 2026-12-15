@@ -17,6 +17,12 @@ export type SaveError =
   | "notAllowed"
   /* Leaving Hidden before the host's email is confirmed. */
   | "unverified"
+  /* A new event when the account's free event this year is already used. */
+  | "freeUsed"
+  /* A new event on a paid template, until payments exist. */
+  | "paymentsSoon"
+  /* A new event dated today or earlier: the date locks from the event day. */
+  | "datePast"
   /* A host save past the reply cap. */
   | "full"
   /* A photo upload into a folder already at its limit. */

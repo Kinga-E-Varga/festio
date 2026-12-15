@@ -50,6 +50,8 @@ interface RollOutProps {
   children: ReactNode;
   /** A long list: its rows a few at a time (`usePagedRows`). */
   paged?: boolean;
+  /** Heavy choices (the templates' covers): drawn only while out. */
+  lazy?: boolean;
 }
 
 /** A paged list's rows: shown at first (and after "Show less"), and added by each "Load more". */
@@ -138,6 +140,7 @@ export function RollOut({
   summary,
   children,
   paged = false,
+  lazy = false,
 }: RollOutProps) {
   const t = useTranslations("DesignTab");
   const [open, setOpen] = useState(false);
@@ -165,7 +168,7 @@ export function RollOut({
         <span className="flex min-w-0 flex-1">{summary}</span>
         <RollArrow open={open} reveal="group-focus-visible:opacity-100" />
       </button>
-      <RollPanel id={id} open={open}>
+      <RollPanel id={id} open={open} lazy={lazy}>
         {/* Clips while rolling; fully out, it lets the cards' labels hang below. */}
         <div
           className={`transition-[overflow] transition-discrete ${open ? "overflow-visible delay-300" : "overflow-hidden"}`}

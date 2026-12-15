@@ -33,7 +33,8 @@ export function HeaderPopover({
   useDismiss(open, rootRef, close);
 
   return (
-    <div ref={rootRef} className="relative">
+    /* Below `sm` the box hangs from the whole bar (`TOP_BAR`), not its icon: the icon sits too far in for 320px to fit. */
+    <div ref={rootRef} className="sm:relative">
       <button
         type="button"
         aria-expanded={open}
@@ -54,7 +55,7 @@ export function HeaderPopover({
         onClick={(event) => {
           if ((event.target as HTMLElement).closest("a")) close();
         }}
-        className={`absolute top-full right-0 z-10 mt-2 w-80 max-w-[calc(100vw-32px)] text-neutral-800 ${MENU_SURFACE}`}
+        className={`absolute inset-x-4 top-full z-10 mt-2 text-neutral-800 sm:inset-x-auto sm:right-0 sm:w-80 ${MENU_SURFACE}`}
       >
         {/* The gaps above and below the list are the title's and the box's, outside the scroll, so the list scrolls under neither. */}
         <h2 className="px-[18px] pt-4 pb-3 card-title">{title}</h2>

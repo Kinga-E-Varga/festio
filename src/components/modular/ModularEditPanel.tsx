@@ -34,6 +34,8 @@ interface ModularEditPanelProps {
   /** `show`: a section to bring into view once the change is drawn. */
   onChange: (next: ModularState, show?: string) => void;
   onTemplate: (id: string) => void;
+  /** On an event being made: the gallery, for every template. */
+  moreTemplates?: string;
   /** The Design tab's one section with its styles out. */
   openStyles: string | null;
   onOpenStyles: (id: string | null) => void;
@@ -62,6 +64,7 @@ export function ModularEditPanel({
   showErrors,
   onChange,
   onTemplate,
+  moreTemplates,
   openStyles,
   onOpenStyles,
   onStylePicked,
@@ -87,6 +90,7 @@ export function ModularEditPanel({
             language={language}
             onChange={onChange}
             onTemplate={onTemplate}
+            moreTemplates={moreTemplates}
             openStyles={openStyles}
             onOpenStyles={onOpenStyles}
             onStylePicked={onStylePicked}

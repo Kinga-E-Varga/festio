@@ -99,7 +99,7 @@ export const palette: ModularPalette = {
   (often `"liner"`), `tag` (a pale card), `shadow` (cast shadow, multiplied on the ground: a
   dark, muted colour or `"liner"`). A role is a 6-digit hex, another envelope role's
   name, or one of the palette's own colours (`"secondary"`) — prefer the name when the
-  envelope uses a palette colour as it is, so it follows the palette. Ask the user to check it on `/templates/<a modular template>` with that palette.
+  envelope uses a palette colour as it is, so it follows the palette. Ask the user to check it on `/templates/<a modular template>/edit` (dev server) with that palette.
 
 - **Name:** a fun, evocative name that fits the feel — a place, thing, moment or
   era, like Sunbaked, Linen, Coastal, Noir, Orchard, Peony, Thistle, Y2K, Flint.

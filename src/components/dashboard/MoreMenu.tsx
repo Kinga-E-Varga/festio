@@ -1,5 +1,6 @@
 "use client";
 
+import { CartCount } from "@/components/dashboard/CartCount";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 import {
@@ -76,6 +77,9 @@ export function MoreMenu({ panel, bar }: { panel: SidePanel; bar: BarData }) {
                 >
                   <Icon name={each.icon} {...SIDE_ICON} />
                   <span className="flex-1">{t(each.view)}</span>
+                  {each.view === "cart" ? (
+                    <CartCount className={COUNT} />
+                  ) : null}
                   {each.count?.value ? (
                     <span aria-hidden="true" className={COUNT}>
                       {each.count.value}

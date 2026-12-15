@@ -241,3 +241,21 @@ export const SUBBOX = "-mt-px rounded-b-ui border border-secondary-300 p-4";
 
 /** A banner's title, in the banner's own small type: also the info and warning boxes' titles. */
 export const BANNER_TITLE = "mb-[3px] block item-face leading-[1.5]";
+
+/** The cart's list (the header's cart, Checkout): a thin line between its events (`CartRow`). */
+export const CART_LIST = "flex flex-col divide-y divide-neutral-200";
+
+/** A word in the dark top bar that is a link: Invitations, Dashboard. Its colour, weight and corners are the caller's. */
+export const BAR_LINK =
+  "inline-flex h-8 items-center px-3 row-face transition-colors";
+
+/** The dark bar across the top: the landing page's (and the gallery's, Create's) and the template page's. Position is the caller's. */
+export const TOP_BAR =
+  "relative flex h-topbar shrink-0 items-center gap-3.5 bg-primary-900 px-4 font-sans text-secondary-100 sm:px-6";
+
+/** The 32px circle every icon of the bar sits in. */
+export const BAR_CIRCLE =
+  "grid size-8 place-items-center rounded-full transition-colors";
+
+/** An icon of the bar in its circle, in the gold of the logo. */
+export const BAR_ICON_BUTTON = `relative ${BAR_CIRCLE} text-secondary-400 hover:bg-primary-800 aria-expanded:bg-primary-800`;

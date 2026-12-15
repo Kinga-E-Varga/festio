@@ -1,11 +1,11 @@
 import type { z } from "zod";
 import type { packageSchema } from "@/db/schemas/common";
 import type {
-  eventKindSchema,
   replySummarySchema,
   StoredQuestion,
   visibilitySchema,
 } from "@/db/schemas/event";
+import type { EVENT_KINDS } from "@/db/limits";
 import type { Language } from "@/lib/language";
 import type { AttentionTag } from "@/types/guests";
 import type { PrintSettings } from "@/types/print";
@@ -60,6 +60,8 @@ export type IconName =
   | "menu"
   | "more"
   | "close"
+  | "phone"
+  | "desktop"
   | "note"
   | "chevron";
 
@@ -88,8 +90,8 @@ export interface Package {
   seating: boolean;
 }
 
-/** Occasion drives which templates are offered first. */
-export type EventKind = z.infer<typeof eventKindSchema>;
+/** An occasion a template suits: the gallery's Event filter. */
+export type EventKind = (typeof EVENT_KINDS)[number];
 
 /** Per-invitation visibility (project spec: Hidden / Public / Protected). */
 export type Visibility = z.infer<typeof visibilitySchema>;
@@ -150,7 +152,6 @@ export interface TimeSpan {
 export interface DashboardEvent {
   id: string;
   title: string;
-  kind: EventKind;
   /** ISO `YYYY-MM-DD`; the editor computes every deadline from it. */
   date: string;
   /** How far the event is from today; the list does no date maths of its own. */
@@ -220,7 +221,7 @@ export interface InvitationSaving {
 }
 
 export type NoticeTone =
-  "attention" | "deadline" | "paused" | "hidden" | "deletion";
+  "attention" | "deadline" | "paused" | "hidden" | "setup" | "deletion";
 
 /**
  * A notice's title and body are the event editor's banner texts,

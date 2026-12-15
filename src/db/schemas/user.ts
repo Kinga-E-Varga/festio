@@ -23,6 +23,11 @@ export const userSchema = z.object({
    * so while it is here the deletion isn't finished.
    */
   deletingAt: momentSchema.optional(),
+  /**
+   * When the account's free event was made; it counts for the free period
+   * that moment falls in (`FREE_EVENT_RESET` on `FREE_EVENT_ZONE`). Missing = never used.
+   */
+  freeEventAt: momentSchema.optional(),
   /** Proof of the DPA; a new version can be asked for again. */
   terms: z.object({ version: z.string().min(1), acceptedAt: momentSchema }),
 });

@@ -15,6 +15,7 @@ import {
 } from "@/db/writes/guests";
 import { countHostSave, type HostLimit } from "@/db/writes/rate-limit";
 import { writeInvitation } from "@/db/writes/invitation";
+import { writeNewEvent } from "@/db/writes/new-event";
 import { fromGuestReplies, toGuestReplies } from "@/lib/guests";
 import { newId } from "@/lib/id";
 import type { ListName } from "@/types/guests";
@@ -117,6 +118,8 @@ test("what each page and save costs, against the baseline", async () => {
   await fromApp("page: landing (signed in)", "/", host);
   await fromApp("page: template gallery (signed out)", "/templates");
   await fromApp("page: template gallery (signed in)", "/templates", host);
+  await fromApp("page: create (signed out)", "/create");
+  await fromApp("page: create (signed in)", "/create", host);
   await fromApp("page: dashboard home", "/dashboard", host);
   await fromApp("page: event overview", `/dashboard/events/${BIG}`, host);
   await fromApp(
@@ -248,6 +251,25 @@ test("what each page and save costs, against the baseline", async () => {
       BIG,
       { replies: { put: [matched], remove: [] }, list: null },
       now,
+    ),
+  );
+
+  /* The seed host has never used their free event: the whole save, not a refusal. */
+  await hostHere("save: new event", () =>
+    writeNewEvent(
+      SEED_HOST.uid,
+      newId(),
+      {
+        title: "Cost Check",
+        language: "en",
+        date: "2099-06-01",
+        timeZone: "Europe/Bucharest",
+        slug: `cost-${newId().slice(0, 8)}`,
+        expectedGuests: 80,
+        templateId: "wolf-dance",
+      },
+      "free",
+      CONFIRMED,
     ),
   );
 

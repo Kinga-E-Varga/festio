@@ -8,6 +8,7 @@ import {
   ModularPreview,
   SimplePreview,
 } from "@/components/dashboard/overview/InvitationPreview";
+import { EventCreatedToast } from "@/components/dashboard/EventCreatedToast";
 import { eventTodos } from "@/components/dashboard/notices";
 import { loadEventReplies } from "@/db/reads/activity";
 import { loadShownInvitation, modularStart } from "@/db/reads/invitation";
@@ -79,11 +80,14 @@ export default async function EventOverviewPage({ params }: Props) {
   ]);
 
   return (
-    <EventOverview
-      event={event}
-      todos={eventTodos(event)}
-      latest={latest}
-      preview={preview}
-    />
+    <>
+      <EventCreatedToast />
+      <EventOverview
+        event={event}
+        todos={eventTodos(event)}
+        latest={latest}
+        preview={preview}
+      />
+    </>
   );
 }

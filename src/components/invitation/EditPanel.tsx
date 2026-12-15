@@ -16,6 +16,8 @@ import { TAB_LABEL, type PanelTabId } from "./PanelTabs";
 import { INPUT } from "@/components/dashboard/styles";
 import type { CardOpening } from "@/components/envelope/card";
 import { EnvelopeCard } from "@/components/editor/EnvelopeCard";
+import { MoreTemplates } from "@/components/editor/MoreTemplates";
+import { EditorHeading } from "@/components/dashboard/event-editor/EditorSection";
 import { SidePanel } from "./SidePanel";
 
 /** Content and Replies each show the fields of one scope; Design has the envelope switch. */
@@ -45,6 +47,8 @@ interface EditPanelProps {
   /** The Form tab's questions as the editor holds them, and where its changes go. */
   questions: StoredQuestion[];
   onQuestions: (questions: StoredQuestion[]) => void;
+  /** On an event being made: the gallery, for every template. */
+  moreTemplates?: string;
 }
 
 /**
@@ -74,6 +78,7 @@ export function EditPanel({
   onOpening,
   questions,
   onQuestions,
+  moreTemplates,
 }: EditPanelProps) {
   const tHost = useTranslations("HostEditor");
   const scope = SCOPE[tab];
@@ -116,14 +121,35 @@ export function EditPanel({
             ) : null}
           </>
         ) : (
-          <EnvelopeCard
-            on={envelope}
-            onChange={onEnvelope}
-            opening={{ value: opening, onPick: onOpening }}
-          />
+          <>
+            {moreTemplates ? (
+              <TemplateGroup name={template.name} href={moreTemplates} />
+            ) : null}
+            <EnvelopeCard
+              on={envelope}
+              onChange={onEnvelope}
+              opening={{ value: opening, onPick: onOpening }}
+            />
+          </>
         )}
       </div>
     </SidePanel>
+  );
+}
+
+/** The Design tab's template, on an event being made: its name, and the gallery for another. */
+function TemplateGroup({ name, href }: { name: string; href: string }) {
+  const t = useTranslations("DesignTab");
+  return (
+    <div
+      role="group"
+      aria-labelledby="design-heading-template"
+      className="mb-8 flex flex-col gap-2"
+    >
+      <EditorHeading id="design-heading-template" title={t("template")} />
+      <p className="row-face">{name}</p>
+      <MoreTemplates href={href} />
+    </div>
   );
 }
 

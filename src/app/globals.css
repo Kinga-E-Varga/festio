@@ -51,6 +51,14 @@
 
   --spacing-side: 220px;
   --spacing-topbar: 56px;
+  /* The editors' strip at the right edge (`EditorFrame`), and its skeleton. */
+  --spacing-strip: 72px;
+  /*
+   * A simple invitation's reply peeking at the foot below the invite
+   * breakpoint, edge and bar (`.reply`); the template page's floating bar
+   * sits above it.
+   */
+  --spacing-reply-peek: 70px;
   /*
    * A modular invitation's header bar (`HeaderBar`), and the step it takes
    * on a wide screen. Lives here because everything placed against the bar
@@ -975,10 +983,10 @@
 
   /*
    * The guest's reply. Below the breakpoint it is the bottom block — edge,
-   * bar, then the reply — fixed and translated as one rigid unit: closed
-   * sits at its own height minus the 70px of edge + bar, so the edge and bar
-   * ride up with the reply rather than the reply growing into view under a
-   * bar that stays put. At and above it the block leaves the viewport and
+   * bar, then the reply — fixed and moved as one piece. Closed, only the
+   * edge and bar show (`--spacing-reply-peek`); opening slides the whole
+   * block up, so the edge and bar rise with the reply instead of staying
+   * put while the reply grows under them. At and above it the block leaves the viewport and
    * simply sits in flow beside the card, where `open` drives the inner
    * `.reveal` instead of this transform.
    */
@@ -990,7 +998,7 @@
     display: flex;
     flex-direction: column;
     will-change: transform;
-    transform: translateY(calc(100% - 70px)) translateZ(0);
+    transform: translateY(calc(100% - var(--spacing-reply-peek))) translateZ(0);
     transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 

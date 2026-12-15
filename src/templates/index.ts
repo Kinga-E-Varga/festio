@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { SimpleTemplateModule, TemplateModule } from "@/types/invitation";
 import type { ModularTemplate, ModularTemplateModule } from "@/types/modular";
+import type { PackageId } from "@/types/dashboard";
 
 /**
  * Templates are found by folder name: `src/templates/simple/<id>/index` or
@@ -69,4 +70,14 @@ export function modularTemplates(): ModularTemplate[] {
   return Object.values(MODULAR)
     .map((module) => (module as ModularTemplateModule).template)
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Every template's package by id: what the cart prices it from. */
+export function templatePackages(): Record<string, PackageId> {
+  return Object.fromEntries(
+    [
+      ...simpleTemplates().map(({ template }) => template),
+      ...modularTemplates(),
+    ].map((template) => [template.id, template.package]),
+  );
 }

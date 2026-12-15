@@ -132,6 +132,36 @@ test("P7 the folder holds at most 30 photos", async () => {
   );
 });
 
+test("P8 a photo sent again under its name is stored once, the same path back", async () => {
+  const { id } = await createEvent();
+  const photo = { bytes: photoBytes("webp"), type: "image/webp" };
+  const name = randomUUID();
+  const first = await writePhoto(TEST_HOST, id, photo, MODULAR, name);
+  const again = await writePhoto(TEST_HOST, id, photo, MODULAR, name);
+  expect(first).toBe(photoFolder(id) + name);
+  expect(again).toBe(first);
+  expect(await filesIn(id)).toEqual([first]);
+});
+
+test("P9 a resend is answered even when the folder is full", async () => {
+  const { id } = await createEvent();
+  const photo = { bytes: photoBytes("webp"), type: "image/webp" };
+  const name = randomUUID();
+  await Promise.all(Array.from({ length: 29 }, () => upload(pathIn(id))));
+  const first = await writePhoto(TEST_HOST, id, photo, MODULAR, name);
+  expect(await writePhoto(TEST_HOST, id, photo, MODULAR, name)).toBe(first);
+});
+
+test("P10 a name that isn't an id is refused", async () => {
+  const { id } = await createEvent();
+  const photo = { bytes: photoBytes("webp"), type: "image/webp" };
+  for (const name of ["../x", "a/b", "photo", ""]) {
+    expect(
+      await refusedWith(writePhoto(TEST_HOST, id, photo, MODULAR, name)),
+    ).toBe("invalid");
+  }
+});
+
 test("D1 unused photos are deleted, used ones and other events' kept", async () => {
   const { id } = await createEvent();
   const other = await createEvent();

@@ -185,10 +185,17 @@
     "nextPage": "Következő oldal"
   },
   "Rail": {
-    "cartEmpty": "Az elkezdett, de még nem mentett meghívók itt várnak rád.",
+    "cartEmpty": "A fizetésre kész események itt várnak.",
+    "cartRemove": "Eltávolítás",
+    "cartRemoveTitle": "Eltávolítod ezt a piszkozatot?",
+    "cartRemoveHint": "Törlődik ebből a böngészőből, és nem állítható vissza.",
+    "cartKeep": "Megtartom",
+    "cartRemoveConfirm": "Piszkozat eltávolítása",
     "noReplies": "Még nincs válasz.",
     "repliesLoading": "A legutóbbi válaszok betöltése…",
-    "repliesFailed": "Nem sikerült betölteni a legutóbbi válaszokat. Zárd be a panelt, és nyisd meg újra."
+    "repliesFailed": "Nem sikerült betölteni a legutóbbi válaszokat. Zárd be a panelt, és nyisd meg újra.",
+    "cartCheckout": "Fizetés",
+    "cartRemoveMadeHint": "Kikerül a kosárból és ebből a böngészőből. Az esemény már elkészült, és a vezérlőpulton marad: ott törölheted, ha nincs rá szükséged."
   },
   "Event": {
     "reportFlood": "Gyanús válaszok jelentése",
@@ -244,6 +251,8 @@
     "seeGuestList": "Vendéglista megnyitása"
   },
   "Packages": {
+    "tag": "{name} csomag",
+    "amount": "{amount} RON",
     "price": "{amount, plural, =0 {Ingyenes} other {# RON}}",
     "free": {
       "name": "Ingyenes",
@@ -275,6 +284,9 @@
     "repliesClosingBody": "A válaszűrlap {date} napon lezárul, {custom, select, yes {az általad megadott időpontban} other {az esemény előtti napon}}.",
     "repliesClosedBody": "A válaszűrlap {date} napon lezárult. A telefonon érkező válaszokat továbbra is felveheted a vendéglistára.",
     "hiddenBody": "Rejtettre van állítva: senki sem nyithatja meg, még a linkkel rendelkező vendég sem.",
+    "setupGuestsBody": "Add meg a meghívottak nevét, és a válaszokat hozzájuk párosítjuk.",
+    "setupCloseBody": "Amíg nem választasz, a válaszűrlap az esemény előtti napon záródik.",
+    "created": "Az eseményed kész. Fejezd be a beállítását lent.",
     "deletingBody": "A meghívó és minden válasz törlődik: {date}. Ha meg szeretnéd őrizni, előtte exportáld.",
     "attentionBody": "Ismeretlen vagy ismétlődő nevek. A Vendégek oldal tetején rendezheted őket.",
     "pausedBody": "Jóval több válasz érkezett, mint ahány meghívott vendég van, ezért az űrlap szünetel. Valódi vendégek? Emeld meg a számot. Ha nem, jelentsd."
@@ -283,7 +295,6 @@
     "leaveUnsaved": "Mentetlen módosításaid vannak. Biztosan kilépsz?",
     "eventName": "Az esemény neve",
     "eventNameHint": "A vendég csak a böngészőfül címében találkozik vele.",
-    "occasion": "Alkalom",
     "language": "A meghívó nyelve",
     "languageHint": "Amit a vendégeid olvasnak — a válaszűrlap, a Festio saját szövegei és a dátum. Semmi köze ahhoz, milyen nyelven használod te a Festiót.",
     "date": "Dátum",
@@ -382,7 +393,6 @@
     "package": "Csomag",
     "titleRequired": "Adj nevet az eseménynek.",
     "titleTooShort": "Legalább {min} karaktert használj.",
-    "occasionHint": "Ennek alapján ajánl a Festio az eseményedhez illő sablonokat.",
     "closeDefaultChoice": "Az esemény előtti napon",
     "closeEarlyChoice": "Korábban",
     "listSwitch": "A válaszok egyeztetése a meghívólistával",
@@ -452,7 +462,8 @@
     "openings": {
       "rise": "Felemelkedik",
       "slide": "Kicsúszik"
-    }
+    },
+    "moreTemplates": "További sablonok"
   },
   "ContentTab": {
     "open": "{section} szerkesztése",
@@ -624,6 +635,16 @@
       "task": "Tedd nyilvánossá a meghívót",
       "why": "Rejtettre van állítva, így még senki sem nyithatja meg."
     },
+    "setupGuests": {
+      "action": "Vendéglista megnyitása",
+      "task": "Add meg a vendéglistát (nem kötelező)",
+      "why": "Add meg a meghívottak nevét, és a válaszokat hozzájuk párosítjuk."
+    },
+    "setupClose": {
+      "action": "Esemény beállításainak megnyitása",
+      "task": "Válaszd ki, mikor záruljon a válaszadás",
+      "why": "Amíg nem választasz, a válaszűrlap az esemény előtti napon záródik."
+    },
     "deleting": {
       "action": "Minden adat exportálása",
       "task": "Exportáld az esemény adatait",
@@ -659,7 +680,9 @@
     "contact": "Kapcsolat · Festio",
     "settings": "Fiókbeállítások · Festio",
     "gallery": "Meghívók · Festio",
-    "pricing": "Árak · Festio"
+    "pricing": "Árak · Festio",
+    "create": "Esemény létrehozása · Festio",
+    "checkout": "Fizetés · Festio"
   },
   "Settings": {
     "pageTitle": "Fiókbeállítások",
@@ -857,7 +880,10 @@
     "full": "Az esemény elérte a válaszok felső határát. Nézd meg, nincsenek-e hamis válaszok, vagy emeld meg a meghívott vendégek számát az Esemény beállításaiban (legfeljebb {max}; ennél többhöz írj nekünk).",
     "tooMany": "Túl sok mentés rövid idő alatt. Kérjük, próbáld újra néhány perc múlva.",
     "activeEvents": "Először mondd le a közelgő eseményeidet, vagy várd meg, amíg lezajlanak.",
-    "unfinished": "Nem sikerült befejeznünk a fiókod törlését. Egy napon belül magától befejeződik, vagy jelentkezz be újra, hogy most fejeződjön be."
+    "unfinished": "Nem sikerült befejeznünk a fiókod törlését. Egy napon belül magától befejeződik, vagy jelentkezz be újra, hogy most fejeződjön be.",
+    "freeUsed": "Az idei ingyenes eseményedet már felhasználtad.",
+    "paymentsSoon": "A fizetős meghívók hamarosan érkeznek.",
+    "datePast": "Az esemény dátumának a mai napnál későbbinek kell lennie."
   },
   "VerifyEmail": {
     "banner": "Nézd meg a postafiókodat, és erősítsd meg az e-mail-címed.",
@@ -933,5 +959,76 @@
       "botanical": "Botanikus",
       "bold": "Merész"
     }
+  },
+  "Create": {
+    "noStorage": "Ebben a böngészőben nem lehet piszkozatot megőrizni, ezért fejezd be egy menetben, vagy használj másik böngészőt.",
+    "useTemplate": "Ezt a sablont választom",
+    "back": "Vissza",
+    "backToGallery": "Vissza a meghívókhoz",
+    "phoneView": "Mobil",
+    "desktopView": "Asztali",
+    "draftSaveFailed": "A módosításaidat nem sikerült megőrizni ezen az eszközön. Próbáld újra.",
+    "title": "Hozd létre az eseményed",
+    "stepWhen": "Dátum és nyelv",
+    "stepInvitation": "Meghívó",
+    "stepDetails": "Név, link és vendégek",
+    "stepCheckout": "Véglegesítés",
+    "stepSetup": "Utolsó lépések",
+    "laterInvitation": "Válassz egy dizájnt, és tedd a sajátoddá.",
+    "laterDetails": "Nevezd el az eseményt, válaszd ki a linkjét, és add meg, hány vendéget hívsz.",
+    "laterCheckout": "Az eseményed a kosárban vár, fizetésre készen.",
+    "laterSetup": "Döntsd el, ki láthatja, add hozzá a vendéglistát, állítsd be, mikor zárulnak a válaszok.",
+    "change": "Módosítás",
+    "continue": "Tovább",
+    "date": "Az esemény dátuma",
+    "dateHint": "Megjelenik a meghívón. Később az Esemény beállításaiban módosíthatod.",
+    "dateInvalid": "Válassz egy mai napnál későbbi dátumot.",
+    "invitationHint": "A választott meghívó határozza meg az eseményed csomagját.",
+    "chooseInvitation": "Meghívó kiválasztása",
+    "editInvitation": "Meghívó szerkesztése",
+    "includesTitle": "A csomag tartalma:",
+    "everyPackage": "Minden csomag tartalmazza",
+    "chooseAnother": "Másikat választok",
+    "templateGone": "Ez a meghívó már nem érhető el.",
+    "includes": {
+      "templates": {
+        "free": "Egy ingyenes kártya meghívó",
+        "standard": "Bármelyik kártya meghívó",
+        "custom": "Bármelyik meghívó, kártya vagy weboldal"
+      },
+      "design": "Szakaszok, színpaletta, betűtípusok és fotók testreszabása",
+      "questions": "Saját kérdések a válaszűrlapon és vendéglista",
+      "seating": "Ülésrend",
+      "print": "Letölthető, nyomtatható meghívó"
+    },
+    "signInFirst": "Jelentkezz be, vagy hozz létre fiókot, hogy kiválaszthasd az esemény linkjét. A piszkozatod változatlan marad.",
+    "titleHint": "pl. Anna és Márk esküvője",
+    "linkHint": "A vendégek ezen a címen nyitják meg a meghívót. Bárki megtalálhatja, akinél ott a link, ezért ha fontos a titoktartás, később válaszd a Védett beállítást.",
+    "guestsCount": "{count} vendég",
+    "total": "Összesen:",
+    "freeNote": "Ezzel felhasználod a {year}. évi ingyenes eseményedet. A következő ingyenes ekkortól jár: {date}.",
+    "termsTick": "Elfogadom a <link>Feltételeket</link>.",
+    "useFree": "Ingyenes esemény felhasználása",
+    "finishSaving": "Mentés befejezése",
+    "saving": "Az esemény mentése…",
+    "paySoonTitle": "A fizetés hamarosan elérhető",
+    "paySoonBody": "A fizetős meghívók még nem érhetők el. Az eseményeid ebben a böngészőben a kosárban maradnak, így visszatérhetsz hozzájuk.",
+    "close": "Bezárás",
+    "draftGone": "Ez a piszkozat már nincs ebben a böngészőben. Lent kezdhetsz egy újat.",
+    "inCart": "Az eseményed a kosárban van.",
+    "goToCheckout": "Tovább a fizetéshez",
+    "createAnother": "Új esemény létrehozása",
+    "standardInstead": "Már van egy Free esemény a kosaradban, ezért ez Standard lesz: {price}, ültetési renddel.",
+    "standardFreeUsed": "Az idei ingyenes eseményedet már felhasználtad, ezért ez Standard lesz: {price}, ültetési renddel. A következő ingyenes ekkortól jár: {date}.",
+    "checkoutTitle": "Fizetés",
+    "checkoutEmpty": "A kosarad üres. Az események akkor kerülnek ide, ha megadtad a részleteiket.",
+    "checkoutSignIn": "Jelentkezz be a fizetéshez. A kosarad megmarad.",
+    "payTotal": "Fizetés: {price}",
+    "languageHint": "Amit a vendégeid olvasnak: a meghívó szövegei és a válaszűrlap. Később az Esemény beállításaiban módosíthatod.",
+    "cartTotal": "A kosár összesen ({count} esemény)",
+    "invitationKind": "{kind, select, simple {Kártya meghívó} other {Weboldal meghívó}}",
+    "freeInCart": "Már egy másik esemény használja a kosárban. Egy ingyenes meghívó itt Standard lesz: {price}.",
+    "freeUsed": "Idén már felhasználtad. Egy ingyenes meghívó itt Standard lesz: {price}. A következő ingyenes: {date}.",
+    "datePassedPick": "Az esemény dátuma elmúlt. Válassz újat."
   }
 }

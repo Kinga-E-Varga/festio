@@ -126,9 +126,9 @@ export function EventPickerList({
         ) : null}
       </ul>
 
-      {/* The template gallery, where a new event starts, as on Home. */}
+      {/* Create, where a new event starts, as on Home. */}
       <Link
-        href="/templates"
+        href="/create"
         className="mt-1 flex w-full items-center gap-2 rounded-ui border-t border-neutral-200 px-2 py-2 meta-face font-semibold text-accent-700 transition-colors hover:bg-secondary-400/30"
       >
         <Icon name="plus" className="size-3.5" strokeWidth={2.25} />

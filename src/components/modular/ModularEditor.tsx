@@ -32,6 +32,7 @@ import { resolveQuestions } from "@/lib/suggested";
 import { applyTemplate, resolveDesign, sameState } from "@/modular/state";
 import { modularVars } from "@/modular/vars";
 import type { InvitationSaving } from "@/types/dashboard";
+import type { DraftEditing } from "@/types/draft";
 import type {
   InvitationBasics,
   ModularLibrary,
@@ -93,6 +94,16 @@ interface ModularEditorProps {
   saving?: InvitationSaving;
   /** The host's reply questions as stored, archived ones too. */
   questions: StoredQuestion[];
+  /** A draft in the browser holds the changes: kept as the host goes, Save goes on to `/create`. */
+  draft?: DraftEditing;
+  /** Where Quit editor goes when there is no event to go to: a draft's place in `/create`. */
+  backTo?: string;
+  /** What Quit says, with `backTo`. */
+  backLabel?: string;
+  /** On an event being made: the gallery, for every template. */
+  moreTemplates?: string;
+  /** On a draft: a template picked in the Design tab, so the draft moves to it too. */
+  onTemplate?: (id: string) => void;
 }
 
 /**
@@ -112,8 +123,14 @@ export function ModularEditor({
   language,
   saving,
   questions: initialQuestions,
+  draft,
+  backTo,
+  backLabel,
+  moreTemplates,
+  onTemplate,
 }: ModularEditorProps) {
   const t = useTranslations("HostEditor");
+  const tCreate = useTranslations("Create");
   const router = useRouter();
   const [editing, setEditing] = useEditing();
   const [state, setState] = useState(initial);
@@ -148,7 +165,7 @@ export function ModularEditor({
    */
   const preview = useDeferredValue(state);
   /* Photos picked and not saved yet: uploaded at Save. */
-  const tries = usePhotoTries(state, saved, preview);
+  const tries = usePhotoTries(state, saved, preview, draft?.photos);
   /* The state as last drawn, for a save that comes back after the host edited on. */
   const latest = useRef(state);
   useEffect(() => {
@@ -156,7 +173,7 @@ export function ModularEditor({
   });
   /* A template's preview, in development: the photo fields take new sample photos. */
   const photos: Photos =
-    !saving && process.env.NODE_ENV === "development"
+    !saving && !draft && process.env.NODE_ENV === "development"
       ? {
           add: uploadSamplePhoto,
           mine: [],
@@ -185,7 +202,26 @@ export function ModularEditor({
       JSON.stringify(questions) !== JSON.stringify(savedQuestions),
     [state, saved, questions, savedQuestions],
   );
-  useLeaveWarning(dirty, t("leaveUnsaved"));
+  /* On a draft the changes are already kept: leaving loses nothing. */
+  useLeaveWarning(dirty && !draft, t("leaveUnsaved"));
+
+  /*
+   * A draft keeps every change once the host has made one, even one undone
+   * again; opening it alone writes nothing.
+   */
+  const autosave = draft?.autosave;
+  /* A draft's write that failed: the host is told, each time. */
+  const draftFailure = draft?.failure;
+  useEffect(() => {
+    if (draftFailure) showToast(tCreate(draftFailure.reason), "error");
+  }, [draftFailure, showToast, tCreate]);
+  const touched = useRef(false);
+  useEffect(() => {
+    if (!autosave) return;
+    if (dirty) touched.current = true;
+    if (touched.current)
+      autosave({ kind: "modular", ...state }, questions, tries.tries);
+  }, [autosave, dirty, state, questions, tries.tries]);
 
   /*
    * Steps that can only run once the next render is drawn: scrolling to a
@@ -234,8 +270,9 @@ export function ModularEditor({
   }
 
   /*
-   * To the event's invitation card; on a template's preview (no event yet)
-   * in memory only. An empty required field stops it: the host is taken
+   * To the event's invitation card; on a draft, kept in the browser and on
+   * to `/create`; on a template's preview in development, in memory only.
+   * An empty required field stops it: the host is taken
    * there, and every such field says so.
    */
   function save() {
@@ -251,6 +288,11 @@ export function ModularEditor({
       return;
     }
     setShowErrors(false);
+    if (draft) {
+      draft.autosave({ kind: "modular", ...state }, questions, tries.tries);
+      draft.continueTo();
+      return;
+    }
     /* Each picked photo's stored path, once `prepare` has uploaded it. */
     let swap: ReadonlyMap<string, string> = new Map();
     send(
@@ -308,6 +350,7 @@ export function ModularEditor({
     );
     setTemplate(id);
     change(applyTemplate(state, from, picked, library, language));
+    onTemplate?.(id);
   }
 
   /*
@@ -382,7 +425,8 @@ export function ModularEditor({
   return (
     <PhotosContext value={photos}>
       <EditorFrame
-        backTo={saving && eventPath(saving.eventId)}
+        backTo={saving ? eventPath(saving.eventId) : backTo}
+        backLabel={saving ? undefined : backLabel}
         views={views}
         view={tab}
         open={editing}
@@ -396,7 +440,16 @@ export function ModularEditor({
           }
         }}
         onClose={() => setEditing(false)}
-        action={{ kind: "save", dirty: dirty && !sending, onSave: save }}
+        action={
+          draft
+            ? {
+                kind: "save",
+                dirty: true,
+                onSave: save,
+                label: tCreate("continue"),
+              }
+            : { kind: "save", dirty: dirty && !sending, onSave: save }
+        }
         toast={toast}
       >
         {/*
@@ -457,6 +510,7 @@ export function ModularEditor({
             language={language}
             onChange={change}
             onTemplate={pickTemplate}
+            moreTemplates={moreTemplates}
             openStyles={openStyles}
             onOpenStyles={openStylesOf}
             onStylePicked={stylePicked}
@@ -467,7 +521,7 @@ export function ModularEditor({
       </EditorFrame>
       {dialog}
       {/* A template's preview, in development: save it as a draft for the `template` skill. */}
-      {saving ? null : (
+      {saving || draft ? null : (
         <FinalizeButton
           state={state}
           from={template}

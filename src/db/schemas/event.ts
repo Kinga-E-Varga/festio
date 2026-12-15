@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   CANCEL_MESSAGE_MAX,
-  EVENT_KINDS,
   PASSWORD_PATTERN,
   RSVP_OPTION_MAX,
   RSVP_OPTIONS_MAX,
@@ -30,8 +29,6 @@ import {
 } from "@/db/schemas/common";
 
 /** `events/{eventId}` — one card per event. */
-
-export const eventKindSchema = z.enum(EVENT_KINDS);
 
 export const visibilitySchema = z.enum(["hidden", "public", "protected"]);
 
@@ -225,7 +222,6 @@ export const eventFieldsSchema = z.object({
   hostId: idSchema,
   /** The host's side only; never copied into the invitation. */
   title: z.string().trim().min(TITLE_MIN).max(TITLE_MAX),
-  kind: eventKindSchema,
   /** The invitation's own language, never the host's app locale. */
   language: languageSchema,
   date: dateSchema,
@@ -293,7 +289,6 @@ export const eventSchema = eventFieldsSchema.refine(
 export const eventSettingsSchema = eventFieldsSchema
   .pick({
     title: true,
-    kind: true,
     language: true,
     date: true,
     repliesCloseAt: true,

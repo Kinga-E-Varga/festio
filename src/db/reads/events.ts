@@ -28,7 +28,6 @@ function toDashboardEvent(
   return {
     id,
     title: doc.title,
-    kind: doc.kind,
     date: doc.date,
     countdown: spanBetween(today, new Date(`${doc.date}T00:00`)),
     visibility: doc.visibility,

@@ -12,6 +12,7 @@ const TONE_ICON: Record<NoticeTone, IconName> = {
   paused: "ban",
   deadline: "clock",
   hidden: "eyeOff",
+  setup: "list",
   deletion: "download",
 };
 

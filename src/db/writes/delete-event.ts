@@ -49,7 +49,6 @@ export function leftoverEvent(doc: EventDoc): EventDoc {
   return {
     hostId: doc.hostId,
     title: doc.title,
-    kind: doc.kind,
     language: doc.language,
     date: doc.date,
     timeZone: doc.timeZone,

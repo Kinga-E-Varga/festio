@@ -18,7 +18,7 @@ import { OPTION_CARD, OptionTip, RollOut } from "./RollOut";
  * along the template cards' foot. Tailwind only sees whole class names, so
  * each fill is written out rather than built from the role.
  */
-export const SWATCHES: [ColorRole, string][] = [
+const SWATCHES: [ColorRole, string][] = [
   ["surface", "bg-[var(--m-surface)]"],
   ["ink", "bg-[var(--m-ink)]"],
   ["accent", "bg-[var(--m-accent)]"],

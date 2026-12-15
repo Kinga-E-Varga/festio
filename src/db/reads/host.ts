@@ -19,6 +19,8 @@ export interface Host {
   lastVisit?: Date;
   /** Their email confirmed, as their card last heard: the banner only, never a check. */
   emailVerified: boolean;
+  /** When their free event was made; undefined = never. Create's Checkout, never a check. */
+  freeEventAt?: Date;
 }
 
 /** "Maria Ionescu" → "MI": the first letter of the first two words. */
@@ -45,6 +47,7 @@ export const loadHostOrNull = cache(async (): Promise<Host | null> => {
     initials: initials(user.name),
     lastVisit: user.lastVisit?.toDate(),
     emailVerified: user.emailVerified === true,
+    freeEventAt: user.freeEventAt?.toDate(),
   };
 });
 

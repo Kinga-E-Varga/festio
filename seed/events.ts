@@ -127,7 +127,6 @@ export const SEED_EVENTS: SeedEvent[] = [
     event: {
       ...shared,
       title: "Maria & Andrei — Cununie civilă și petrecere",
-      kind: "wedding",
       language: "ro",
       date: dayFromNow(2),
       slug: "maria-andrei",
@@ -184,7 +183,6 @@ export const SEED_EVENTS: SeedEvent[] = [
     event: {
       ...shared,
       title: "Botez Sofia — Grădina Bunicii",
-      kind: "christening",
       language: "en",
       date: dayFromNow(35),
       repliesCloseAt: `${dayFromNow(28)}T18:00`,
@@ -203,7 +201,6 @@ export const SEED_EVENTS: SeedEvent[] = [
     event: {
       ...shared,
       title: "Logodnă Ana & Vlad — Vila Florilor",
-      kind: "engagement",
       language: "ro",
       date: dayFromNow(49),
       slug: "ana-vlad",
@@ -221,7 +218,6 @@ export const SEED_EVENTS: SeedEvent[] = [
     event: {
       ...shared,
       title: "Aniversare 50 — Ion Popescu",
-      kind: "birthday",
       language: "en",
       date: dayFromNow(77),
       slug: "ion-50",
@@ -239,7 +235,6 @@ export const SEED_EVENTS: SeedEvent[] = [
     event: {
       ...shared,
       title: "Revelion 2027 — Casa Mare",
-      kind: "dinnerParty",
       language: "en",
       date: dayFromNow(70),
       slug: "revelion-2027",
@@ -300,7 +295,6 @@ export const SEED_EVENTS: SeedEvent[] = [
     event: {
       ...shared,
       title: "Cumetrie Luca — Restaurant Salcia",
-      kind: "christening",
       language: "en",
       date: dayFromNow(-84),
       slug: "cumetrie-luca",
@@ -318,7 +312,6 @@ export const SEED_EVENTS: SeedEvent[] = [
     event: {
       ...shared,
       title: "Majorat Ana — Terasa Verde",
-      kind: "birthday",
       language: "en",
       date: dayFromNow(-14),
       slug: "majorat-ana",

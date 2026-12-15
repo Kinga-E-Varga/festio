@@ -1,7 +1,8 @@
 /** A host's photos: how a value names one, and the plain walks over an invitation's values. */
 
-const PHOTO_PATH =
-  /^events\/[^/]+\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+import { UUID_PATTERN } from "@/lib/id";
+
+const PHOTO_PATH = new RegExp(`^events/[^/]+/${UUID_PATTERN}$`);
 
 /** A megabyte, as the photo limits in `config.ts` count it. */
 export const MB = 1048576;

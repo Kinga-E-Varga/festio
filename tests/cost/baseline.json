@@ -14,6 +14,16 @@
     "writes": 0,
     "authChecks": 0
   },
+  "page: create (signed out)": {
+    "reads": 0,
+    "writes": 0,
+    "authChecks": 0
+  },
+  "page: create (signed in)": {
+    "reads": 14,
+    "writes": 0,
+    "authChecks": 0
+  },
   "page: dashboard home": {
     "reads": 14,
     "writes": 0,
@@ -142,6 +152,11 @@
   "save: guest list, match an unknown": {
     "reads": 11,
     "writes": 3,
+    "authChecks": 0
+  },
+  "save: new event": {
+    "reads": 4,
+    "writes": 4,
     "authChecks": 0
   }
 }

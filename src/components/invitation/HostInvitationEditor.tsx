@@ -7,7 +7,14 @@ import {
   useMessages,
   useTranslations,
 } from "next-intl";
-import { type ReactNode, Suspense, useMemo, useState } from "react";
+import {
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useToast } from "@/components/dashboard/Toast";
 import { DEFAULT_OPENING, type CardOpening } from "@/components/envelope/card";
 import { cardValues } from "@/lib/invitation";
@@ -17,6 +24,7 @@ import type { StoredQuestion } from "@/db/schemas/event";
 import { withAnswered } from "@/lib/questions";
 import { resolveQuestions } from "@/lib/suggested";
 import type { InvitationSaving } from "@/types/dashboard";
+import type { DraftEditing } from "@/types/draft";
 import type { InvitationTemplate, TemplateValues } from "@/types/invitation";
 import { EditPanel } from "./EditPanel";
 import { EditorFrame } from "./EditorFrame";
@@ -24,6 +32,8 @@ import { useTabViews, type PanelTabId } from "./PanelTabs";
 import { Invitation } from "./Invitation";
 import { useEditing } from "./useEditing";
 import { useInvitationSave } from "./useInvitationSave";
+
+const NO_PHOTOS: ReadonlyMap<string, Blob> = new Map();
 
 interface HostInvitationEditorProps {
   template: InvitationTemplate;
@@ -39,12 +49,18 @@ interface HostInvitationEditorProps {
    * guest page inside is drawn in it; absent, it shares the host's.
    */
   guestMessages?: AbstractIntlMessages;
-  /** Where Quit editor goes: the event's Overview. */
+  /** Where Quit editor goes: the event's Overview, or a draft's place in `/create`. */
   backTo?: string;
+  /** What Quit says, with `backTo`. */
+  backLabel?: string;
+  /** On an event being made: the gallery, for every template. */
+  moreTemplates?: string;
   /** The event Save writes to. Absent (a template's preview), Save keeps it in memory. */
   saving?: InvitationSaving;
   /** The form's questions as stored, archived ones too. */
   questions: StoredQuestion[];
+  /** A draft in the browser holds the changes: kept as the host goes, Save goes on to `/create`. */
+  draft?: DraftEditing;
 }
 
 /**
@@ -60,10 +76,14 @@ export function HostInvitationEditor({
   language,
   guestMessages,
   backTo,
+  backLabel,
+  moreTemplates,
   saving,
   questions: initialQuestions,
+  draft,
 }: HostInvitationEditorProps) {
   const t = useTranslations("HostEditor");
+  const tCreate = useTranslations("Create");
   const hostLocale = useLocale();
   const hostMessages = useMessages();
   const [values, setValues] = useState(initial);
@@ -87,6 +107,7 @@ export function HostInvitationEditor({
   const [opening, setOpening] = useState(initialOpening);
   const [savedOpening, setSavedOpening] = useState(initialOpening);
   const toast = useToast();
+  const showToast = toast.show;
   const views = useTabViews();
   const { save, sending, dialog } = useInvitationSave(saving, toast, language);
 
@@ -103,6 +124,31 @@ export function HostInvitationEditor({
     opening !== savedOpening ||
     JSON.stringify(questions) !== JSON.stringify(savedQuestions) ||
     Object.keys(values).some((id) => values[id] !== saved[id]);
+
+  /* A simple card has no photos of its own. */
+  const card = { kind: "simple" as const, values, envelope, opening };
+
+  /*
+   * A draft keeps every change once the host has made one, even one undone
+   * again; opening it alone writes nothing.
+   */
+  const autosave = draft?.autosave;
+  /* A draft's write that failed: the host is told, each time. */
+  const draftFailure = draft?.failure;
+  useEffect(() => {
+    if (draftFailure) showToast(tCreate(draftFailure.reason), "error");
+  }, [draftFailure, showToast, tCreate]);
+  const touched = useRef(false);
+  useEffect(() => {
+    if (!autosave) return;
+    if (dirty) touched.current = true;
+    if (touched.current)
+      autosave(
+        { kind: "simple", values, envelope, opening },
+        questions,
+        NO_PHOTOS,
+      );
+  }, [autosave, dirty, values, envelope, opening, questions]);
 
   /*
    * The edit panel is drawn inside the invitation, so under its language.
@@ -148,6 +194,7 @@ export function HostInvitationEditor({
           onClose={() => setEditing(false)}
           questions={questions}
           onQuestions={setQuestions}
+          moreTemplates={moreTemplates}
         />,
       )}
     >
@@ -162,6 +209,7 @@ export function HostInvitationEditor({
     <>
       <EditorFrame
         backTo={backTo}
+        backLabel={backLabel}
         views={views}
         view={tab}
         open={editing}
@@ -170,32 +218,44 @@ export function HostInvitationEditor({
           setEditing(true);
         }}
         onClose={() => setEditing(false)}
-        action={{
-          kind: "save",
-          dirty: dirty && !sending,
-          onSave: () =>
-            save(
-              { kind: "simple", values, envelope, opening },
-              (stored) => {
-                setSaved(values);
-                setSavedEnvelope(envelope);
-                setSavedOpening(opening);
-                setSavedQuestions(stored?.questions ?? questions);
-                if (!stored) return;
-                /*
-                 * A question kept against the host's change: the list as
-                 * saved. Otherwise edits made while the save was out stay,
-                 * taking only which questions are now answered.
-                 */
-                setQuestions((current) =>
-                  stored.kept.length > 0
-                    ? stored.questions
-                    : withAnswered(current, stored.questions),
-                );
-              },
-              questions,
-            ),
-        }}
+        action={
+          draft
+            ? {
+                kind: "save",
+                dirty: true,
+                label: tCreate("continue"),
+                onSave: () => {
+                  draft.autosave(card, questions, NO_PHOTOS);
+                  draft.continueTo();
+                },
+              }
+            : {
+                kind: "save",
+                dirty: dirty && !sending,
+                onSave: () =>
+                  save(
+                    card,
+                    (stored) => {
+                      setSaved(values);
+                      setSavedEnvelope(envelope);
+                      setSavedOpening(opening);
+                      setSavedQuestions(stored?.questions ?? questions);
+                      if (!stored) return;
+                      /*
+                       * A question kept against the host's change: the list as
+                       * saved. Otherwise edits made while the save was out stay,
+                       * taking only which questions are now answered.
+                       */
+                      setQuestions((current) =>
+                        stored.kept.length > 0
+                          ? stored.questions
+                          : withAnswered(current, stored.questions),
+                      );
+                    },
+                    questions,
+                  ),
+              }
+        }
         toast={toast}
       >
         {guestMessages ? (

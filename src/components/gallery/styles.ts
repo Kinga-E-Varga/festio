@@ -11,16 +11,20 @@ import {
  */
 export const CARD_WIDTH = 280;
 export const PAGE_HEIGHT = PREVIEW_PAGE_WIDTH * PREVIEW_SHAPE;
-export const CARD_SCALE = CARD_WIDTH / PREVIEW_PAGE_WIDTH;
 
-/** The sizes above as the CSS vars the classes below read. */
-export const CARD_VARS = {
-  "--card-w": `${CARD_WIDTH}px`,
-  "--card-h": `${CARD_WIDTH * PREVIEW_SHAPE}px`,
-  "--page-w": `${PREVIEW_PAGE_WIDTH}px`,
-  "--page-h": `${PAGE_HEIGHT}px`,
-  "--card-scale": String(CARD_SCALE),
-};
+/** A picture `width` wide as the CSS vars the classes below read: the gallery's, or a smaller one. */
+export function cardVars(width: number) {
+  return {
+    "--card-w": `${width}px`,
+    "--card-h": `${width * PREVIEW_SHAPE}px`,
+    "--page-w": `${PREVIEW_PAGE_WIDTH}px`,
+    "--page-h": `${PAGE_HEIGHT}px`,
+    "--card-scale": String(width / PREVIEW_PAGE_WIDTH),
+  };
+}
+
+/** The gallery card's sizes. */
+export const CARD_VARS = cardVars(CARD_WIDTH);
 
 /** The page laid out at its full size, shrunk to the card. */
 export const PAGE =

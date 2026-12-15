@@ -10,6 +10,7 @@ import {
   PHOTO_FOLDER_MAX,
   PHOTO_MAX_MB,
 } from "@/lib/config";
+import { isUuid } from "@/lib/id";
 import { isPhotoPath, MB, photoFolder, photoPathsOf } from "@/lib/photos";
 
 /*
@@ -35,29 +36,34 @@ function isPhoto(bytes: Buffer, type: string): boolean {
 /**
  * Stores one photo under the event and returns its path. The type and size
  * are checked first, then that the event is the host's, that `modular` says
- * it takes photos, and that its folder isn't full.
+ * it takes photos, and that its folder isn't full. `name` (a UUID: a draft
+ * photo's own key) makes a resend harmless: a retry whose first answer was
+ * lost gets the photo already stored back, not a second copy.
  */
 export async function writePhoto(
   hostId: string,
   eventId: string,
   photo: { bytes: Buffer; type: string },
   modular: (event: EventDoc) => Promise<boolean>,
+  name?: string,
 ): Promise<string> {
   if (
     !isPhoto(photo.bytes, photo.type) ||
-    photo.bytes.length > PHOTO_MAX_MB * MB
+    photo.bytes.length > PHOTO_MAX_MB * MB ||
+    (name !== undefined && !isUuid(name))
   ) {
     throw new SaveRefused("invalid");
   }
   const event = await readOwnEvent(hostId, eventId);
   if (!(await modular(event))) throw new SaveRefused("notAllowed");
   const bucket = storage.bucket();
+  const path = photoFolder(eventId) + (name ?? randomUUID());
+  if (name !== undefined && (await bucket.file(path).exists())[0]) return path;
   const [files] = await bucket.getFiles({
     prefix: photoFolder(eventId),
     maxResults: PHOTO_FOLDER_MAX,
   });
   if (files.length >= PHOTO_FOLDER_MAX) throw new SaveRefused("photosFull");
-  const path = photoFolder(eventId) + randomUUID();
   await bucket.file(path).save(photo.bytes, {
     contentType: photo.type,
     metadata: { cacheControl: `public, max-age=${PHOTO_CACHE_SECONDS}` },

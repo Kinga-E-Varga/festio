@@ -1,13 +1,13 @@
 ---
 name: template
-description: Turn a modular template draft (drafts/templates/<id>.json, saved by the template preview's dev-only Finalize button) into a template file in src/templates/modular/ — new or an update — with the other two languages written, only what differs from DEFAULTS kept, and the template check run. Use when the user says they finalized a template, or names a draft.
+description: Turn a modular template draft (drafts/templates/<id>.json, saved by the dev editor's Finalize button) into a template file in src/templates/modular/ — new or an update — with the other two languages written, only what differs from DEFAULTS kept, and the template check run. Use when the user says they finalized a template, or names a draft.
 argument-hint: "[draft id, or nothing for the newest draft]"
 ---
 
 # Template from a draft
 
-The user builds a modular template in the editor on a template's preview
-(`/templates/<id>`, dev server) and clicks **Finalize (dev)**: a name, and **new** or
+The user builds a modular template in the dev editor
+(`/templates/<id>/edit`, dev server, no `?draft`) and clicks **Finalize (dev)**: a name, and **new** or
 **update** of the template the Design tab shows as current. That saves
 `drafts/templates/<id>.json` (git-ignored): `id`, `name`, `mode`, `from` (the starting
 template), `language` (what the text is written in) and `state` (the editor's whole
@@ -91,7 +91,7 @@ npx prettier --write src/templates/modular/<id>/index.ts
 ```
 
 The check names any palette, pair, section, variant or value key that doesn't exist.
-Then tell the user to open `/templates/<id>` in the browser. Don't look yourself (the
+Then tell the user to open `/templates/<id>` (the finished template) in the browser. Don't look yourself (the
 `look` rules in `context/ai-interaction.md`).
 
 ## 5. Finish

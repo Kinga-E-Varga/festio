@@ -1,40 +1,53 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { CSSProperties } from "react";
 import { EditorHeading } from "@/components/dashboard/event-editor/EditorSection";
-import { fontClasses, fontVars, paletteVars } from "@/modular/vars";
-import type {
-  FontPair,
-  ModularPalette,
-  ModularTemplate,
-} from "@/types/modular";
-import { SWATCHES } from "./LookPickers";
+import { ModularCover } from "@/components/gallery/GalleryPreview";
+import { TemplatePicture } from "@/components/gallery/TemplatePicture";
+import { PREVIEW_SHAPE } from "@/components/dashboard/styles";
+import type { Language } from "@/lib/language";
+import { DEFAULT_BASICS } from "@/modular/defaults";
+import { coverDesign, initialState } from "@/modular/state";
+import type { ModularLibrary } from "@/types/modular";
+import { MoreTemplates } from "@/components/editor/MoreTemplates";
 import { OPTION_CARD, OptionTip, RollOut } from "./RollOut";
 
+/** Each template's picture: its cover, as the gallery draws it, this wide. */
+const PICTURE_WIDTH = 100;
+const PICTURE_HEIGHT = Math.round(PICTURE_WIDTH * PREVIEW_SHAPE);
+
+/** The card's height and its shrink on hover or when picked, so its ring fits its own room (`OPTION_CARD`). */
+const CARD_SIZE = {
+  "--card-h": `${PICTURE_HEIGHT}px`,
+  "--card-shrink": String(PICTURE_HEIGHT / (PICTURE_HEIGHT + 12)),
+} as CSSProperties;
+
 interface TemplatePickerProps {
-  templates: ModularTemplate[];
-  /** To draw each template's card in its own colours. */
-  palettes: ModularPalette[];
-  /** To write each template's name in its own heading face. */
-  fontPairs: FontPair[];
+  library: ModularLibrary;
+  /** The invitation's language: the covers' sample words. */
+  language: Language;
   current: string;
   onPick: (id: string) => void;
+  /** On an event being made: the gallery, for every template. */
+  moreTemplates?: string;
 }
 
 /**
- * The template the design started from: the box with its name, and its
- * cards each the template's name in its own heading face on its page colour
- * and its colours as a strip along the foot
- * (not the page's: it would blend into the card). Each card is 112px wide.
+ * The template the design started from: the box with its name, and each
+ * template's cover as its card (the gallery's picture, sample words in the
+ * invitation's language), its name in the tip. The covers are drawn only
+ * while the choices are out.
  */
 export function TemplatePicker({
-  templates,
-  palettes,
-  fontPairs,
+  library,
+  language,
   current,
   onPick,
+  moreTemplates,
 }: TemplatePickerProps) {
   const t = useTranslations("DesignTab");
+  const { templates } = library;
   const name = templates.find(({ id }) => id === current)?.name ?? "";
 
   return (
@@ -51,41 +64,42 @@ export function TemplatePicker({
         // The frame is mostly outline, so the app's own 1.5 already matches the others.
         iconStroke={1.5}
         summary={<span className="min-w-0">{name}</span>}
+        lazy
       >
         {templates.map((template) => {
-          const palette = palettes.find(({ id }) => id === template.palette);
-          const pair = fontPairs.find(({ id }) => id === template.fontPair);
+          const design = coverDesign(
+            initialState(template, library, language),
+            library,
+          );
           return (
             <OptionTip key={template.id} tip={template.name}>
               <button
                 type="button"
                 aria-pressed={template.id === current}
+                aria-label={template.name}
                 onClick={() => onPick(template.id)}
-                style={{
-                  ...(palette ? paletteVars(palette) : {}),
-                  ...(pair ? fontVars(pair) : {}),
-                }}
-                className={`${OPTION_CARD} w-[112px] flex-col overflow-hidden border border-neutral-400 bg-[var(--m-surface)] ${pair ? fontClasses(pair) : ""}`}
+                style={CARD_SIZE}
+                className={OPTION_CARD}
               >
-                <span className="flex flex-1 items-center justify-center px-1.5">
-                  <span
-                    className={`max-w-full truncate font-[family-name:var(--font-secondary)] text-[13.5px] font-semibold leading-tight text-[color:var(--m-ink)]`}
-                  >
-                    {template.name}
-                  </span>
-                </span>
-                <span aria-hidden="true" className="flex h-3 shrink-0">
-                  {SWATCHES.filter(([role]) => role !== "surface").map(
-                    ([role, fill]) => (
-                      <span key={role} className={`flex-1 ${fill}`} />
-                    ),
-                  )}
-                </span>
+                <TemplatePicture width={PICTURE_WIDTH}>
+                  {design ? (
+                    <ModularCover
+                      design={design}
+                      basics={DEFAULT_BASICS}
+                      language={language}
+                    />
+                  ) : null}
+                </TemplatePicture>
               </button>
             </OptionTip>
           );
         })}
       </RollOut>
+      {moreTemplates ? (
+        <div className="mt-3 flex">
+          <MoreTemplates href={moreTemplates} />
+        </div>
+      ) : null}
     </div>
   );
 }
