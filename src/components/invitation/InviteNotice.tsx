@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { NoticeLook } from "./notice-look";
 
 /**
- * A guest page that stands in for the invitation (the password, a cancelled
+ * A guest page that stands in for the invitation (the password, a frozen
  * event): one box on the invitation's own ground, in its palette, fonts and
  * corners (`NoticeLook`). Nothing of the invitation's text is drawn.
  */

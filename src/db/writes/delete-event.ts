@@ -1,9 +1,11 @@
 import { Timestamp, type Transaction } from "firebase-admin/firestore";
 import { db, storage } from "@/db/admin";
 import { paths } from "@/db/paths";
-import { parseCard } from "@/db/reads/parse";
+import { parseCard, parseSnap } from "@/db/reads/parse";
 import { eventSchema, type EventDoc } from "@/db/schemas/event";
+import { invitationSchema } from "@/db/schemas/invitation";
 import { slugDocSchema } from "@/db/schemas/slug";
+import { deleteUnusedPhotos } from "@/db/writes/photos";
 import { SLUG_BLOCK_DAYS } from "@/lib/config";
 import { addDays, pastOn } from "@/lib/event";
 import { EMPTY_COUNTS, EMPTY_SUMMARY } from "@/lib/guests";
@@ -11,15 +13,18 @@ import { readOwnEvent } from "@/db/writes/event";
 import { SaveRefused } from "@/db/writes/save";
 
 /*
- * Deleting an event's data: the host's Delete now, and later the nightly
- * cleanup. It doesn't fit in one transaction, so it is ordered to be safe to
- * run again after a stop halfway.
+ * Two steps, each ordered to be safe to run again after a stop halfway.
+ * Deleting the guest data (the host's Delete guest data, or the nightly job)
+ * touches nothing else. Closing (the nightly job only, the retention window
+ * after the event) strips the card to the keepsake and blocks its link.
  */
 
-/** Everything under an event's card: invitation, replies, guest list, seating. */
-function eventParts(eventId: string) {
+/**
+ * The guest data under an event's card: replies, guest list, seating. The
+ * invitation and its photos stay, the host's keepsake, until `deleteOwnEvent`.
+ */
+function guestParts(eventId: string) {
   return [
-    db.doc(paths.invitation(eventId)).parent,
     db.collection(paths.replies(eventId)),
     db.doc(paths.guestList(eventId)).parent,
     db.doc(paths.seating(eventId)).parent,
@@ -31,21 +36,35 @@ export async function deleteUploads(eventId: string): Promise<void> {
   await storage.bucket().deleteFiles({ prefix: `events/${eventId}/` });
 }
 
-/** The parts and the uploads. Each goes on its own and can be run again, so all at once. */
+/** The guest parts. Each goes on its own and can be run again, so all at once. */
 async function deleteParts(eventId: string): Promise<void> {
-  await Promise.all([
-    ...eventParts(eventId).map((part) => db.recursiveDelete(part)),
-    deleteUploads(eventId),
-  ]);
+  await Promise.all(
+    guestParts(eventId).map((part) => db.recursiveDelete(part)),
+  );
+}
+
+/** An event card, read plainly; missing is null, unreadable an error. */
+async function readCard(eventId: string): Promise<EventDoc | null> {
+  const ref = db.doc(paths.event(eventId));
+  const snap = await ref.get();
+  if (!snap.exists) return null;
+  const doc = parseCard(eventSchema, ref.path, snap.data());
+  if (!doc) throw new Error(`No readable event card at ${ref.path}.`);
+  return doc;
 }
 
 /**
- * What stays of an event card once its data is gone: enough to show it among
- * the host's past events, with how many came and when it was cancelled. No
- * guest data, password, questions, other counts, summary, print settings or
- * cancel message.
+ * What stays of an event card once it closes: enough to show it among the
+ * host's past events, with its history (the totals that came), and what the
+ * kept invitation is drawn and printed with (template, questions, print
+ * settings). No password, counts, summary or freeze: a frozen event never
+ * closes (Delete event closes one only on its way out). A kept invitation is one the host saved.
  */
-export function leftoverEvent(doc: EventDoc): EventDoc {
+export function leftoverEvent(
+  doc: EventDoc,
+  now: Date,
+  invitationKept: boolean,
+): EventDoc {
   return {
     hostId: doc.hostId,
     title: doc.title,
@@ -58,27 +77,37 @@ export function leftoverEvent(doc: EventDoc): EventDoc {
     preloaded: doc.preloaded,
     package: doc.package,
     templateId: doc.templateId,
-    questions: [],
-    /* Plain totals, no one in them; the rest were things to act on. */
-    counts: {
-      ...EMPTY_COUNTS,
-      coming: doc.counts.coming,
-      notComing: doc.counts.notComing,
-    },
+    questions: doc.questions,
+    ...(doc.print && { print: doc.print }),
+    counts: EMPTY_COUNTS,
     summary: EMPTY_SUMMARY,
-    ...(doc.cancelled && { cancelled: { message: "", at: doc.cancelled.at } }),
+    frozen: null,
     dataDeleted: true,
+    ...(doc.dataDeletedAt && { dataDeletedAt: doc.dataDeletedAt }),
+    closedAt: Timestamp.fromDate(now),
+    invitationKept,
+    history: doc.history,
     version: doc.version,
-    /* Its replies and list are deleted with it. */
-    dataVersion: doc.dataVersion + 1,
-    /* Its invitation is deleted with it too. */
-    invitationVersion: doc.invitationVersion + 1,
+    dataVersion: doc.dataVersion,
+    invitationVersion: doc.invitationVersion,
     createdAt: doc.createdAt,
   };
 }
 
 /**
- * Blocks a deleted event's link for `SLUG_BLOCK_DAYS`, so an old printed card
+ * Once the event takes no saves, the photos its kept invitation doesn't show
+ * go at once: ones the host replaced or removed, or an upload that raced the
+ * close; with no invitation kept, every one. An unreadable card keeps them.
+ */
+async function deleteStrayPhotos(eventId: string, now: Date): Promise<void> {
+  const snap = await db.doc(paths.invitation(eventId)).get();
+  if (!snap.exists) return deleteUploads(eventId);
+  const card = parseSnap(invitationSchema, snap);
+  if (card) await deleteUnusedPhotos(eventId, card, now, 0);
+}
+
+/**
+ * Blocks a closed event's link for `SLUG_BLOCK_DAYS`, so an old printed card
  * never opens a stranger's invitation. Only this event's own link: one freed
  * and taken since is left alone. Inside the caller's transaction (reads first).
  */
@@ -100,45 +129,96 @@ export async function blockOwnLink(
 }
 
 /**
- * Deletes a past or cancelled event's data. The parts and uploads go first;
- * then, in one transaction, the link is blocked for a while and the card is
- * stripped to its leftover; then the parts once more, for a save that landed
- * in between. Stopped before the strip, the card is still whole, so running
- * it again finishes the job. No host check: the caller (`deleteOwnEventData`,
- * or the nightly job) has made it.
+ * Deletes an event's guest data and nothing else: the parts first; then, in
+ * one transaction, the card marks it deleted, its counts zeroed and the
+ * coming / not coming totals kept on its history; then the parts once more,
+ * for a reply that landed in between (replies and guest list saves refuse a
+ * card whose data is deleted). Stopped before the card is written, it is
+ * still whole, so running it again finishes the job. No host check: the
+ * caller (`deleteOwnEventData`, or closing) has made it. The nightly job's
+ * `stillDue` is asked again on the card as it is before anything goes and
+ * in the transaction: a host's change since its query (a reopen) stops it.
+ * True when it deleted.
  */
-export async function deleteEventData(
+export async function deleteGuestData(
   eventId: string,
   now: Date,
-): Promise<void> {
-  const ref = db.doc(paths.event(eventId));
-  const snap = await ref.get();
-  if (!snap.exists) return;
-  const doc = parseCard(eventSchema, ref.path, snap.data());
-  if (!doc) throw new Error(`No readable event card at ${ref.path}.`);
-  if (doc.dataDeleted) return;
+  by: "host" | "festio",
+  stillDue: (doc: EventDoc) => boolean = () => true,
+): Promise<boolean> {
+  const doc = await readCard(eventId);
+  if (!doc || doc.dataDeleted || !stillDue(doc)) return false;
 
   await deleteParts(eventId);
 
-  await db.runTransaction(async (tx) => {
-    /* Read again: the card as it is now is the one stripped. */
+  const marked = await db.runTransaction(async (tx) => {
+    /* Read again: the card as it is now is the one marked. */
+    const ref = db.doc(paths.event(eventId));
     const fresh = parseCard(eventSchema, ref.path, (await tx.get(ref)).data());
     if (!fresh) throw new Error(`No readable event card at ${ref.path}.`);
-    await blockOwnLink(tx, fresh.slug, eventId, now);
-    tx.set(ref, leftoverEvent(fresh));
+    if (fresh.dataDeleted || !stillDue(fresh)) return false;
+    const at = Timestamp.fromDate(now);
+    tx.update(ref, {
+      dataDeleted: true,
+      dataDeletedAt: at,
+      counts: EMPTY_COUNTS,
+      summary: EMPTY_SUMMARY,
+      /* Its replies and list are deleted. */
+      dataVersion: fresh.dataVersion + 1,
+      history: [
+        ...fresh.history,
+        {
+          kind: "dataDeleted",
+          at,
+          by,
+          coming: fresh.counts.coming,
+          notComing: fresh.counts.notComing,
+        },
+      ],
+    });
+    return true;
   });
 
-  /*
-   * A save that landed while the parts went is still there. Every save
-   * refuses a stripped card in its own transaction, so a second sweep now
-   * leaves nothing behind.
-   */
-  await deleteParts(eventId);
+  if (marked) await deleteParts(eventId);
+  return marked;
 }
 
 /**
- * The host's Delete now: one of their events, past on its own clock or
- * cancelled, and not already a leftover.
+ * Closes an event, the retention window after it: its guest data first if
+ * it is still there; then, in one transaction, the link is blocked for a
+ * while and the card stripped to the keepsake; then the photos the kept
+ * invitation doesn't show. No host check: the caller (the nightly job,
+ * `deleteWholeEvent`) has made it; `stillDue` as for `deleteGuestData`.
+ * True when it closed.
+ */
+export async function closeEvent(
+  eventId: string,
+  now: Date,
+  by: "host" | "festio" = "festio",
+  stillDue: (doc: EventDoc) => boolean = () => true,
+): Promise<boolean> {
+  const doc = await readCard(eventId);
+  if (!doc || doc.closedAt || !stillDue(doc)) return false;
+  await deleteGuestData(eventId, now, by, stillDue);
+
+  const closed = await db.runTransaction(async (tx) => {
+    const ref = db.doc(paths.event(eventId));
+    const fresh = parseCard(eventSchema, ref.path, (await tx.get(ref)).data());
+    if (!fresh) throw new Error(`No readable event card at ${ref.path}.`);
+    if (fresh.closedAt || !stillDue(fresh)) return false;
+    const invitation = await tx.get(db.doc(paths.invitation(eventId)));
+    await blockOwnLink(tx, fresh.slug, eventId, now);
+    tx.set(ref, leftoverEvent(fresh, now, invitation.exists));
+    return true;
+  });
+
+  if (closed) await deleteStrayPhotos(eventId, now);
+  return closed;
+}
+
+/**
+ * The host's Delete guest data: one of their events whose day has passed on
+ * its own clock, or a frozen one at any time, its guest data still there.
  */
 export async function deleteOwnEventData(
   hostId: string,
@@ -146,6 +226,44 @@ export async function deleteOwnEventData(
   now: Date,
 ): Promise<void> {
   const doc = await readOwnEvent(hostId, eventId);
-  if (!(pastOn(doc, now) || doc.cancelled)) throw new SaveRefused("notAllowed");
-  await deleteEventData(eventId, now);
+  if (doc.dataDeleted || !(doc.frozen || pastOn(doc, now))) {
+    throw new SaveRefused("notAllowed");
+  }
+  await deleteGuestData(eventId, now, "host");
+}
+
+/**
+ * Everything of one event, card last: closed first while the card is whole
+ * (its guest data deleted, its link blocked), then its photos, the card with all under
+ * it, and the photos once more for an upload that landed in between. Safe to
+ * run again. No host check: the caller (`deleteOwnEvent`, the account's
+ * deletion) has made it. A card that can't be read is the caller's to judge.
+ */
+export async function deleteWholeEvent(
+  eventId: string,
+  doc: EventDoc | null,
+  now: Date,
+): Promise<void> {
+  if (doc && !doc.closedAt) await closeEvent(eventId, now, "host");
+  await deleteUploads(eventId);
+  await db.recursiveDelete(db.doc(paths.event(eventId)));
+  await deleteUploads(eventId);
+}
+
+/**
+ * The host's Delete event: one of theirs, past on its own clock, frozen,
+ * or its guest data already deleted. Everything goes; the link stays blocked
+ * for `SLUG_BLOCK_DAYS`.
+ */
+export async function deleteOwnEvent(
+  hostId: string,
+  eventId: string,
+  now: Date,
+): Promise<void> {
+  const doc = parseSnap(eventSchema, await db.doc(paths.event(eventId)).get());
+  if (!doc || doc.hostId !== hostId) throw new SaveRefused("notFound");
+  if (!(doc.dataDeleted || pastOn(doc, now) || doc.frozen)) {
+    throw new SaveRefused("notAllowed");
+  }
+  await deleteWholeEvent(eventId, doc, now);
 }

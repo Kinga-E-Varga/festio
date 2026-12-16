@@ -15,23 +15,30 @@ import {
 } from "@/db/schemas/event";
 import type { PrintSettings } from "@/types/print";
 import { expectVersion, SaveRefused } from "@/db/writes/save";
+import { countsOf, readCountInputs } from "@/db/writes/counts";
 import { blockSlug, prepareClaim } from "@/db/writes/slugs";
 import { SLUG_BLOCK_DAYS } from "@/lib/config";
 import { addDays, defaultReplyClose, pastOn, todayIn } from "@/lib/event";
+import { EMPTY_SUMMARY } from "@/lib/guests";
 import { isReservedSlug } from "@/lib/slug";
 
 /**
  * The host's own event card, read inside a transaction. Missing, failing its
- * schema or someone else's, the save stops as not found; a leftover whose
- * data is deleted can't be changed at all. Every host save starts here.
+ * schema or someone else's, the save stops as not found; a closed event (the
+ * keepsake) can't be changed at all, and with `guestData` (the guest list's
+ * saves) neither can one whose guest data is deleted. Every host save starts
+ * here.
  */
 export async function ownEvent(
   tx: Transaction,
   hostId: string,
   eventId: string,
+  { guestData = false }: { guestData?: boolean } = {},
 ): Promise<{ ref: DocumentReference; doc: EventDoc }> {
   const ref = db.doc(paths.event(eventId));
-  return { ref, doc: ownedCard(await tx.get(ref), hostId) };
+  const doc = ownedCard(await tx.get(ref), hostId);
+  if (guestData && doc.dataDeleted) throw new SaveRefused("notAllowed");
+  return { ref, doc };
 }
 
 /**
@@ -46,10 +53,19 @@ export async function readOwnEvent(
   return ownedCard(await db.doc(paths.event(eventId)).get(), hostId);
 }
 
+/**
+ * From the day after the event, unless it is frozen, the invitation, its
+ * print settings and Event settings are read only. The guest list isn't: it
+ * stays open until its data is deleted.
+ */
+export function refusePast(doc: EventDoc, now: Date): void {
+  if (!doc.frozen && pastOn(doc, now)) throw new SaveRefused("notAllowed");
+}
+
 function ownedCard(snap: DocumentSnapshot, hostId: string): EventDoc {
   const doc = parseSnap(eventSchema, snap);
   if (!doc || doc.hostId !== hostId) throw new SaveRefused("notFound");
-  if (doc.dataDeleted) throw new SaveRefused("notAllowed");
+  if (doc.closedAt) throw new SaveRefused("notAllowed");
   return doc;
 }
 
@@ -68,6 +84,7 @@ export async function writeEventSettings(
 ): Promise<{ version: number }> {
   return db.runTransaction(async (tx) => {
     const { ref, doc } = await ownEvent(tx, hostId, eventId);
+    refusePast(doc, now);
     expectVersion(doc, input.version);
     if (
       doc.visibility === "hidden" &&
@@ -76,10 +93,8 @@ export async function writeEventSettings(
     ) {
       throw new SaveRefused("unverified");
     }
-    /* Only a leftover is kept once the data is deleted: nothing left to edit. */
-
-    /* From the event day on, the date stays put. */
-    const locked = todayIn(doc.timeZone, now) >= doc.date;
+    /* From the event day on, the date stays put; while frozen, it changes only with Reopen. */
+    const locked = !!doc.frozen || todayIn(doc.timeZone, now) >= doc.date;
     if (locked && input.date !== doc.date) throw new SaveRefused("dateLocked");
     /* Replies may pass the number and it can always go up; it just can't be lowered below them. */
     const replied = doc.counts.coming + doc.counts.notComing;
@@ -128,11 +143,11 @@ export async function writeEventSettings(
 }
 
 /**
- * Cancels an event that hasn't happened yet: its invitation shows the host's
+ * Freezes an event before its day starts: its invitation shows the host's
  * message instead, and replies close. A form-free action, so the version
  * stays as it is.
  */
-export async function writeCancel(
+export async function writeFreeze(
   hostId: string,
   eventId: string,
   message: string,
@@ -140,42 +155,102 @@ export async function writeCancel(
 ): Promise<void> {
   await db.runTransaction(async (tx) => {
     const { ref, doc } = await ownEvent(tx, hostId, eventId);
-    if (doc.cancelled || pastOn(doc, now)) throw new SaveRefused("notAllowed");
+    if (doc.frozen || todayIn(doc.timeZone, now) >= doc.date) {
+      throw new SaveRefused("notAllowed");
+    }
+    const at = Timestamp.fromDate(now);
     tx.update(ref, {
-      cancelled: { message, at: Timestamp.fromDate(now) },
+      frozen: { message, at },
+      history: [...doc.history, { kind: "frozen", at, by: "host" }],
     });
   });
 }
 
+/** Changes a frozen event's message to guests; when it was frozen stays. */
+export async function writeFreezeMessage(
+  hostId: string,
+  eventId: string,
+  message: string,
+): Promise<void> {
+  await db.runTransaction(async (tx) => {
+    const { ref, doc } = await ownEvent(tx, hostId, eventId);
+    if (!doc.frozen) throw new SaveRefused("notAllowed");
+    tx.update(ref, { frozen: { ...doc.frozen, message } });
+  });
+}
+
 /**
- * Takes a cancel back while the data is still there and the event's day
- * hasn't passed: the invitation and replies open again.
+ * Takes a freeze back, any time, on `date`: a day still to come. A new date
+ * sends a custom reply close back to the default. A frozen event whose guest
+ * data was deleted reopens empty. With `freshStart`, the replies sent before
+ * the freeze go in the same transaction, the counters start again from the
+ * list alone and the questions can change again; the pre-loaded list and the
+ * seating chart stay, the host's own planning. Not a guest data deletion:
+ * only the reopen goes into the history. The next version, as the date is
+ * Event settings' field.
  */
 export async function writeReopen(
   hostId: string,
   eventId: string,
   now: Date,
+  { date, freshStart = false }: { date: string; freshStart?: boolean },
 ): Promise<void> {
   await db.runTransaction(async (tx) => {
     const { ref, doc } = await ownEvent(tx, hostId, eventId);
-    if (!doc.cancelled || pastOn(doc, now)) {
-      throw new SaveRefused("notAllowed");
-    }
-    tx.update(ref, { cancelled: FieldValue.delete() });
+    if (!doc.frozen) throw new SaveRefused("notAllowed");
+    if (todayIn(doc.timeZone, now) >= date) throw new SaveRefused("datePast");
+    const fresh = freshStart && (await freshCounts(tx, eventId, doc));
+    tx.update(ref, {
+      frozen: null,
+      date,
+      ...(date !== doc.date && { repliesCloseAt: FieldValue.delete() }),
+      /* The date changes under Event settings: a form opened before must reload. */
+      version: doc.version + 1,
+      ...(doc.dataDeleted && {
+        dataDeleted: false,
+        dataDeletedAt: FieldValue.delete(),
+      }),
+      ...(fresh && {
+        counts: fresh.counts,
+        summary: EMPTY_SUMMARY,
+        questions: doc.questions.map((q) => ({ ...q, answered: false })),
+        dataVersion: doc.dataVersion + 1,
+      }),
+      history: [
+        ...doc.history,
+        { kind: "reopened", at: Timestamp.fromDate(now), by: "host" },
+      ],
+    });
+    if (fresh) for (const reply of fresh.replies) tx.delete(reply);
   });
+}
+
+/** Every reply card to delete, and the counters once they are gone: the list alone. Reads only. */
+async function freshCounts(tx: Transaction, eventId: string, doc: EventDoc) {
+  const [replies, inputs] = await Promise.all([
+    tx.get(db.collection(paths.replies(eventId))),
+    readCountInputs(tx, eventId),
+  ]);
+  return {
+    replies: replies.docs.map((reply) => reply.ref),
+    counts: countsOf({ ...inputs, replies: [] }, doc),
+  };
 }
 
 /**
  * Keeps the printable's settings on the event card, so the print page opens
  * on them. No version: the print form is the only one that writes this field.
+ * Read only once the event is past, unless frozen.
  */
 export async function writePrintSettings(
   hostId: string,
   eventId: string,
   print: PrintSettings,
+  now: Date,
 ): Promise<void> {
   await db.runTransaction(async (tx) => {
-    const { ref } = await ownEvent(tx, hostId, eventId);
+    const { ref, doc } = await ownEvent(tx, hostId, eventId);
+    refusePast(doc, now);
     tx.update(ref, { print });
   });
 }

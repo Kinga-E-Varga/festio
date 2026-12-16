@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PrintEditor } from "@/components/print/PrintEditor";
-import { eventPath, invitationLink } from "@/lib/event";
+import { eventPath, invitationLink, isReadOnly } from "@/lib/event";
 import { invitationValues } from "@/lib/invitation";
 import { eventMetadata, openEvent } from "@/db/reads/access";
 import { loadInvitation } from "@/db/reads/invitation";
@@ -26,8 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PrintPage({ params }: Props) {
   const { id } = await params;
 
-  /* Unknown is not found; archived goes Home, like every event page. */
-  const event = await openEvent(id);
+  /* Unknown is not found; deleted goes Home, unless its invitation is kept. */
+  const event = await openEvent(id, { archived: "kept" });
   const [{ template }, stored] = await Promise.all([
     loadEventTemplate(event, loadSimpleTemplate),
     loadInvitation(event),
@@ -59,6 +59,7 @@ export default async function PrintPage({ params }: Props) {
       }
       defaultNote={t("defaultNote")}
       backTo={eventPath(event.id)}
+      keepsake={isReadOnly(event)}
     />
   );
 }

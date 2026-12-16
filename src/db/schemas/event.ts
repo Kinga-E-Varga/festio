@@ -1,6 +1,6 @@
 import { z } from "zod";
 import {
-  CANCEL_MESSAGE_MAX,
+  FREEZE_MESSAGE_MAX,
   PASSWORD_PATTERN,
   RSVP_OPTION_MAX,
   RSVP_OPTIONS_MAX,
@@ -217,6 +217,27 @@ export const replySummarySchema = z.object({
 });
 
 /** The card's fields, without its cross-field rules: other schemas pick from it. */
+/**
+ * One step in an event's history. A guest data deletion keeps the coming /
+ * not coming totals it had: plain numbers, no one in them.
+ */
+export const historyEntrySchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.enum(["frozen", "reopened"]),
+    at: momentSchema,
+    by: z.literal("host"),
+  }),
+  z.object({
+    kind: z.literal("dataDeleted"),
+    at: momentSchema,
+    by: z.enum(["host", "festio"]),
+    coming: z.number().int().nonnegative(),
+    notComing: z.number().int().nonnegative(),
+  }),
+]);
+
+export type HistoryEntry = z.infer<typeof historyEntrySchema>;
+
 export const eventFieldsSchema = z.object({
   /** The host's Auth user ID. */
   hostId: idSchema,
@@ -244,15 +265,32 @@ export const eventFieldsSchema = z.object({
   print: printSettingsSchema.optional(),
   counts: eventCountsSchema,
   summary: replySummarySchema,
-  /** Missing = not cancelled. */
-  cancelled: z
+  /**
+   * Frozen by the host: their note to guests, and when. Stored as null when
+   * not frozen, so the nightly job can leave frozen events out of its date
+   * query (as `closedAt`).
+   */
+  frozen: z
     .object({
-      message: z.string().trim().max(CANCEL_MESSAGE_MAX),
+      message: z.string().trim().max(FREEZE_MESSAGE_MAX),
       at: momentSchema,
     })
-    .optional(),
-  /** Past the retention window: only a leftover of this card remains. */
+    .nullable()
+    .default(null),
+  /** Its guest data (replies, guest list, seating) is deleted; a reopen clears it. */
   dataDeleted: z.boolean(),
+  /** When the guest data went: the nightly job, or the host's Delete guest data before it. */
+  dataDeletedAt: momentSchema.optional(),
+  /**
+   * Closed by the nightly job, `GUEST_DATA_RETENTION_DAYS` after the event:
+   * only the keepsake is left, its link blocked. Stored as null until then,
+   * so the job can query the open ones.
+   */
+  closedAt: momentSchema.nullable().default(null),
+  /** Closed with a saved invitation: the host's keepsake, until they delete it. */
+  invitationKept: z.boolean().default(false),
+  /** What happened to the event, oldest first: every freeze, reopen and guest data deletion. */
+  history: z.array(historyEntrySchema).default([]),
   version: versionSchema,
   /**
    * Goes up by one with every save that writes or deletes a reply card or
@@ -284,7 +322,7 @@ export const eventSchema = eventFieldsSchema.refine(
 /**
  * What Event settings sends: the fields its form edits, and the card's
  * version it started from. The package, template, questions, counters,
- * cancel and print settings are never in it, so only the server changes them.
+ * freeze and print settings are never in it, so only the server changes them.
  */
 export const eventSettingsSchema = eventFieldsSchema
   .pick({

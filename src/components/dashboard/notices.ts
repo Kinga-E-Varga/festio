@@ -6,6 +6,7 @@ import {
   eventStatus,
   eventPath,
   floodReportPath,
+  formatDay,
   formatDeadline,
   formatDuration,
   isArchived,
@@ -29,6 +30,7 @@ const TONE_ORDER: Record<NoticeTone, number> = {
   deletion: 1,
   hidden: 2,
   setup: 3,
+  frozen: 0,
 };
 
 /** Where each notice takes the host, by key. One without a page yet has none. */
@@ -38,6 +40,7 @@ const NOTICE_HREF: Partial<Record<string, (eventId: string) => string>> = {
   repliesClosing: (eventId) => eventPath(eventId, "guests"),
   repliesClosed: (eventId) => eventPath(eventId, "guests"),
   hidden: (eventId) => eventPath(eventId, "details"),
+  frozen: (eventId) => eventPath(eventId, "details"),
   setupGuests: (eventId) => eventPath(eventId, "guests"),
   setupClose: (eventId) => eventPath(eventId, "details"),
 };
@@ -93,6 +96,43 @@ function closingOnRail(event: DashboardEvent): boolean {
   );
 }
 
+/** Over, with its data not yet deleted: the last chance to export it. */
+function deletingNotice(event: DashboardEvent): AttentionNotice[] {
+  if (!isPast(event) || event.dataDeleted) return [];
+  return [
+    {
+      id: `deleting-${event.id}`,
+      eventId: event.id,
+      key: "deleting",
+      values: { event: shortTitle(event) },
+      eventDate: event.date,
+      tone: "deletion",
+    },
+  ];
+}
+
+/**
+ * A frozen event: its Overview says when it was frozen, and that it reopens
+ * with a new date when the host is ready; nothing else is worth doing for
+ * it, and the rail lists nothing.
+ */
+function frozenNotices(
+  event: DashboardEvent,
+  overview: boolean,
+): AttentionNotice[] {
+  if (!overview) return [];
+  return [
+    {
+      id: `frozen-${event.id}`,
+      eventId: event.id,
+      key: "frozen",
+      values: { event: shortTitle(event) },
+      frozenOn: event.frozenOn,
+      tone: "frozen",
+    },
+  ];
+}
+
 /**
  * One event's notices. On the rail (`overview` false) only what still needs
  * the host now: active events for replies, nothing about a past one but its
@@ -103,6 +143,7 @@ function eventNotices(
   event: DashboardEvent,
   overview: boolean,
 ): AttentionNotice[] {
+  if (event.frozen) return frozenNotices(event, overview);
   const base = { eventId: event.id, values: { event: shortTitle(event) } };
   const active = overview || eventStatus(event) === "active";
   const past = isPast(event);
@@ -159,17 +200,7 @@ function eventNotices(
       });
     }
   }
-  /* Over, with its data not yet deleted: the last chance to export it. */
-  if (past && !event.dataDeleted) {
-    notices.push({
-      ...base,
-      id: `deleting-${event.id}`,
-      key: "deleting",
-      eventDate: event.date,
-      tone: "deletion",
-    });
-  }
-  return notices;
+  return [...notices, ...deletingNotice(event)];
 }
 
 /**
@@ -199,21 +230,22 @@ export function eventTodos(event: DashboardEvent): AttentionNotice[] {
 export function useNoticeValues() {
   const locale = useLocale();
 
+  /* The day `{date}` names: the form's close, the event's own day, or the deletion. */
+  const day = (notice: AttentionNotice, eventDate: string) => {
+    if (notice.key.startsWith("replies")) {
+      return replyClose({ date: eventDate, repliesCloseAt: notice.closesAt });
+    }
+    return deletionDate({ date: eventDate });
+  };
+
   return (notice: AttentionNotice) => ({
     ...notice.values,
     ...(notice.span ? { time: formatDuration(notice.span, locale) } : {}),
     ...(notice.eventDate
-      ? {
-          date: formatDeadline(
-            notice.key.startsWith("replies")
-              ? replyClose({
-                  date: notice.eventDate,
-                  repliesCloseAt: notice.closesAt,
-                })
-              : deletionDate(notice.eventDate),
-            locale,
-          ),
-        }
+      ? { date: formatDeadline(day(notice, notice.eventDate), locale) }
+      : {}),
+    ...(notice.frozenOn
+      ? { frozenOn: formatDay(notice.frozenOn, locale) }
       : {}),
   });
 }

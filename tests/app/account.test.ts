@@ -55,12 +55,12 @@ test("Settings shows the account deletion to its host", async () => {
 });
 
 test("upcoming events block the deletion: listed, and no Delete account button", async () => {
-  /* The seed host has events still to come, not cancelled. */
+  /* The seed host has events still to come, not frozen. */
   const { body } = await page(
     "/dashboard/settings",
     await hostCookie(SEED_HOST),
   );
-  expect(body).toContain("Cancel them first, or wait until they have passed");
+  expect(body).toContain("Freeze them first, or wait until they have passed");
   expect(body).toMatch(/href="\/dashboard\/events\/[^"]+\/details"/);
   const buttons = [...body.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map(
     (m) => m[1],

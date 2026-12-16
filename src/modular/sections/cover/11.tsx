@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "@/modular/Photo";
 import { imageSrc, longDate, text } from "@/modular/content";
 import { EYEBROW, PHOTO_DARK, COVER_DATE } from "@/modular/styles";
 import { CoverNames } from "@/modular/CoverNames";
@@ -63,7 +63,7 @@ export function Variant({ values, basics, language }: VariantProps) {
       <div className={STAGE}>
         {/* The photo as it is, not washed: the words rely on it being light there. */}
         {photo ? (
-          <Image
+          <Photo
             src={photo}
             alt=""
             fill

@@ -34,12 +34,15 @@ export function CartRow({
   draft,
   pack,
   look,
+  note,
   onRemove,
 }: {
   draft: Draft;
   pack: PackageId;
   /** Checkout's fuller row, as Create's In your cart: the picture, Card or Website invitation, the package as text. */
   look?: { picture: ReactNode; kind: "simple" | "modular" };
+  /** Under the row: Checkout's word on the event that uses the free one. */
+  note?: ReactNode;
   onRemove: () => void;
 }) {
   const t = useTranslations("Rail");
@@ -99,6 +102,7 @@ export function CartRow({
         <Icon name="trash" className="size-3.5" strokeWidth={2} />
         {t("cartRemove")}
       </button>
+      {note}
     </li>
   );
 }

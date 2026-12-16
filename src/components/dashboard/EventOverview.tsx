@@ -26,7 +26,7 @@ interface EventOverviewProps {
   todos: AttentionNotice[];
   /** Its latest replies, newest first. */
   latest: RsvpActivity[];
-  /** The invitation drawn live and shrunk, Edit on its corner; none before a design is picked. */
+  /** The invitation drawn live and shrunk, Edit and Print on its corner; none before a design is picked. */
   preview: OverviewPreview | null;
 }
 
@@ -60,7 +60,7 @@ export function EventOverview({
         <div className={TWO_COLUMNS}>
           <div className="flex flex-col gap-4">
             <EventBox event={event} />
-            {/* A box of its own, Edit on its corner. */}
+            {/* A box of its own, Edit and Print on its corner. */}
             {preview?.picture}
             <ShareBox event={event} />
             <PackageBox event={event} />

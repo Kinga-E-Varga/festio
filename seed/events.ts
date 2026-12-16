@@ -9,6 +9,7 @@ import {
   TIME_ZONE,
   dayFromNow,
   households,
+  momentFromNow,
   partyReply,
   type SeedReply,
 } from "./build";
@@ -98,6 +99,10 @@ function crowd({
 const shared = {
   questions: DEFAULT_QUESTIONS,
   dataDeleted: false,
+  frozen: null,
+  closedAt: null,
+  invitationKept: false,
+  history: [],
   timeZone: TIME_ZONE,
 };
 
@@ -290,7 +295,7 @@ export const SEED_EVENTS: SeedEvent[] = [
     guestList: [],
   },
   {
-    /* Past the retention window: only the leftover event card is kept. */
+    /* Past the retention window: closed, only the leftover event card is kept. */
     id: "cumetrie-luca",
     event: {
       ...shared,
@@ -303,6 +308,18 @@ export const SEED_EVENTS: SeedEvent[] = [
       preloaded: true,
       package: "standard",
       dataDeleted: true,
+      dataDeletedAt: momentFromNow(-24),
+      closedAt: momentFromNow(-24),
+      /* Deleted and closed by the nightly job, 60 days after it: the totals it kept. */
+      history: [
+        {
+          kind: "dataDeleted",
+          at: momentFromNow(-24),
+          by: "festio",
+          coming: 52,
+          notComing: 9,
+        },
+      ],
     },
     replies: [],
     guestList: [],

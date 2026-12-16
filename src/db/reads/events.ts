@@ -50,8 +50,20 @@ function toDashboardEvent(
     repliesCloseAt: doc.repliesCloseAt,
     repliesCloseIn: spanFrom(now, replyCloseAt(doc)),
     dataDeleted: doc.dataDeleted,
-    cancelled: Boolean(doc.cancelled),
-    cancelMessage: doc.cancelled?.message,
+    closed: doc.closedAt !== null,
+    history: doc.history.map(({ at, ...step }) => ({
+      ...step,
+      on: todayIn(doc.timeZone, at.toDate()),
+    })),
+    dataDeletedOn: doc.dataDeletedAt
+      ? todayIn(doc.timeZone, doc.dataDeletedAt.toDate())
+      : null,
+    invitationKept: doc.invitationKept,
+    frozen: Boolean(doc.frozen),
+    freezeMessage: doc.frozen?.message,
+    frozenOn: doc.frozen
+      ? todayIn(doc.timeZone, doc.frozen.at.toDate())
+      : undefined,
     print: doc.print,
     version: doc.version,
     dataVersion: doc.dataVersion,
@@ -98,8 +110,7 @@ export async function eventIdBySlug(slug: string): Promise<string | null> {
 }
 
 /**
- * Whether a link that opens nothing is blocked because its event's data was
- * deleted: "no longer available" rather than "not found". The old link of a
+ * Whether a link that opens nothing is blocked because its event closed: "no longer available" rather than "not found". The old link of a
  * renamed event is blocked too, but is simply not found.
  */
 export async function linkGone(slug: string): Promise<boolean> {
@@ -107,7 +118,7 @@ export async function linkGone(slug: string): Promise<boolean> {
   if (!link?.blockedUntil) return false;
   const event = await db.doc(paths.event(link.eventId)).get();
   /* No card at all: a deleted account took its events, leaving the link blocked. */
-  return !event.exists || event.get("dataDeleted") === true;
+  return !event.exists || event.get("closedAt") != null;
 }
 
 /**
@@ -117,19 +128,19 @@ export async function linkGone(slug: string): Promise<boolean> {
  */
 const eventIds = createMemo<string>();
 
-/** The event card, read fresh, if it still has this link and its data. */
+/** The event card, read fresh, if it still has this link and isn't closed. */
 async function eventAtLink(
   eventId: string,
   slug: string,
 ): Promise<DashboardEvent | null> {
   const snapshot = await db.doc(paths.event(eventId)).get();
   const event = toView(eventId, snapshot.data(), new Date());
-  return event && event.slug === slug && !event.dataDeleted ? event : null;
+  return event && event.slug === slug && !event.closed ? event : null;
 }
 
 /**
  * The event a guest link points at, or null: no such link, a blocked link
- * (its event moved off it or its data went), an event that has since moved
+ * (its event moved off it or closed), an event that has since moved
  * to another link, or nothing left to show. The link's card is read only when
  * this server hasn't kept it, or what it kept no longer matches.
  */

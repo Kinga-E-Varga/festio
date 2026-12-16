@@ -48,7 +48,20 @@ export function homeRows(events: DashboardEvent[]): HomeEventRow[] {
       expectedGuests: event.expectedGuests,
       status: eventStatus(event),
       archived: isArchived(event),
+      deletedOn: event.dataDeletedOn,
     }),
+  );
+}
+
+/**
+ * The soonest event still ahead with a date to count down to: not past, not
+ * frozen (a frozen one keeps its old date, often passed). Expects soonest first.
+ */
+export function nextDated<T extends { status: EventStatus }>(
+  events: T[],
+): T | undefined {
+  return events.find(
+    (event) => event.status !== "past" && event.status !== "frozen",
   );
 }
 
@@ -61,22 +74,37 @@ export function isPast(event: { countdown: TimeSpan }): boolean {
 }
 
 /**
- * Its data deleted, whatever the date (a cancelled event can be deleted
- * before it): the record is a stub, with nothing to open.
+ * Closed by the nightly job, the retention window after the event: the guest
+ * data is gone and only the keepsake is left (`invitationKept`).
  */
-export function isArchived(event: { dataDeleted: boolean }): boolean {
-  return event.dataDeleted;
+export function isArchived(event: { closed: boolean }): boolean {
+  return event.closed;
+}
+
+/**
+ * The invitation, its print settings and Event settings can't change: from
+ * the day after the event, unless frozen, and once closed. The server's
+ * `refusePast` holds the same rule.
+ */
+export function isReadOnly(
+  event: Pick<DashboardEvent, "countdown" | "closed" | "frozen">,
+): boolean {
+  return isArchived(event) || (!event.frozen && isPast(event));
 }
 
 /**
  * Which pile an event is in. Active means guests can open the invitation:
- * not Hidden. A saved event is always paid for. An archived event is past,
- * even one deleted before its date.
+ * not Hidden, not frozen. A saved event is always paid for. An archived
+ * event is past; a frozen one stays frozen, even past its old date, until
+ * it is reopened with a new one.
  */
 export function eventStatus(
-  event: Pick<DashboardEvent, "countdown" | "visibility" | "dataDeleted">,
+  event: Pick<DashboardEvent, "countdown" | "visibility" | "closed" | "frozen">,
 ): EventStatus {
-  if (isPast(event) || isArchived(event)) return "past";
+  if (isArchived(event)) return "past";
+  /* Frozen waits for a new date, even past its old one. */
+  if (event.frozen) return "frozen";
+  if (isPast(event)) return "past";
   return event.visibility !== "hidden" ? "active" : "hidden";
 }
 
@@ -280,9 +308,14 @@ export function dateLocked(event: {
   return countdownNow(event) >= new Date(`${event.date}T00:00`);
 }
 
-/** When the whole record goes, per the configurable retention window. */
-export function deletionDate(date: string): Date {
-  return addDays(new Date(`${date}T00:00`), GUEST_DATA_RETENTION_DAYS);
+/**
+ * When the guest data goes, per the configurable retention window: after the
+ * event, or after its freeze if that comes first.
+ */
+export function deletionDate(event: { date: string; frozenOn?: string }): Date {
+  const from =
+    event.frozenOn && event.frozenOn < event.date ? event.frozenOn : event.date;
+  return addDays(new Date(`${from}T00:00`), GUEST_DATA_RETENTION_DAYS);
 }
 
 /** When the reply form closes as a wall-clock time: the host's own, else the default. */

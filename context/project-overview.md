@@ -8,7 +8,7 @@ Invitation + RSVP + event hub. One coherent product, not a bundle of tools.
 
 Next.js/React, TypeScript, Tailwind. SSR pages with dynamic components. Firebase for hosting/auth; API routes + Cloud Functions for backend. Firestore, region `europe-west` (hard requirement). Fonts via `next/font/google` (self-hosted at build time, no runtime Google request).
 
-Host-uploaded images go to **Firebase Storage** (same `europe-west` region); Firestore documents hold only the resulting path/URL, never image bytes. Uploaded images are covered by the auto-deletion rule under GDPR.
+Host-uploaded images go to **Firebase Storage** (same `europe-west` region); Firestore documents hold only the resulting path/URL, never image bytes. Uploaded images stay with the kept invitation once the event closes (see GDPR); ones it no longer shows go then, the rest with Delete event or the account. From the close they are served to the event's signed-in host alone.
 
 For forms use React Hook Form.
 
@@ -82,9 +82,11 @@ Full spec in `context/features/print.md`.
 
 - Invitations can be saved at any time, public or not. Event details, content and template stay editable; only the **event date** is locked, from the start of the event day.
 - Visibility per invitation: **Hidden / Public / Protected**. Protected reveals a password field (min 4 chars, letters or digits). The password is printed on the physical card, directly below the link.
-- Saving an invitation's changes while not Hidden requires acknowledging a blocking warning that guests won't be notified (shows current RSVP count); host must agree or cancel. Event settings has no such confirm: each change guests would notice (date, link, password, language, visibility, an earlier close) raises its own warning the host must tick before Save unlocks.
-- **Cancel event:** detailed confirmation + host re-enters password. RSVP form closes; invitation page is replaced with a header plus a short custom host message.
-- **Postpone** = just change the date. Notifying guests is the host's responsibility in both cases; nothing is automated.
+- Saving an invitation's changes while not Hidden (and not frozen) requires acknowledging a blocking warning that guests won't be notified (shows current RSVP count); host must agree or cancel. Event settings has no such confirm: each change guests would notice (date, link, password, language, visibility, an earlier close) raises its own warning the host must tick before Save unlocks.
+- **Freeze event** (the host's word for calling it off or postponing it without a date): only before the event's day; host re-enters password and writes a note. The RSVP form closes; guests see only the note, in the invitation's look, with no heading from Festio (Protected asks the password first). While frozen the host edits everything but the date (the invitation, print, Event settings, the note, the guest list); the event never closes and keeps its link.
+- **Reopen:** any time while frozen, with a date still to come (a new date resets a custom reply close). With replies on record the host chooses: keep them, or delete them and start fresh (password; replies only, the guest list and seating chart stay; the questions unlock). With its guest data deleted, it reopens empty.
+- **After the event:** from the day after, unless frozen, the invitation, print settings and Event settings are view only (the printable can still be exported); the guest list stays editable until its data is deleted. The invitation stays open at its link, reply form closed, until the event closes; then it is the host's alone (see GDPR).
+- **Postpone** = change the date, or freeze it until the new date is known. Notifying guests is the host's responsibility in both cases; nothing is automated.
 
 ## Seating chart (paid)
 
@@ -102,7 +104,11 @@ Standard and Custom only. Not built yet.
 ## GDPR
 
 - Host = data controller, Festio = data processor, via a DPA in the Terms.
-- Auto-deletion of the whole invitation record (invitation, guest data, everything but the host account) a set period after the event. Currently 60 days — **must be a single configurable parameter, never hardcoded.**
+- Two steps, a set period after the event. Currently 60 days — **must be a single configurable parameter, never hardcoded.**
+  1. **Delete guest data:** the replies, the guest list and the seating chart, nothing else. Festio does it at the 60 days (a frozen event's 60 days after its latest freeze); the host can do it sooner once the event's day has passed, or any time while it is frozen. The event keeps its link, its invitation at that link (reply form closed) and its settings. Only the coming / not coming totals are kept, not the breakdowns: a small count can point to a person.
+  2. **Closing**, only at the 60 days and never while frozen (deleting the guest data first if it is still there): the invitation leaves its link, the link is blocked for a year, then freed; the editor locks. The invitation (content, design, images, print settings) stays in the host's account as a keepsake, view only, until the host deletes the event or their account.
+- **Delete event** (once past, or any time while frozen): everything goes, and it leaves the dashboard; payment records, the blocked link name and the free-event mark stay. A closed event still shows on the dashboard: its name, when it was held, when its guest data was deleted, its invitation.
+- The event's Key dates and its guest list say what happened: frozen, reopened, guest data deleted (by the host or by Festio).
 - Plain-language privacy notice on the RSVP form: what's collected, who sees it, retention.
 - Consent both ways: host uses guest data only for this event; guest agrees to that use.
 

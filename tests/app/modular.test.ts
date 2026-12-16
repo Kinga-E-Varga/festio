@@ -21,7 +21,7 @@ const CARD = db.doc(paths.event(MODULAR.id));
 const NAMES = ["Ioana", "Radu"];
 const DRAFT = "Doar o ciornă ascunsă";
 const PASSWORD = "festio1";
-const CANCEL_MESSAGE = "Sorry, the party is off.";
+const FREEZE_MESSAGE = "Sorry, the party is off.";
 /* One of the editor's samples (`DEFAULTS`, the cover's details): editor-only. */
 const SAMPLE = "Villa Cassis";
 
@@ -38,12 +38,12 @@ beforeAll(async () => {
   await CARD.update({ visibility: "public" });
 });
 
-/* Each test starts from the Public, not cancelled event. */
+/* Each test starts from the Public, not frozen event. */
 afterEach(async () => {
   await CARD.update({
     visibility: "public",
     password: FieldValue.delete(),
-    cancelled: FieldValue.delete(),
+    frozen: FieldValue.delete(),
   });
 });
 
@@ -74,13 +74,13 @@ test("a Protected modular link shows only the password page", async () => {
   expect(mentions(body, "Revelion 2027")).toBe(false);
 });
 
-test("a cancelled modular link shows only the host's message", async () => {
+test("a frozen modular link shows only the host's message", async () => {
   await CARD.update({
-    cancelled: { message: CANCEL_MESSAGE, at: Timestamp.now() },
+    frozen: { message: FREEZE_MESSAGE, at: Timestamp.now() },
   });
   const { status, body } = await guestPage(SLUG);
   expect(status).toBe(200);
-  expect(mentions(body, CANCEL_MESSAGE)).toBe(true);
+  expect(mentions(body, FREEZE_MESSAGE)).toBe(true);
   for (const name of NAMES) expect(mentions(body, name), name).toBe(false);
 });
 

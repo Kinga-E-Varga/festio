@@ -1,7 +1,8 @@
 import { useTranslations } from "next-intl";
+import { BannerText } from "@/components/dashboard/Banner";
 import { Icon } from "@/components/icons";
 import { NoticeAction } from "@/components/dashboard/NoticeAction";
-import { WARNING_SOFT, BANNER_TITLE } from "@/components/dashboard/styles";
+import { DANGER_SOFT, WARNING_SOFT } from "@/components/dashboard/styles";
 import { useNoticeValues } from "@/components/dashboard/notices";
 import { Link } from "@/i18n/navigation";
 import type { AttentionNotice, IconName, NoticeTone } from "@/types/dashboard";
@@ -14,10 +15,20 @@ const TONE_ICON: Record<NoticeTone, IconName> = {
   hidden: "eyeOff",
   setup: "list",
   deletion: "download",
+  frozen: "calendar",
 };
 
-/** A to-do: a small warning-tinted box of its own, coloured as the Hidden tag. */
-const TODO_ITEM = `rounded-ui ${WARNING_SOFT} transition-colors hover:bg-warning-200`;
+/** A to-do's colours: warning-tinted as the Hidden tag; a frozen event's in danger. */
+const WARNING_TODO = {
+  item: `${WARNING_SOFT} hover:bg-warning-200`,
+  icon: "text-warning-600",
+  text: "text-warning-700",
+};
+const DANGER_TODO = {
+  item: `${DANGER_SOFT} hover:bg-danger-300`,
+  icon: "text-danger-600",
+  text: "text-danger-800",
+};
 
 /**
  * What an event is waiting on, most urgent first: the alerts for this event,
@@ -41,6 +52,7 @@ export function TodoBoard({ todos }: { todos: AttentionNotice[] }) {
         const values = noticeValues(notice);
         const task = tNotices(`${notice.key}.task`, values);
         const action = tNotices(`${notice.key}.action`, values);
+        const tone = notice.tone === "frozen" ? DANGER_TODO : WARNING_TODO;
 
         /*
          * The whole box is the link or button, raised over the card's own
@@ -48,29 +60,31 @@ export function TodoBoard({ todos }: { todos: AttentionNotice[] }) {
          * shown.
          */
         return (
-          <li key={notice.id} className={TODO_ITEM}>
+          <li
+            key={notice.id}
+            className={`rounded-ui transition-colors ${tone.item}`}
+          >
             <NoticeAction
               notice={notice}
               className="group relative z-10 flex w-full items-center gap-3 px-3 py-3.5 text-left"
             >
-              <Icon
-                name={TONE_ICON[notice.tone]}
-                strokeWidth={2}
-                className="mt-[1.5px] size-4 shrink-0 self-start text-warning-600"
-              />
-              {/* Worded and set as the event editor's banners. */}
-              <span className="min-w-0 flex-1 meta-face leading-[1.5] text-warning-700">
-                <span className={BANNER_TITLE}>
-                  {task}
-                  <span className="sr-only">: {action}</span>
-                </span>
-                <span className="block">
-                  {tBanner(`${notice.key}Body`, values)}
-                </span>
-              </span>
+              {/* Worded and set as the banners. */}
+              <BannerText
+                icon={TONE_ICON[notice.tone]}
+                iconClassName={tone.icon}
+                className={`min-w-0 flex-1 ${tone.text}`}
+                title={
+                  <>
+                    {task}
+                    <span className="sr-only">: {action}</span>
+                  </>
+                }
+              >
+                {tBanner(`${notice.key}Body`, values)}
+              </BannerText>
               <Icon
                 name="chevron"
-                className="size-[13px] shrink-0 -rotate-90 text-warning-600 transition-transform group-hover:translate-x-0.5"
+                className={`size-[13px] shrink-0 -rotate-90 transition-transform group-hover:translate-x-0.5 ${tone.icon}`}
               />
             </NoticeAction>
             {/* A link of its own, so it sits under the box's text, not in it. */}

@@ -6,7 +6,7 @@ import { CreateEventCard } from "@/components/dashboard/home/CreateEventCard";
 import { EventsBox } from "@/components/dashboard/home/EventsBox";
 import { NextEventCard } from "@/components/dashboard/home/NextEventCard";
 import { CONTENT_WIDTH, TWO_COLUMNS } from "@/components/dashboard/styles";
-import { homeRows, TODAY_PARTS } from "@/lib/event";
+import { homeRows, nextDated, TODAY_PARTS } from "@/lib/event";
 import { loadHostSummary } from "@/db/reads/dashboard";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,7 +19,7 @@ export default async function DashboardPage() {
   const format = await getFormatter();
   const { host, events, notices } = await loadHostSummary();
   const rows = homeRows(events);
-  const nextRow = rows.find((row) => row.status !== "past");
+  const nextRow = nextDated(rows);
   const next = nextRow && events.find((event) => event.id === nextRow.id);
 
   return (

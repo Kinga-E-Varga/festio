@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "@/modular/Photo";
 import type { ReactNode } from "react";
 import { imageSrc, isOn, text } from "@/modular/content";
 import { CORNER, PAD, SECTION_GROUND, SPLIT } from "@/modular/styles";
@@ -54,7 +54,7 @@ export function PhotoStory({
         <div
           className={`relative aspect-[4/5] w-full overflow-hidden ${CORNER}`}
         >
-          <Image
+          <Photo
             src={src}
             alt={text(values, "photoAlt")}
             fill

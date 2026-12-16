@@ -33,7 +33,7 @@ export type SaveError =
   | "locked"
   | "closed"
   | "paused"
-  /* Deleting the account: an event that is neither past nor cancelled. */
+  /* Deleting the account: an event that is neither past nor frozen. */
   | "activeEvents"
   /* Account deletion started, then stopped: the action's only. */
   | "unfinished";

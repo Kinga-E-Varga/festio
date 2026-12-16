@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { Timestamp } from "firebase-admin/firestore";
 import { expect, test } from "vitest";
 import { db, storage } from "@/db/admin";
 import { paths } from "@/db/paths";
@@ -7,7 +8,7 @@ import { writeInvitation } from "@/db/writes/invitation";
 import { loadPhoto } from "@/db/reads/photos";
 import { deleteUnusedPhotos, writePhoto } from "@/db/writes/photos";
 import { isPhotoPath, photoFolder } from "@/lib/photos";
-import { createEvent, refusedWith, TEST_HOST } from "../helpers/events";
+import { createEvent, NOW, refusedWith, TEST_HOST } from "../helpers/events";
 import { photoBytes, upload, uploaded } from "../helpers/uploads";
 
 const MODULAR = () => Promise.resolve(true);
@@ -260,4 +261,24 @@ test("loadPhoto is null for a file stored as another type", async () => {
     .file(path)
     .save(photoBytes("png", 100), { contentType: "image/png" });
   expect(await loadPhoto(path)).toBeNull();
+});
+
+test("a past event takes no photo, unless frozen", async () => {
+  const photo = { bytes: photoBytes("webp"), type: "image/webp" };
+  const past = await createEvent({ date: "2029-01-09" });
+  expect(
+    await refusedWith(
+      writePhoto(TEST_HOST, past.id, photo, MODULAR, undefined, NOW),
+    ),
+  ).toBe("notAllowed");
+  expect(await filesIn(past.id)).toEqual([]);
+  const frozen = await createEvent({
+    date: "2029-01-09",
+    frozen: { message: "Sorry", at: Timestamp.fromDate(NOW) },
+  });
+  expect(
+    await refusedWith(
+      writePhoto(TEST_HOST, frozen.id, photo, MODULAR, undefined, NOW),
+    ),
+  ).toBe("ok");
 });

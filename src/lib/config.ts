@@ -76,7 +76,7 @@ export const PHOTO_PICK_MAX_MB = 20;
 /** The most files one event's Storage folder may hold, photos in use and unsaved ones together. */
 export const PHOTO_FOLDER_MAX = 30;
 
-/** A photo another editor just uploaded for its own save is never deleted; the next save or the event's deletion clears it. */
+/** A photo another editor just uploaded for its own save is never deleted; the next save or the guest data's deletion clears it. */
 export const PHOTO_DELETE_GRACE_MINUTES = 10;
 
 /** How long a save waits for the photo clean-up before answering anyway: Storage retries a failure for over a minute. */

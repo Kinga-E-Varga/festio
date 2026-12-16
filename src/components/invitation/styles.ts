@@ -148,11 +148,11 @@ const REMOVE_NAME =
 export const WARNING =
   "text-[12px] text-center leading-[1.45] text-[color:var(--c6)]";
 
-/** The reply panel's heading line, and the password and cancelled pages' title: the invitation's primary face in `--c3`. */
+/** The reply panel's heading line, and the password and frozen pages' title: the invitation's primary face in `--c3`. */
 export const REPLY_TITLE =
   "font-[family-name:var(--font-primary)] text-[24px] text-center text-balance leading-[1.5] text-[color:var(--c3)]";
 
-/** A guest-facing line in its own right (replies closed, the host's cancel message), in `--c3`. */
+/** A guest-facing line in its own right (replies closed, the host's freeze message), in `--c3`. */
 export const REPLY_LINE =
   "text-center text-[14px] leading-[1.45] text-[color:var(--c3)]";
 

@@ -23,7 +23,7 @@ export interface NoticeSkin {
 }
 
 /**
- * How a page standing in for the invitation (the password, a cancelled
+ * How a page standing in for the invitation (the password, a frozen
  * event) looks: the page's vars, faces and ground, the box's fill and
  * corners, and the skin. Plain strings and a style only, so a server page
  * can build it and hand it over; none of the invitation's words.

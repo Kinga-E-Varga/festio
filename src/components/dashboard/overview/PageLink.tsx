@@ -13,9 +13,9 @@ const OFF = "meta-face cursor-not-allowed font-semibold text-neutral-500";
 interface PageLinkProps {
   page: EventPageLink | undefined;
   label: string;
-  /** Where it sits, e.g. Edit on the picture's corner. */
+  /** Where it sits. */
   className?: string;
-  /** A fuller name, read out and shown on hover, where the label is short (Edit). */
+  /** A fuller name, read out and shown on hover, where the label is short. */
   hint?: string;
 }
 

@@ -56,6 +56,8 @@ interface PrintEditorProps {
   defaultNote: string;
   /** Where Quit editor goes: the event's Overview. */
   backTo?: string;
+  /** A kept invitation, its guest data deleted: export saves nothing (the event takes no saves). */
+  keepsake?: boolean;
 }
 
 /**
@@ -75,6 +77,7 @@ export function PrintEditor({
   passwordLine,
   defaultNote,
   backTo,
+  keepsake = false,
 }: PrintEditorProps) {
   const [settings, setSettings] = useState<PrintSettings>(
     initial ?? {
@@ -96,7 +99,9 @@ export function PrintEditor({
   const toast = useToast();
 
   async function exportPrint() {
-    const result = await orFailed(savePrintSettings(eventId, settings));
+    const result = keepsake
+      ? { success: true as const }
+      : await orFailed(savePrintSettings(eventId, settings));
     if (!result.success) {
       toast.show(tError(result.error), "error");
       return;

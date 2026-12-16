@@ -99,13 +99,13 @@ function payment(seed: SeedEvent): PaymentDoc | undefined {
   });
 }
 
-/** A deleted event's link stays blocked for a while after its data went. */
+/** A closed event's link stays blocked for a while after it closed. */
 function slugCard(seed: SeedEvent) {
   return slugDocSchema.parse({
     eventId: seed.id,
-    ...(seed.event.dataDeleted && {
+    ...(seed.event.closedAt && {
       blockedUntil: Timestamp.fromDate(
-        addDays(deletionDate(seed.event.date), SLUG_BLOCK_DAYS),
+        addDays(deletionDate(seed.event), SLUG_BLOCK_DAYS),
       ),
     }),
   });

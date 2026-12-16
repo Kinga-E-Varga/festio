@@ -199,7 +199,7 @@ export const BUTTON =
 export const BTN_PRIMARY = `${BUTTON} border-accent-800 bg-accent-800 text-neutral-50 hover:border-accent-900 hover:bg-accent-900`;
 /** The outlined action, the main one's fill colour for its edge and words, on the inputs' fill to sit in a row with them. */
 export const BTN_GHOST_LIGHT = `${BUTTON} border-accent-800 bg-neutral-50 text-accent-800 hover:border-accent-950 hover:bg-accent-150 hover:text-accent-950`;
-/** The danger action: a delete, a cancel. */
+/** The danger action: a delete, a freeze. */
 export const BTN_DANGER = `${BUTTON} border-danger-800 bg-danger-800 text-neutral-50 hover:border-danger-900 hover:bg-danger-900`;
 /** Its outline pair, its fill's colour for its edge and words: the danger zone's quiet steps (Keep the event, Reopen). */
 export const BTN_DANGER_OUTLINE = `${BUTTON} border-danger-800 bg-neutral-50 text-danger-800 hover:border-danger-900 hover:bg-danger-150 hover:text-danger-900`;
@@ -226,7 +226,7 @@ export const SMALL_BTN_WARN_SOLID = `${SMALL_BTN_SHAPE} ${WARN_SOLID}`;
 export const SMALL_BTN_WARN = `${SMALL_BTN_SHAPE} ${WARN_OUTLINE}`;
 
 /** The quiet icon-only actions at the end of a row; a `data-tip` gives one its quick label. */
-const ICON_BASE =
+export const ICON_BASE =
   "icon-tip grid size-8 cursor-pointer place-items-center rounded-ui text-neutral-600 transition-colors";
 export const ICON_BTN = `${ICON_BASE} hover:bg-neutral-200 hover:text-neutral-950`;
 /** Delete: the same button, turning danger on hover. */
@@ -239,7 +239,7 @@ export const MINI =
 /** A panel that hangs off the control above it, sharing its edge. */
 export const SUBBOX = "-mt-px rounded-b-ui border border-secondary-300 p-4";
 
-/** A banner's title, in the banner's own small type: also the info and warning boxes' titles. */
+/** A banner's title above its text, in the banner's own small type, semibold (`BannerText`). */
 export const BANNER_TITLE = "mb-[3px] block item-face leading-[1.5]";
 
 /** The cart's list (the header's cart, Checkout): a thin line between its events (`CartRow`). */

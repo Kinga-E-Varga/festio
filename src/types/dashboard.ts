@@ -96,7 +96,21 @@ export type EventKind = (typeof EVENT_KINDS)[number];
 /** Per-invitation visibility (project spec: Hidden / Public / Protected). */
 export type Visibility = z.infer<typeof visibilitySchema>;
 
-export type EventStatus = "active" | "hidden" | "past";
+/**
+ * One step in an event's history, on the event's own clock. A guest data
+ * deletion keeps the coming / not coming totals it had.
+ */
+export type HistoryDay =
+  | { kind: "frozen" | "reopened"; on: string; by: "host" }
+  | {
+      kind: "dataDeleted";
+      on: string;
+      by: "host" | "festio";
+      coming: number;
+      notComing: number;
+    };
+
+export type EventStatus = "active" | "hidden" | "frozen" | "past";
 
 /** What Home's events box needs of an event: small enough to hand to the client. */
 export interface HomeEventRow extends Pick<
@@ -104,8 +118,10 @@ export interface HomeEventRow extends Pick<
   "id" | "title" | "date" | "countdown" | "rsvp" | "expectedGuests"
 > {
   status: EventStatus;
-  /** Past and its data deleted: nothing left to open. */
+  /** Its guest data deleted: the Overview shows what is left. */
   archived: boolean;
+  /** The day the guest data went, on the event's clock; null while it is there. */
+  deletedOn: string | null;
 }
 
 /** What the nav needs of an event: small enough to hand to the client. */
@@ -193,12 +209,22 @@ export interface DashboardEvent {
   repliesCloseAt?: string;
   /** How long until the reply form closes; negative once it has. */
   repliesCloseIn?: TimeSpan;
-  /** True once the retention window has run out and the guest data is gone. */
+  /** The guest data (replies, guest list, seating) is deleted: by the host, or the nightly job. */
   dataDeleted: boolean;
-  /** Cancelled by the host: the reply form is closed and the invitation shows their message instead. */
-  cancelled?: boolean;
-  /** The host's message to guests, which the invitation page shows once cancelled. */
-  cancelMessage?: string;
+  /** What happened to the event, oldest first: freezes, reopens, guest data deletions. */
+  history: HistoryDay[];
+  /** Closed by the nightly job, the retention window after the event: only the keepsake is left. */
+  closed: boolean;
+  /** The day the guest data went, on the event's clock; null while it is there. */
+  dataDeletedOn: string | null;
+  /** The guest data is gone, the invitation kept for the host (view, print, delete). */
+  invitationKept: boolean;
+  /** Frozen by the host: the reply form is closed and the invitation shows their message instead. */
+  frozen?: boolean;
+  /** The day it was frozen, on the event's clock. */
+  frozenOn?: string;
+  /** The host's message to guests, which the invitation page shows once frozen. */
+  freezeMessage?: string;
   /** The printable's last exported settings; missing until the first export. */
   print?: PrintSettings;
   /** The card's version when read; a save sends it back, so a newer save elsewhere is noticed. */
@@ -216,12 +242,20 @@ export interface InvitationSaving {
   version: number;
   /** The saved visibility: Hidden saves without the confirm. */
   visibility: Visibility;
+  /** Frozen: guests see only the note, so it saves without the confirm too. */
+  frozen: boolean;
   /** Replies in so far, for the confirm. */
   replied: number;
 }
 
 export type NoticeTone =
-  "attention" | "deadline" | "paused" | "hidden" | "setup" | "deletion";
+  | "attention"
+  | "deadline"
+  | "paused"
+  | "hidden"
+  | "setup"
+  | "deletion"
+  | "frozen";
 
 /**
  * A notice's title and body are the event editor's banner texts,
@@ -238,6 +272,8 @@ export interface AttentionNotice extends Message {
   eventDate?: string;
   /** A custom reply-form close; when set, `{date}` is this instead. */
   closesAt?: string;
+  /** The day the event was frozen, filled in as `{frozenOn}`. */
+  frozenOn?: string;
   tone: NoticeTone;
   /** Set once replies pause at the cap: where the host reports a flood. */
   reportHref?: string;

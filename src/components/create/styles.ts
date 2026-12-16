@@ -103,3 +103,9 @@ export const PACKAGE_GRID = "grid gap-2 sm:grid-cols-3";
 /** One package in that grid: its tag, its price, what it adds. */
 export const PACKAGE_CARD =
   "flex flex-col gap-1.5 rounded-ui border border-neutral-300 bg-neutral-50 p-3";
+
+/** Checkout's Terms box: the main points, then the tick under a rule. */
+export const TERMS_PANEL =
+  "flex flex-col gap-3 rounded-ui border border-neutral-300 bg-neutral-100 p-4";
+/** One main point: its icon, then its words. */
+export const TERMS_POINT = "flex items-start gap-2.5 meta-text";

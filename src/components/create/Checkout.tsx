@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { TermsBox } from "@/components/auth/TermsBox";
 import { Dialog, DialogActions } from "@/components/dashboard/Dialog";
+import { Icon } from "@/components/icons";
 import {
   ALERT,
   BTN_GHOST_LIGHT,
@@ -17,7 +18,7 @@ import { Toast, useToast } from "@/components/dashboard/Toast";
 import { ConfirmEmailPrompt } from "@/components/dashboard/VerifyEmail";
 import type { SaveError } from "@/db/writes/save";
 import { Link, useRouter } from "@/i18n/navigation";
-import { FREE_EVENT_ZONE } from "@/lib/config";
+import { FREE_EVENT_ZONE, GUEST_DATA_RETENTION_DAYS } from "@/lib/config";
 import { formatDay } from "@/lib/event";
 import { freePeriodStart, nextFreeDate } from "@/lib/free-event";
 import type { Language } from "@/lib/language";
@@ -26,7 +27,7 @@ import { SignInFirst } from "./DetailsStep";
 import { finishDraft } from "./finish-draft";
 import { REOPENS, fixFor } from "./links";
 import { CartRow, CartTotal, RemoveDraftDialog } from "./CartRow";
-import { STEP_ACTIONS, STEP_FORM } from "./styles";
+import { STEP_ACTIONS, STEP_FORM, TERMS_PANEL, TERMS_POINT } from "./styles";
 import { packagesOf, useCart, type CartEntry } from "./useCart";
 import { browserZone } from "./zone";
 
@@ -44,7 +45,7 @@ interface CheckoutProps {
  * The cart's checkout, read in the browser: each event ready to check out
  * with what it is bought as, the total, then (signed in, email confirmed)
  * the Terms tick and Pay, which for now only says payments are coming soon.
- * A cart that costs nothing holds the year's Free event: Use my free event
+ * A cart that costs nothing holds the year's Free event: Create my event
  * makes it (`finishDraft`) and opens its Overview.
  */
 export function Checkout(props: CheckoutProps) {
@@ -123,9 +124,6 @@ function Order({
   const made = entries.find((entry) => entry.draft.eventId);
   const free = made ?? (total === 0 ? entries[0] : null);
   const resuming = Boolean(made);
-  const freeNew = entries.some(
-    (entry) => entry.package === "free" && !entry.draft.eventId,
-  );
 
   /** A refusal's way out: the step that fixes it, or a toast. */
   function refused(error: SaveError, draft: Draft) {
@@ -172,6 +170,19 @@ function Order({
                   }
                 : undefined
             }
+            note={
+              pack === "free" && !draft.eventId ? (
+                <p role="status" className={`w-full ${ALERT}`}>
+                  {t("freeNote", {
+                    year: freePeriodStart(now, FREE_EVENT_ZONE).slice(0, 4),
+                    date: formatDay(
+                      nextFreeDate(now, FREE_EVENT_ZONE),
+                      language,
+                    ),
+                  })}
+                </p>
+              ) : undefined
+            }
             onRemove={() => setRemoving(draft)}
           />
         ))}
@@ -179,38 +190,34 @@ function Order({
 
       <CartTotal label={t("total")} amount={total} />
 
-      {freeNew ? (
-        <p role="status" className={ALERT}>
-          {t("freeNote", {
-            year: freePeriodStart(now, FREE_EVENT_ZONE).slice(0, 4),
-            date: formatDay(nextFreeDate(now, FREE_EVENT_ZONE), language),
-          })}
-        </p>
-      ) : null}
-
       {!emailVerified ? (
         <ConfirmEmailPrompt title={tVerify("banner")} />
       ) : (
         <>
           {resuming ? null : (
-            <TermsBox
-              checked={accepted}
-              onChange={(control) => setAccepted(control.target.checked)}
-            >
-              {t.rich("termsTick", {
-                link: (chunks) => (
-                  /* A new tab: the order stays as it is. */
-                  <Link
-                    href="/legal/terms"
-                    target="_blank"
-                    rel="noopener"
-                    className={TEXT_LINK}
-                  >
-                    {chunks}
-                  </Link>
-                ),
-              })}
-            </TermsBox>
+            <div className={TERMS_PANEL}>
+              <TermsPoints />
+              <div className="border-t border-neutral-300 pt-3">
+                <TermsBox
+                  checked={accepted}
+                  onChange={(control) => setAccepted(control.target.checked)}
+                >
+                  {t.rich("termsTick", {
+                    link: (chunks) => (
+                      /* A new tab: the order stays as it is. */
+                      <Link
+                        href="/legal/terms"
+                        target="_blank"
+                        rel="noopener"
+                        className={TEXT_LINK}
+                      >
+                        {chunks}
+                      </Link>
+                    ),
+                  })}
+                </TermsBox>
+              </div>
+            </div>
           )}
           <div className={STEP_ACTIONS}>
             {free ? (
@@ -266,5 +273,62 @@ function Order({
       ) : null}
       <Toast message={toast.message} tone={toast.tone} />
     </div>
+  );
+}
+
+/**
+ * The Terms' main points, read before the tick: the Overview's Data and
+ * privacy box in its own words, each row with its icon.
+ */
+function TermsPoints() {
+  const t = useTranslations("Create");
+  const tEvent = useTranslations("Event");
+  const tEditor = useTranslations("EventEditor");
+  const points = [
+    {
+      icon: "shield",
+      title: tEditor("controllerTitle"),
+      body: t.rich("controller", {
+        link: (chunks) => (
+          /* A new tab: the order stays as it is. */
+          <Link
+            href="/legal/terms"
+            target="_blank"
+            rel="noopener"
+            className={TEXT_LINK}
+          >
+            {chunks}
+          </Link>
+        ),
+      }),
+    },
+    { icon: "guests", title: tEditor("toldTitle"), body: tEditor("told") },
+    {
+      icon: "clock",
+      title: t("deletedTitle"),
+      body: t("deletedBody", { days: GUEST_DATA_RETENTION_DAYS }),
+    },
+  ] as const;
+  return (
+    <>
+      <p className="item-face text-neutral-900">{tEvent("dataPrivacy")}</p>
+      <ul className="flex flex-col gap-3">
+        {points.map((point) => (
+          <li key={point.icon} className={TERMS_POINT}>
+            <Icon
+              name={point.icon}
+              className="mt-px size-4 shrink-0 text-accent-700"
+              strokeWidth={1.75}
+            />
+            <span>
+              <b className="block font-semibold text-accent-700">
+                {point.title}
+              </b>
+              {point.body}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

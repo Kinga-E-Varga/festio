@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { storage } from "@/db/admin";
 import type { EventDoc } from "@/db/schemas/event";
 import type { InvitationDoc } from "@/db/schemas/invitation";
-import { readOwnEvent } from "@/db/writes/event";
+import { readOwnEvent, refusePast } from "@/db/writes/event";
 import { SaveRefused } from "@/db/writes/save";
 import {
   PHOTO_CACHE_SECONDS,
@@ -35,7 +35,8 @@ function isPhoto(bytes: Buffer, type: string): boolean {
 
 /**
  * Stores one photo under the event and returns its path. The type and size
- * are checked first, then that the event is the host's, that `modular` says
+ * are checked first, then that the event is the host's and not past (unless
+ * frozen), that `modular` says
  * it takes photos, and that its folder isn't full. `name` (a UUID: a draft
  * photo's own key) makes a resend harmless: a retry whose first answer was
  * lost gets the photo already stored back, not a second copy.
@@ -46,6 +47,7 @@ export async function writePhoto(
   photo: { bytes: Buffer; type: string },
   modular: (event: EventDoc) => Promise<boolean>,
   name?: string,
+  now: Date = new Date(),
 ): Promise<string> {
   if (
     !isPhoto(photo.bytes, photo.type) ||
@@ -55,6 +57,7 @@ export async function writePhoto(
     throw new SaveRefused("invalid");
   }
   const event = await readOwnEvent(hostId, eventId);
+  refusePast(event, now);
   if (!(await modular(event))) throw new SaveRefused("notAllowed");
   const bucket = storage.bucket();
   const path = photoFolder(eventId) + (name ?? randomUUID());
@@ -74,15 +77,17 @@ export async function writePhoto(
 /**
  * Deletes the photos in the event's folder that the saved card doesn't point
  * at. Files younger than the grace period stay (another editor may be about
- * to save them), and so does anything that isn't a photo's path.
+ * to save them; none once the event takes no saves), and so does anything
+ * that isn't a photo's path.
  */
 export async function deleteUnusedPhotos(
   eventId: string,
   card: InvitationDoc,
   now: Date = new Date(),
+  graceMinutes: number = PHOTO_DELETE_GRACE_MINUTES,
 ): Promise<void> {
   const used = new Set(photoPathsOf(card.values));
-  const oldest = now.getTime() - PHOTO_DELETE_GRACE_MINUTES * 60_000;
+  const oldest = now.getTime() - graceMinutes * 60_000;
   const [files] = await storage
     .bucket()
     .getFiles({ prefix: photoFolder(eventId) });

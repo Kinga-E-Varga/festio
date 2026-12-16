@@ -13,10 +13,11 @@ import { writePickedEvent } from "@/lib/picked-event";
 import type { EventStatus, PickerEvent } from "@/types/dashboard";
 import { STATUS_FILL } from "@/components/dashboard/styles";
 
-/** Each event's dot: live (the guest list's Coming dot), Hidden, or over. */
+/** Each event's dot: live (the guest list's Coming dot), Hidden, frozen, or over. */
 export const DOT: Record<EventStatus, string> = {
   active: STATUS_FILL.going,
   hidden: "bg-warning-400",
+  frozen: "bg-danger-600",
   past: "bg-neutral-500",
 };
 

@@ -52,7 +52,7 @@ export function useConfirmIdentity(
     setBusy(true);
     const idToken = await signInAgain(password);
     const result = idToken ? await orFailed(action(idToken)) : null;
-    /* Done, it stays busy: the page moves on (Home, or the cancelled row). */
+    /* Done, it stays busy: the page moves on (Home, or the frozen row). */
     if (result?.success) return true;
     setBusy(false);
     if (result?.error === "wrongPassword") setWrong(true);
@@ -69,7 +69,7 @@ export function useConfirmIdentity(
 }
 
 /**
- * Asked before a step that can't be undone (cancelling, deleting a past
+ * Asked before a step that can't be undone (freezing, deleting a past
  * event): the host's account password, or for a Google-only account a note
  * that Google's window opens instead.
  */

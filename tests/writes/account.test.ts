@@ -9,6 +9,7 @@ import {
   finishAccountDeletion,
   finishIfMarked,
 } from "@/db/writes/account";
+import { deleteOwnEventData } from "@/db/writes/delete-event";
 import { newId } from "@/lib/id";
 import { createEvent, NOW, refusedWith, storedEvent } from "../helpers/events";
 import { loginGone, newHost } from "../helpers/hosts";
@@ -61,15 +62,15 @@ test("an event today on its own clock blocks it", async () => {
   expect(await refusedWith(deleteOwnAccount(uid, NOW))).toBe("activeEvents");
 });
 
-test("past, cancelled and already-deleted events don't block, and all go", async () => {
+test("past, frozen and already-deleted events don't block, and all go", async () => {
   const uid = await newHost();
   const past = await createEvent({ hostId: uid, date: "2029-01-09" });
   await reply(past.id, "r1");
   await upload(`events/${past.id}/a.webp`);
-  const cancelled = await createEvent({
+  const frozen = await createEvent({
     hostId: uid,
     date: "2030-06-15",
-    cancelled: {
+    frozen: {
       message: "Sorry",
       at: Timestamp.fromDate(new Date("2029-01-05T10:00:00Z")),
     },
@@ -83,12 +84,28 @@ test("past, cancelled and already-deleted events don't block, and all go", async
 
   await deleteOwnAccount(uid, NOW);
 
-  for (const { id } of [past, cancelled, left])
+  for (const { id } of [past, frozen, left])
     expect(await exists(paths.event(id))).toBe(false);
   expect(await exists(paths.reply(past.id, "r1"))).toBe(false);
   expect(await uploaded(`events/${past.id}/a.webp`)).toBe(false);
   expect(await exists(paths.user(uid))).toBe(false);
   expect(await loginGone(uid)).toBe(true);
+});
+
+test("a kept invitation goes with the account", async () => {
+  const uid = await newHost();
+  const { id } = await createEvent({ hostId: uid, date: "2029-01-09" });
+  await db.doc(paths.invitation(id)).set({ fields: { names: "A & B" } });
+  await upload(`events/${id}/a.webp`);
+  /* The host deletes the guest data first: the invitation stays. */
+  await deleteOwnEventData(uid, id, NOW);
+  expect(await exists(paths.invitation(id))).toBe(true);
+
+  await deleteOwnAccount(uid, NOW);
+
+  expect(await exists(paths.event(id))).toBe(false);
+  expect(await exists(paths.invitation(id))).toBe(false);
+  expect(await uploaded(`events/${id}/a.webp`)).toBe(false);
 });
 
 test("the links stay blocked for the year", async () => {

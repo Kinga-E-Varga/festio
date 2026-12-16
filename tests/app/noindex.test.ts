@@ -18,7 +18,7 @@ const PUBLIC = seedEvent("cumetrie-luca");
 const PROTECTED = seedEvent("maria-andrei");
 /* The Protected invitation's own words: on the page only once unlocked. */
 const PROTECTED_TEXT = "sărbătoriți nunta noastră";
-const CANCEL_MESSAGE = "Postponed until spring.";
+const FREEZE_MESSAGE = "Postponed until spring.";
 
 test("an invitation carries the noindex header", async () => {
   const { status, headers } = await guestPage(PUBLIC.event.slug);
@@ -33,14 +33,14 @@ test("the password screen carries the noindex header", async () => {
   expect(headers["x-robots-tag"]).toBe(NOINDEX);
 });
 
-test("a cancelled invitation carries the noindex header", async () => {
+test("a frozen invitation carries the noindex header", async () => {
   const { id, doc } = await createEvent({
-    cancelled: { message: CANCEL_MESSAGE, at: Timestamp.now() },
+    frozen: { message: FREEZE_MESSAGE, at: Timestamp.now() },
   });
   await db.doc(paths.slug(doc.slug)).set({ eventId: id });
   const { status, body, headers } = await guestPage(doc.slug);
   expect(status).toBe(200);
-  expect(mentions(body, CANCEL_MESSAGE)).toBe(true);
+  expect(mentions(body, FREEZE_MESSAGE)).toBe(true);
   expect(headers["x-robots-tag"]).toBe(NOINDEX);
 });
 

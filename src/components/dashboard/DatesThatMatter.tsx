@@ -11,10 +11,11 @@ import {
   replyWindow,
   spanBetween,
 } from "@/lib/event";
+import { historyStops } from "@/lib/event-history";
 import type { Language } from "@/lib/language";
 import type { DashboardEvent } from "@/types/dashboard";
 
-type StopKind = "today" | "deadline" | "event" | "later";
+type StopKind = "today" | "deadline" | "event" | "later" | "happened";
 
 interface Stop {
   key: string;
@@ -41,6 +42,7 @@ const DOT: Record<StopKind | "passed", string> = {
   deadline: "size-2.5 bg-neutral-300",
   event: `size-4 ${STATUS_FILL.going} ring-4 ring-primary-200`,
   later: "size-3 bg-accent-800 ring-4 ring-accent-200",
+  happened: "size-2.5 bg-neutral-300",
   passed: "size-2.5 bg-neutral-300",
 };
 
@@ -163,8 +165,9 @@ function sameDay(first: Date, second: Date): boolean {
 }
 
 /**
- * Reply-form close and record deletion, with today and the
- * event itself, on one timeline.
+ * Reply-form close and the retention date (the guest data deleted, or with
+ * it gone already, the link closed), with today, the event itself and what
+ * happened to it (freezes, reopens, deletions), on one timeline.
  */
 export function DatesThatMatter({ event }: { event: DashboardEvent }) {
   const t = useTranslations("Event");
@@ -188,12 +191,23 @@ export function DatesThatMatter({ event }: { event: DashboardEvent }) {
       at: eventAt,
       label: t("theEvent"),
     },
-    {
-      key: "deleted",
-      kind: "later",
-      at: deletionDate(event.date),
-      label: t("recordDeleted"),
-    },
+    /* Frozen, its link never closes: once its data went, history says so. */
+    ...(event.frozen && event.dataDeleted
+      ? []
+      : [
+          {
+            key: "deleted",
+            kind: "later" as const,
+            at: deletionDate(event),
+            label: t(event.dataDeleted ? "linkCloses" : "guestDataGoes"),
+          },
+        ]),
+    ...historyStops(event.history).map(({ key, on, label }) => ({
+      key,
+      kind: "happened" as const,
+      at: new Date(`${on}T00:00`),
+      label: t(`history.${label}`),
+    })),
   ];
   /* On the day itself the event's own stop says as much. */
   if (!sameDay(now, eventAt)) {

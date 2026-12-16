@@ -146,7 +146,9 @@ export async function writeGuestChanges(
   now: Date,
 ): Promise<{ listVersion: number; dataVersion: number }> {
   return db.runTransaction(async (tx) => {
-    const { ref, doc } = await ownEvent(tx, hostId, eventId);
+    const { ref, doc } = await ownEvent(tx, hostId, eventId, {
+      guestData: true,
+    });
     const { list: listCard, stored } = await readChanged(
       tx,
       eventId,
@@ -225,7 +227,9 @@ export async function setGuestListOn(
   on: boolean,
 ): Promise<void> {
   await db.runTransaction(async (tx) => {
-    const { ref, doc } = await ownEvent(tx, hostId, eventId);
+    const { ref, doc } = await ownEvent(tx, hostId, eventId, {
+      guestData: true,
+    });
     tx.update(ref, { preloaded: on, version: doc.version + 1 });
   });
 }
@@ -242,7 +246,7 @@ export async function writeSentMark(
   { nameId, sent }: SentMark,
 ): Promise<{ listVersion: number }> {
   return db.runTransaction(async (tx) => {
-    await ownEvent(tx, hostId, eventId);
+    await ownEvent(tx, hostId, eventId, { guestData: true });
     const ref = db.doc(paths.guestList(eventId));
     const list = guestListOf(await tx.get(ref));
     if (!list.names.some((name) => name.id === nameId))

@@ -19,9 +19,9 @@ export default async function SettingsPage() {
     loadHostSummary(),
     loadHostLogin(),
   ]);
-  /* Every event still to come and not cancelled keeps the account (checked again on the server). */
+  /* Every event still to come and not frozen keeps the account (checked again on the server). */
   const active = events
-    .filter((event) => !isPast(event) && !event.cancelled)
+    .filter((event) => !isPast(event) && !event.frozen)
     .map(({ id, title }) => ({ id, title }));
 
   return (

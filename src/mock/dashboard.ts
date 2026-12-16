@@ -34,7 +34,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       "gettingStarted",
       "writingQuestions",
       "sharingLink",
-      "cancelPostpone",
+      "freezePostpone",
     ],
   },
   {

@@ -10,6 +10,7 @@ import { invitationSchema, type InvitationDoc } from "@/db/schemas/invitation";
 import { ownEvent } from "@/db/writes/event";
 import { deleteUnusedPhotos } from "@/db/writes/photos";
 import { expectVersion, SaveRefused } from "@/db/writes/save";
+import { refusePast } from "@/db/writes/event";
 import { PHOTO_CLEANUP_WAIT_SECONDS } from "@/lib/config";
 import { giveUpAfter } from "@/lib/give-up";
 import { localPhotosOf, photoFolder, photoPathsOf } from "@/lib/photos";
@@ -41,6 +42,7 @@ export async function writeInvitation(
       ownEvent(tx, hostId, eventId),
       tx.get(ref),
     ]);
+    refusePast(event, now);
     const input = await fit(event);
     refuseForeignPhotos(eventId, input);
     const stored = parseSnap(invitationSchema, snap);
@@ -60,7 +62,7 @@ export async function writeInvitation(
   });
   /*
    * The save stands whatever happens here, and never waits long: a file left
-   * behind goes at the next save or with the event's data.
+   * behind goes at the next save, or when the guest data is deleted.
    */
   const cleanup = await giveUpAfter(
     deleteUnusedPhotos(eventId, card, now),

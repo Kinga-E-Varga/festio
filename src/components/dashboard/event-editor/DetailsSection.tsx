@@ -109,7 +109,7 @@ export function DetailsSection({ event, form, editing }: SectionProps) {
           <EditRow
             htmlFor="event-date"
             label={t("date")}
-            hint={t(form.dateLocked ? "dateLockedHint" : "dateHint")}
+            hint={t(form.dateLocked ? form.dateLockHint : "dateHint")}
             warning={
               <ChangeWarning
                 title={t("dateWarningTitle")}
@@ -140,7 +140,7 @@ export function DetailsSection({ event, form, editing }: SectionProps) {
           </ReadRow>
           <ReadRow
             label={t("date")}
-            note={form.dateLocked ? t("dateLockedHint") : undefined}
+            note={form.dateLocked ? t(form.dateLockHint) : undefined}
           >
             {formatDay(values.date, locale)}
           </ReadRow>

@@ -117,10 +117,20 @@ test("a Protected invitation needs the unlock cookie", async () => {
   expect(await withCookie(unlockToken(event.id, "abcd"))).toBe("ok");
 });
 
-test("a cancelled event takes no replies", async () => {
+test("a frozen event takes no replies", async () => {
   const event = await createEvent({
-    cancelled: { message: "Sorry", at: Timestamp.now() },
+    frozen: { message: "Sorry", at: Timestamp.now() },
   });
   expect(await reply(event, ["Ana"])).toBe("closed");
+  await expectNothingSaved(event.id);
+});
+
+test("a closed event refuses a reply", async () => {
+  /* Its link still names it and it is Public: only `closedAt` says it is closed. */
+  const event = await createEvent({ visibility: "public" });
+  await db
+    .doc(paths.event(event.id))
+    .update({ closedAt: Timestamp.fromDate(new Date("2029-01-01T00:00:00Z")) });
+  expect(await reply(event, ["Ana"])).not.toBe("ok");
   await expectNothingSaved(event.id);
 });

@@ -82,6 +82,7 @@ export async function writeGuestReply(
     if (
       !doc ||
       doc.dataDeleted ||
+      doc.closedAt ||
       doc.visibility === "hidden" ||
       doc.slug !== slug ||
       !doc.templateId
@@ -94,7 +95,7 @@ export async function writeGuestReply(
     ) {
       throw new SaveRefused("locked");
     }
-    if (doc.cancelled || now >= replyCloseAt(doc)) {
+    if (doc.frozen || now >= replyCloseAt(doc)) {
       throw new SaveRefused("closed");
     }
     if (attempts >= REPLY_LIMIT_PER_HOUR) throw new SaveRefused("tooMany");

@@ -22,12 +22,12 @@ import { hostCookie, OTHER_HOST, unlockHeader } from "./session";
 
 const PROTECTED = seedEvent("maria-andrei");
 const HIDDEN = seedEvent("aniversare-50");
-const CANCELLED = seedEvent("logodna-ana-vlad");
+const FROZEN = seedEvent("logodna-ana-vlad");
 /* Read by no other page test: the cache checks change its cards, then put them back. */
 const CACHED = seedEvent("botez-sofia");
 const PROTECTED_TEXT = "sărbătoriți nunta noastră";
-const CANCELLED_TEXT = "Doar pe invitație, niciodată după anulare";
-const CANCEL_MESSAGE = "Ne pare rău, petrecerea se amână.";
+const FROZEN_TEXT = "Doar pe invitație, niciodată după anulare";
+const FREEZE_MESSAGE = "Ne pare rău, petrecerea se amână.";
 /* The seed host's newest reply, sent in `beforeAll`. */
 const NEWEST_GUEST = "Panel Check Newest";
 
@@ -39,11 +39,11 @@ beforeAll(async () => {
    * written straight to the card, so the event card names its version as a save would.
    */
   await db
-    .doc(paths.event(CANCELLED.id))
+    .doc(paths.event(FROZEN.id))
     .update({ templateId: "wolf-dance", invitationVersion: 1 });
-  await db.doc(paths.invitation(CANCELLED.id)).set({
+  await db.doc(paths.invitation(FROZEN.id)).set({
     kind: "simple",
-    values: { title1: CANCELLED_TEXT },
+    values: { title1: FROZEN_TEXT },
     envelope: true,
     version: 1,
   });
@@ -116,18 +116,18 @@ test("an unlocked Protected invitation shows the invitation", async () => {
   expect(mentions(body, PROTECTED_TEXT)).toBe(true);
 });
 
-test("a cancelled invitation shows only the host's message", async () => {
-  const slug = CANCELLED.event.slug;
+test("a frozen invitation shows only the host's message", async () => {
+  const slug = FROZEN.event.slug;
   /* Before: the invitation shows its text, so its absence after means something. */
-  expect(mentions((await guestPage(slug)).body, CANCELLED_TEXT)).toBe(true);
+  expect(mentions((await guestPage(slug)).body, FROZEN_TEXT)).toBe(true);
 
-  await db.doc(paths.event(CANCELLED.id)).update({
-    cancelled: { message: CANCEL_MESSAGE, at: Timestamp.now() },
+  await db.doc(paths.event(FROZEN.id)).update({
+    frozen: { message: FREEZE_MESSAGE, at: Timestamp.now() },
   });
   const { status, body } = await guestPage(slug);
   expect(status).toBe(200);
-  expect(mentions(body, CANCEL_MESSAGE)).toBe(true);
-  expect(mentions(body, CANCELLED_TEXT)).toBe(false);
+  expect(mentions(body, FREEZE_MESSAGE)).toBe(true);
+  expect(mentions(body, FROZEN_TEXT)).toBe(false);
 });
 
 test("the latest replies come only when asked, and only the host's own", async () => {

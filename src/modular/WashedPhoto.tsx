@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "@/modular/Photo";
 import type { SectionGround } from "@/types/modular";
 import { GROUND } from "./styles";
 
@@ -21,7 +21,7 @@ export function WashedPhoto({
 }) {
   return (
     <>
-      <Image
+      <Photo
         src={src}
         alt=""
         fill

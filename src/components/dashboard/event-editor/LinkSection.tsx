@@ -13,7 +13,8 @@ import {
   type CardEditing,
 } from "@/components/dashboard/event-editor/SettingsCard";
 import { INSET_INPUT } from "@/components/dashboard/event-editor/styles";
-import { ERROR, INFO_SOFT, MINI } from "@/components/dashboard/styles";
+import { Banner } from "@/components/dashboard/Banner";
+import { ERROR, MINI } from "@/components/dashboard/styles";
 import { ConfirmEmailPrompt } from "@/components/dashboard/VerifyEmail";
 import { SlugField } from "@/components/dashboard/event-editor/SlugField";
 import type { EventForm } from "@/components/dashboard/event-editor/useEventForm";
@@ -66,12 +67,7 @@ function NoindexNote() {
   const t = useTranslations("EventEditor");
 
   return (
-    <span
-      className={`mt-2 flex w-full items-start gap-2 rounded-ui px-2.5 py-1.5 meta-face leading-[1.5] font-medium ${INFO_SOFT}`}
-    >
-      <Icon name="shield" strokeWidth={2} className="size-[18px] shrink-0" />
-      {t("noindex")}
-    </span>
+    <Banner tone="info" icon="shield" title={t("noindex")} className="mt-2" />
   );
 }
 

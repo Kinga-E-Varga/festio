@@ -7,11 +7,7 @@ import { paths } from "@/db/paths";
 import { parseCard } from "@/db/reads/parse";
 import { eventSchema } from "@/db/schemas/event";
 import { pastOn } from "@/lib/event";
-import {
-  blockOwnLink,
-  deleteEventData,
-  deleteUploads,
-} from "@/db/writes/delete-event";
+import { blockOwnLink, deleteWholeEvent } from "@/db/writes/delete-event";
 import { SaveRefused } from "@/db/writes/save";
 
 /*
@@ -34,7 +30,7 @@ function hostEvents(hostId: string) {
 
 /**
  * The host's Delete account: refused while an event is neither past nor
- * cancelled, before anything is written. Then the card is marked and the
+ * frozen, before anything is written. Then the card is marked and the
  * deletion run; a failure after the mark is thrown as it is.
  */
 export async function deleteOwnAccount(
@@ -45,7 +41,7 @@ export async function deleteOwnAccount(
   for (const snap of events.docs) {
     /* A card that fails its schema can't be judged; deletion removes it. */
     const doc = parseCard(eventSchema, snap.ref.path, snap.data());
-    if (doc && !doc.dataDeleted && !doc.cancelled && !pastOn(doc, now)) {
+    if (doc && !doc.dataDeleted && !doc.frozen && !pastOn(doc, now)) {
       throw new SaveRefused("activeEvents");
     }
   }
@@ -86,7 +82,7 @@ export class DeletionUnfinished extends Error {
 }
 
 /**
- * An event card that fails its schema skips `deleteEventData`, so its link is
+ * An event card that fails its schema skips `closeEvent`, so its link is
  * blocked from the raw card: the year's block holds for it too, and the name
  * isn't left taken by a card pointing at nothing. No slug, nothing to block.
  */
@@ -115,19 +111,16 @@ export async function finishAccountDeletion(
   }
 
   /*
-   * One event at a time: its data (which blocks its link), then the uploads,
-   * then the card. The uploads go before the card: once it is gone nothing
-   * points at the folder, so a failed delete there could never be found again.
-   * A second sweep catches an upload that landed in between.
+   * One event at a time, whole (`deleteWholeEvent`): the uploads go before
+   * the card, since once it is gone nothing points at the folder and a failed
+   * delete there could never be found again. An unreadable card's link is
+   * blocked first.
    */
   const events = await hostEvents(uid);
   for (const snap of events.docs) {
     const doc = parseCard(eventSchema, snap.ref.path, snap.data());
-    if (doc && !doc.dataDeleted) await deleteEventData(snap.id, now);
     if (!doc) await blockUnreadableLink(snap, now);
-    await deleteUploads(snap.id);
-    await db.recursiveDelete(snap.ref);
-    await deleteUploads(snap.id);
+    await deleteWholeEvent(snap.id, doc, now);
   }
 
   try {

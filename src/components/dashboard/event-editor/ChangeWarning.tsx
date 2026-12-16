@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { Banner } from "@/components/dashboard/event-editor/Banner";
+import { Banner } from "@/components/dashboard/Banner";
 import { Checkbox } from "@/components/dashboard/event-editor/Checkbox";
 import type { Warning } from "@/components/dashboard/event-editor/useEventForm";
 

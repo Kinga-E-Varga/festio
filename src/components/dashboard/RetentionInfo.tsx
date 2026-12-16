@@ -12,10 +12,21 @@ import type { DashboardEvent } from "@/types/dashboard";
  */
 export function RetentionInfo({ event }: { event: DashboardEvent }) {
   const locale = useLocale();
-  const deletionLabel = formatEventDate(deletionDate(event.date), locale);
+  /* The day it went, if the host deleted it early; else the retention date. */
+  const deletionLabel = event.dataDeletedOn
+    ? formatDay(event.dataDeletedOn, locale)
+    : formatEventDate(deletionDate(event), locale);
   const dateLabel = formatDay(event.date, locale);
   const t = useTranslations("EventEditor");
   const gone = event.dataDeleted;
+  /* Frozen, the clock runs from the freeze, and the invitation never closes. */
+  const body = gone
+    ? event.frozen
+      ? "deletedBodyFrozenPast"
+      : "deletedBodyPast"
+    : event.frozen
+      ? "deletedBodyFrozen"
+      : "deletedBody";
 
   return (
     <div className="@container flex flex-col gap-3">
@@ -26,7 +37,7 @@ export function RetentionInfo({ event }: { event: DashboardEvent }) {
           date: deletionLabel,
         })}
       >
-        {t(gone ? "deletedBodyPast" : "deletedBody", {
+        {t(body, {
           days: GUEST_DATA_RETENTION_DAYS,
           date: dateLabel,
         })}

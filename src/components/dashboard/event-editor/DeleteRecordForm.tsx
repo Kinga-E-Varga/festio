@@ -1,29 +1,36 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
-import { deleteEventNow } from "@/actions/event";
 import {
   ConfirmPassword,
   useConfirmIdentity,
 } from "@/components/dashboard/event-editor/ConfirmPassword";
 import { RollOut } from "@/components/dashboard/event-editor/RollOut";
-import { BTN_DANGER } from "@/components/dashboard/styles";
+import { BTN_DANGER, BTN_DANGER_OUTLINE } from "@/components/dashboard/styles";
 import { ButtonIcon } from "@/components/icons";
 import type { HostLogin } from "@/db/reads/host";
+import type { SaveError } from "@/db/writes/save";
+import type { ActionResult } from "@/types/actions";
 
 interface DeleteProps {
-  eventId: string;
+  /** The delete itself, with the fresh sign-in's token: Delete guest data's, or Delete event's. */
+  action: (idToken: string) => Promise<ActionResult<undefined, SaveError>>;
+  /** Its button's words. */
+  label: string;
+  /** The step back beside it, which closes the form ("Keep the data"). */
+  keepLabel: string;
+  onKeep: () => void;
   login: HostLogin;
-  /** After the server deleted the data. */
+  /** After the server deleted it. */
   onDelete: () => void;
   onError: (message: string) => void;
 }
 
 /**
- * Deleting an event's record now, once it has happened or been cancelled: the
- * host's password (or Google) first, so Delete now stays off until it is
- * filled. Its row's button opens and closes it (Keep the data).
+ * A delete that can't be undone, behind the host's password (or Google), so
+ * its button stays off until it is filled: an event's guest data now (once it
+ * has happened or been frozen), or the whole event. Its row's button
+ * opens it; its own step back closes it.
  */
 export function DeleteRecordForm({
   open,
@@ -37,8 +44,15 @@ export function DeleteRecordForm({
 }
 
 /** The form itself, built afresh each time it opens. */
-function DeleteFields({ eventId, login, onDelete, onError }: DeleteProps) {
-  const t = useTranslations("EventEditor");
+function DeleteFields({
+  action,
+  label,
+  keepLabel,
+  onKeep,
+  login,
+  onDelete,
+  onError,
+}: DeleteProps) {
   const { register, control, handleSubmit } = useForm<{
     password: string;
   }>({ defaultValues: { password: "" } });
@@ -47,9 +61,7 @@ function DeleteFields({ eventId, login, onDelete, onError }: DeleteProps) {
   const ready = (!login.password || password.length > 0) && !identity.busy;
 
   async function submit(values: { password: string }) {
-    const done = await identity.run(values.password, (idToken) =>
-      deleteEventNow(eventId, { idToken }),
-    );
+    const done = await identity.run(values.password, action);
     if (done) onDelete();
   }
 
@@ -61,10 +73,14 @@ function DeleteFields({ eventId, login, onDelete, onError }: DeleteProps) {
         field={register("password", { required: login.password })}
         error={identity.error}
       />
-      <div className="flex justify-end">
+      {/* The step back first, the delete beside it, as the app's other confirms. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={onKeep} className={BTN_DANGER_OUTLINE}>
+          {keepLabel}
+        </button>
         <button type="submit" disabled={!ready} className={BTN_DANGER}>
           <ButtonIcon name="trash" />
-          {t("deleteNow")}
+          {label}
         </button>
       </div>
     </form>

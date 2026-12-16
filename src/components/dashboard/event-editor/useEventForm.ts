@@ -105,8 +105,10 @@ export function useEventForm(event: DashboardEvent) {
   const [version, setVersion] = useState(event.version);
   const [saving, setSaving] = useState(false);
 
-  /** From the event day on, the date stays put; the rest stays editable. */
-  const lockDate = dateLocked(event);
+  /** From the event day on, or while frozen (a new date comes with Reopen), the date stays put; the rest stays editable. */
+  const lockDate = !!event.frozen || dateLocked(event);
+  /* Why, in the field's hint. */
+  const dateLockHint = event.frozen ? "dateFrozenHint" : "dateLockedHint";
 
   function edit<K extends keyof EventFieldValues>(key: K) {
     return (value: EventFieldValues[K]) => {
@@ -269,6 +271,7 @@ export function useEventForm(event: DashboardEvent) {
 
   return {
     dateLocked: lockDate,
+    dateLockHint,
     values: {
       title,
       language,

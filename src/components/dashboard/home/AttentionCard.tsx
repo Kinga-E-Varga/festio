@@ -33,6 +33,7 @@ const TONE: Record<NoticeTone, { mark: string; link: string }> = {
   deletion: WARNING,
   hidden: WARNING,
   setup: WARNING,
+  frozen: DANGER,
 };
 
 /**

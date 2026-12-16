@@ -1,4 +1,4 @@
-import { eventStatus, isArchived } from "@/lib/event";
+import { eventStatus, isArchived, nextDated } from "@/lib/event";
 import type { DashboardEvent, PickerEvent } from "@/types/dashboard";
 
 /**
@@ -26,8 +26,9 @@ export function toPickerEvent(event: DashboardEvent): PickerEvent {
 
 /**
  * The route's event first, then the one stored, then the soonest still
- * ahead. Expects the events soonest first; a stale or archived id falls
- * through.
+ * ahead with a date, then a frozen one. Expects the events soonest first; a stale or archived stored id
+ * falls through. On a deleted event's own page none is picked: another
+ * event's pages in the nav would act on that one.
  */
 export function resolvePicked(
   events: PickerEvent[],
@@ -36,10 +37,14 @@ export function resolvePicked(
 ): PickerEvent | undefined {
   const find = (id: string | undefined) =>
     id ? events.find((event) => event.id === id && !event.archived) : undefined;
+  if (events.some((event) => event.id === routeId && event.archived)) {
+    return undefined;
+  }
   return (
     find(routeId) ??
     find(storedId) ??
-    events.find((event) => event.status !== "past")
+    nextDated(events) ??
+    events.find((event) => event.status === "frozen")
   );
 }
 

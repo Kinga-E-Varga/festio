@@ -26,11 +26,11 @@ import type {
 } from "@/types/modular";
 
 /**
- * The picture's frame, nothing inside it reachable but the Edit tag on its
+ * The picture's frame, nothing inside it reachable but the Edit and Print icons on its
  * corner. `inert` takes clicks, focus and screen readers off the copy; the
- * image role around it is the one picture they read, the tag beside it, as
+ * image role around it is the one picture they read, the icons beside it, as
  * an image's insides are hidden. `isolate` keeps the copy's own layers (a
- * sticky header) under the tag.
+ * sticky header) under the icons.
  */
 const FRAME = "relative isolate w-full overflow-clip";
 
@@ -100,7 +100,7 @@ export function SimplePreview({
   template: InvitationTemplate;
   /** What the picture is, for screen readers. */
   label: string;
-  /** The Edit tag on its corner. */
+  /** Edit and Print on its corner. */
   corner: ReactNode;
   /** The card, drawn on the server with the event's values. */
   children: ReactNode;
@@ -151,7 +151,7 @@ export function ModularPreview({
   basics: InvitationBasics;
   language: Language;
   label: string;
-  /** The Edit tag on its corner. */
+  /** Edit and Print on its corner. */
   corner: ReactNode;
 }) {
   const design = useMemo(() => coverDesign(state, library), [state, library]);

@@ -1,10 +1,13 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { reopenEvent } from "@/actions/event";
-import { CancelEventForm } from "@/components/dashboard/event-editor/CancelEventForm";
+import { deleteEventNow } from "@/actions/event";
+import { DeleteEventForm } from "@/components/dashboard/event-editor/DeleteEventForm";
+import { FreezeEventForm } from "@/components/dashboard/event-editor/FreezeEventForm";
 import { ExportLink } from "@/components/dashboard/ExportLink";
 import { DeleteRecordForm } from "@/components/dashboard/event-editor/DeleteRecordForm";
+import { FreezeNoteForm } from "@/components/dashboard/event-editor/FreezeNoteForm";
+import { ReopenChoice } from "@/components/dashboard/event-editor/ReopenChoice";
 import {
   ActionRow,
   SettingsCard,
@@ -15,9 +18,14 @@ import { ButtonIcon } from "@/components/icons";
 import { useState, type ReactNode } from "react";
 import type { HostLogin } from "@/db/reads/host";
 import { useRouter } from "@/i18n/navigation";
-import { orFailed } from "@/lib/action";
-import { GUEST_DATA_RETENTION_DAYS } from "@/lib/config";
-import { deletionDate, formatEventDate, isPast } from "@/lib/event";
+import {
+  dateLocked,
+  deletionDate,
+  eventPath,
+  formatDay,
+  formatEventDate,
+  isPast,
+} from "@/lib/event";
 import type { DashboardEvent, IconName } from "@/types/dashboard";
 
 interface DangerZoneProps {
@@ -43,19 +51,13 @@ interface RowProps {
   };
 }
 
-/**
- * A row's button that opens the form under it, or, once open, the quiet
- * step back that closes it.
- */
-function toggle(
+/** A row's button that rolls out its form (freeze, a delete, Reopen, Edit note), which holds its own step back. */
+function opener(
   open: boolean,
   setOpen: (open: boolean) => void,
-  start: { icon: IconName; label: string },
-  keepLabel: string,
+  start: { icon?: IconName; label: string; quiet?: boolean },
 ): RowProps["action"] {
-  return open
-    ? { label: keepLabel, onClick: () => setOpen(false), quiet: true }
-    : { ...start, onClick: () => setOpen(true) };
+  return open ? undefined : { ...start, onClick: () => setOpen(true) };
 }
 
 /** One choice as a row: what it does, and the button that does it. */
@@ -65,17 +67,20 @@ function Row({ title, children, below, aside, action }: RowProps) {
       title={title}
       below={below}
       action={
-        action ? (
+        /* The export stays while the password form is open below. */
+        action || aside ? (
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <button
-              type="button"
-              className={action.quiet ? BTN_DANGER_OUTLINE : BTN_DANGER}
-              onClick={action.onClick}
-              disabled={action.disabled}
-            >
-              {action.icon ? <ButtonIcon name={action.icon} /> : null}
-              {action.label}
-            </button>
+            {action ? (
+              <button
+                type="button"
+                className={action.quiet ? BTN_DANGER_OUTLINE : BTN_DANGER}
+                onClick={action.onClick}
+                disabled={action.disabled}
+              >
+                {action.icon ? <ButtonIcon name={action.icon} /> : null}
+                {action.label}
+              </button>
+            ) : null}
             {aside}
           </div>
         ) : null
@@ -88,118 +93,177 @@ function Row({ title, children, below, aside, action }: RowProps) {
 
 export function DangerZone({ event, login, onAction }: DangerZoneProps) {
   const t = useTranslations("EventEditor");
-  const tError = useTranslations("SaveErrors");
   const locale = useLocale();
   const router = useRouter();
   const replied = event.rsvp.replied;
-  const [cancelling, setCancelling] = useState(false);
+  const [freezing, setFreezing] = useState(false);
+  const [editingNote, setEditingNote] = useState(false);
   const [deletingRecord, setDeletingRecord] = useState(false);
-  /* While Reopen waits for the server. */
-  const [busy, setBusy] = useState(false);
-  /* A cancelled event can be deleted, like a past one; its own row says why. */
-  const cancelled = event.cancelled ?? false;
-  /* Reopening only makes sense before the event day has passed. */
-  const showReopen = cancelled && !isPast(event);
-  const showPast = !cancelled && isPast(event);
-  /* A live event explains why it has no delete, under its cancel row. */
-  const showCancel = !cancelled && !isPast(event);
-
-  /** Reopens the event, no password; its outcome as a toast. */
-  async function reopen() {
-    setBusy(true);
-    const result = await orFailed(reopenEvent(event.id));
-    setBusy(false);
-    onAction(
-      result.success ? t("reopened") : tError(result.error),
-      result.success ? "neutral" : "error",
-    );
-  }
+  const [deletingEvent, setDeletingEvent] = useState(false);
+  const [reopening, setReopening] = useState(false);
+  /* A frozen event can be reopened, or deleted (its guest data or whole), any time. */
+  const frozen = event.frozen ?? false;
+  const showPast = !frozen && isPast(event);
+  /* A live event explains why it has no delete, under its freeze row. */
+  const showLive = !frozen && !isPast(event);
+  /* Freezing works only before the event's day starts. */
+  const showFreeze = showLive && !dateLocked(event);
 
   const errorToast = (message: string) => onAction(message, "error");
-  /* The delete row's switch and its password form: a past event's and a cancelled one's. */
+  /* The delete row's switch and its password form: a past event's and a frozen one's. */
   const deleteRecord = {
-    action: toggle(
-      deletingRecord,
-      setDeletingRecord,
-      { icon: "trash", label: t("deleteNow") },
-      t("pastKeep"),
-    ),
+    action: opener(deletingRecord, setDeletingRecord, {
+      icon: "trash",
+      label: t("deleteNow"),
+    }),
     aside: <ExportLink />,
     below: (
       <DeleteRecordForm
         open={deletingRecord}
-        eventId={event.id}
+        action={(idToken) => deleteEventNow(event.id, { idToken })}
+        label={t("deleteNow")}
+        keepLabel={t("pastKeep")}
+        onKeep={() => setDeletingRecord(false)}
         login={login}
         onError={errorToast}
         onDelete={() => {
           onAction(t("pastDeleted"), "neutral");
-          router.push("/dashboard");
+          /* What is left: the event and its invitation. */
+          router.push(eventPath(event.id));
         }}
       />
     ),
   };
-  const deletionLabel = formatEventDate(deletionDate(event.date), locale);
+  const deletionLabel = formatEventDate(deletionDate(event), locale);
+  /* Its guest data already deleted: the rows say when, with nothing to press. */
+  const dataGone = event.dataDeletedOn
+    ? t("deletedOnPast", { date: formatDay(event.dataDeletedOn, locale) })
+    : null;
+  const deleteRow = dataGone ? {} : deleteRecord;
 
   return (
     <SettingsCard title={t("dangerSection")}>
       <div>
-        {/* Why a live event has no delete, before the cancel it points to. */}
-        {showCancel ? (
-          <Row title={t("liveDeleteTitle")}>{t("liveDeleteBody")}</Row>
+        {/* Why a live event has no deletes, before the freeze they point to. */}
+        {showLive ? (
+          <>
+            <Row title={t("liveDataTitle")}>{t("liveDataBody")}</Row>
+            <Row title={t("liveDeleteTitle")}>{t("liveDeleteBody")}</Row>
+          </>
         ) : null}
 
-        {showCancel ? (
+        {showFreeze ? (
           <Row
-            title={t("cancelTitle")}
-            action={toggle(
-              cancelling,
-              setCancelling,
-              { icon: "ban", label: t("cancelButton") },
-              t("cancelKeep"),
-            )}
+            title={t("freezeTitle")}
+            action={opener(freezing, setFreezing, {
+              icon: "ban",
+              label: t("freezeButton"),
+            })}
             below={
-              <CancelEventForm
-                open={cancelling}
+              <FreezeEventForm
+                open={freezing}
                 eventId={event.id}
                 login={login}
                 onError={errorToast}
-                onCancel={() => {
-                  setCancelling(false);
-                  onAction(t("cancelled"), "neutral");
+                onKeep={() => setFreezing(false)}
+                onFrozen={() => {
+                  setFreezing(false);
+                  onAction(t("frozen"), "neutral");
                 }}
               />
             }
           >
-            {t("cancelBody", {
+            {t("freezeBody", {
               count: replied,
-              days: GUEST_DATA_RETENTION_DAYS,
+              date: formatDay(event.date, locale),
             })}
           </Row>
         ) : null}
 
-        {cancelled ? (
-          <Row title={t("cancelledTitle")} {...deleteRecord}>
-            {t("cancelledBody", { date: deletionLabel })}
-          </Row>
-        ) : null}
+        {frozen ? (
+          <>
+            <Row
+              title={t("frozenTitle")}
+              action={opener(editingNote, setEditingNote, {
+                icon: "pencil",
+                label: t("editNote"),
+                quiet: true,
+              })}
+              below={
+                <FreezeNoteForm
+                  open={editingNote}
+                  eventId={event.id}
+                  message={event.freezeMessage ?? ""}
+                  onBack={() => setEditingNote(false)}
+                  onError={errorToast}
+                  onSaved={() => {
+                    setEditingNote(false);
+                    onAction(t("noteSaved"), "neutral");
+                  }}
+                />
+              }
+            >
+              <span className="flex flex-col gap-2">
+                <span className="italic">“{event.freezeMessage}”</span>
+                <span>{t("frozenBody", { date: deletionLabel })}</span>
+              </span>
+            </Row>
 
-        {showReopen ? (
-          <Row
-            title={t("reopenTitle")}
-            action={{
-              label: t("reopenButton"),
-              quiet: true,
-              disabled: busy,
-              onClick: reopen,
-            }}
-          >
-            {t("reopenBody")}
-          </Row>
+            <Row
+              title={t("reopenTitle")}
+              action={opener(reopening, setReopening, {
+                label: t("reopenButton"),
+                quiet: true,
+              })}
+              below={
+                <ReopenChoice
+                  open={reopening}
+                  event={event}
+                  login={login}
+                  onBack={() => setReopening(false)}
+                  onError={errorToast}
+                  onReopened={() => {
+                    setReopening(false);
+                    onAction(t("reopened"), "neutral");
+                  }}
+                />
+              }
+            >
+              {event.dataDeleted ? t("reopenDataGone") : t("reopenBody")}
+            </Row>
+
+            <Row title={t("deleteNow")} {...deleteRow}>
+              {dataGone ?? t("frozenDataBody", { date: deletionLabel })}
+            </Row>
+          </>
         ) : null}
 
         {showPast ? (
-          <Row title={t("pastTitle")} {...deleteRecord}>
-            {t("pastBody", { date: deletionLabel })}
+          <Row title={t("pastTitle")} {...deleteRow}>
+            {dataGone ?? t("pastBody", { date: deletionLabel })}
+          </Row>
+        ) : null}
+
+        {frozen || showPast ? (
+          <Row
+            title={t("deleteEventTitle")}
+            action={opener(deletingEvent, setDeletingEvent, {
+              icon: "trash",
+              label: t("deleteEventButton"),
+            })}
+            aside={<ExportLink />}
+            below={
+              <DeleteEventForm
+                eventId={event.id}
+                open={deletingEvent}
+                onKeep={() => setDeletingEvent(false)}
+                login={login}
+                onError={errorToast}
+                onDeleted={(message) => onAction(message, "neutral")}
+              />
+            }
+          >
+            {t("deleteEventBody")}
           </Row>
         ) : null}
       </div>

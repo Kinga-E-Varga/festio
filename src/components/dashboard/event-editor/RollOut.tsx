@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { fold } from "@/components/dashboard/guest-list/styles";
 
 /**
- * What a row's button opens, rolling out under it: the cancel form, a delete's
+ * What a row's button opens, rolling out under it: the freeze form, a delete's
  * "are you sure". While it grows the page follows its foot, so it never grows
  * out of view at the bottom of the page. Its content starts afresh each time
  * it opens (a form empty again) and folds away as it was.

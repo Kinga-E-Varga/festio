@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { MissingPage } from "@/components/MissingPage";
-import { CancelledNotice } from "@/components/invitation/CancelledNotice";
+import { FrozenNotice } from "@/components/invitation/FrozenNotice";
 import { Invitation } from "@/components/invitation/Invitation";
 import { InviteNotice } from "@/components/invitation/InviteNotice";
 import { PasswordGate } from "@/components/invitation/PasswordGate";
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /**
  * What an event's link draws, by its template's kind: the look of the pages
- * standing in for it (the password, a cancel), and the invitation itself,
+ * standing in for it (the password, a freeze), and the invitation itself,
  * drawn only once it may be read.
  */
 interface Shown {
@@ -167,7 +167,7 @@ export default async function InvitationPage({ params }: Props) {
       ? simpleShown(loaded, event, invite)
       : await modularShown(loaded.template, event, invite);
 
-  /* Protected first, even once cancelled: the host's message is for the guests who hold the card. */
+  /* Protected first, even once frozen: the host's message is for the guests who hold the card. */
   if (!readable) {
     return (
       <InviteNotice look={look}>
@@ -175,8 +175,8 @@ export default async function InvitationPage({ params }: Props) {
       </InviteNotice>
     );
   }
-  if (event.cancelled) {
-    return <CancelledNotice look={look} message={event.cancelMessage} />;
+  if (event.frozen) {
+    return <FrozenNotice look={look} message={event.freezeMessage} />;
   }
   return invitation();
 }

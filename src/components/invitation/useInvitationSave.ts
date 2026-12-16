@@ -26,7 +26,7 @@ export type UnsavedCard<Card = InvitationDoc> = Card extends unknown
   : never;
 
 /**
- * Save for both invitation editors: the confirm while guests can see it,
+ * Save for both invitation editors: the confirm while guests can see it (not Hidden, not frozen),
  * one save at a time, the version sent and kept, and the outcome as a
  * toast. Without `saving` (a template's preview) it keeps in memory only.
  * `keep` marks what was sent as saved, even if the host edited on meanwhile;
@@ -49,8 +49,9 @@ export function useInvitationSave(
   /* A save is out: the ref is the instant guard, the state turns Save off. */
   const busy = useRef(false);
   const [sending, setSending] = useState(false);
+  /* Hidden or frozen, guests see no invitation: no confirm. */
   const confirm = useSaveConfirm(
-    saving?.visibility ?? "hidden",
+    saving && !saving.frozen ? saving.visibility : "hidden",
     saving?.replied ?? 0,
   );
 

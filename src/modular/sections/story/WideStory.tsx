@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "@/modular/Photo";
 import { imageSrc, isOn, text } from "@/modular/content";
 import { CORNER, MEASURE, STACK } from "@/modular/styles";
 import type { SectionValues } from "@/types/modular";
@@ -32,7 +32,7 @@ export function WideStory({
         <div
           className={`relative mx-auto aspect-[3/2] w-full overflow-hidden ${CORNER} ${photoWidth}`}
         >
-          <Image
+          <Photo
             src={src}
             alt={text(values, "photoAlt")}
             fill

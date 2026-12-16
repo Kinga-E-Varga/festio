@@ -1,11 +1,11 @@
 import { after } from "next/server";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { EventPageHeader } from "@/components/dashboard/EventPageHeader";
 import { BTN_LIST_OUTLINE } from "@/components/dashboard/guest-list/styles";
 import { GuestManager } from "@/components/dashboard/guest-list/GuestManager";
 import { ButtonIcon } from "@/components/icons";
-import { GUEST_DATA_RETENTION_DAYS } from "@/lib/config";
-import { eventPath } from "@/lib/event";
+import { eventPath, formatDay } from "@/lib/event";
+import { lastDeletion } from "@/lib/event-history";
 import { loadGuests } from "@/db/reads/guests";
 import { eventMetadata, openEvent } from "@/db/reads/access";
 import { requireActiveHostId } from "@/db/reads/session";
@@ -24,14 +24,17 @@ export default async function GuestsPage({ params }: Props) {
     openEvent((await params).id),
   ]);
   /* Read alongside the page's words; a deleted event has none left to read. */
-  const [t, tNav, initial] = await Promise.all([
+  const [t, tNav, tEvent, locale, initial] = await Promise.all([
     getTranslations("GuestList"),
     getTranslations("Nav"),
+    getTranslations("Event"),
+    getLocale(),
     event.dataDeleted ? null : loadGuests(event),
   ]);
   /* Safety net: after the page is sent, fix any counter that drifted. */
   if (initial) after(() => repairCounts(event.id, initial));
   const guests = eventPath(event.id, "guests");
+  const deletion = lastDeletion(event.history);
 
   return (
     <div className="@container">
@@ -67,10 +70,14 @@ export default async function GuestsPage({ params }: Props) {
       />
 
       {initial === null ? (
-        /* What is left to say once the guest data is gone. */
+        /* What is left to say once the guest data is gone: when, and by whom. */
         <div className="mt-6">
           <p className="rounded-ui border border-neutral-500 bg-neutral-300 px-[15px] py-[13px] meta-text">
-            {t("deleted", { days: GUEST_DATA_RETENTION_DAYS })}
+            {deletion
+              ? tEvent(`deletedBy.${deletion.by}`, {
+                  date: formatDay(deletion.on, locale),
+                })
+              : null}
           </p>
         </div>
       ) : (

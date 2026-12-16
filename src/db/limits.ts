@@ -23,8 +23,8 @@ export const TITLE_MAX = 80;
 /** A Protected invitation's password: at least 4 letters or digits. */
 export const PASSWORD_PATTERN = /^[A-Za-z0-9]{4,}$/;
 
-/** The longest message a cancelled invitation shows. */
-export const CANCEL_MESSAGE_MAX = 300;
+/** The longest message a frozen invitation shows. */
+export const FREEZE_MESSAGE_MAX = 300;
 
 /** The longest name a host's account takes. */
 export const HOST_NAME_MAX = 80;

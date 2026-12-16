@@ -2,64 +2,100 @@ import { Timestamp } from "firebase-admin/firestore";
 import { db } from "@/db/admin";
 import { paths } from "@/db/paths";
 import { parseCard, parseSnap } from "@/db/reads/parse";
-import { eventSchema } from "@/db/schemas/event";
+import { eventSchema, type EventDoc } from "@/db/schemas/event";
 import { jobStatusSchema, type JobStatus } from "@/db/schemas/job";
 import { finishAccountDeletion, markedAccounts } from "@/db/writes/account";
-import { deleteEventData } from "@/db/writes/delete-event";
+import { closeEvent, deleteGuestData } from "@/db/writes/delete-event";
 import { GUEST_DATA_RETENTION_DAYS } from "@/lib/config";
-import { shiftDay, todayIn } from "@/lib/event";
+import { addDays, shiftDay, todayIn } from "@/lib/event";
 
 /*
  * The nightly GDPR cleanup, two jobs. Every event more than
- * GUEST_DATA_RETENTION_DAYS past its date, on its own clock, loses its data
- * (`deleteEventData`). Nothing stored says when: postponing moves it, a new
- * setting applies to all. And every account left marked for deletion, because
- * the host's own delete stopped halfway, is finished (`finishAccountDeletion`).
+ * GUEST_DATA_RETENTION_DAYS past its date, on its own clock, is closed
+ * (`closeEvent`: its guest data deleted if still there, the card stripped to
+ * the keepsake, the link blocked). A frozen event is never closed: only its
+ * guest data goes (`deleteGuestData`), the retention window after its latest
+ * freeze. Nothing stored says when:
+ * postponing moves it, a new setting applies to all. And every account left
+ * marked for deletion, because the host's own delete stopped halfway, is
+ * finished (`finishAccountDeletion`).
  */
 
 /** The zone whose day starts first: no event's day is ahead of it. */
 const FURTHEST_AHEAD = "Pacific/Kiritimati";
+
+/** More than the widest gap between two zones' days, so a freeze query misses none. */
+const ZONE_SPREAD_DAYS = 2;
 
 /** The longest error message kept on the status card. */
 const ERROR_MAX = 500;
 
 type Failure = { id: string; error: unknown };
 
-/** The events to clear now, and the cards that couldn't be judged. */
-type DueEvents = { due: string[]; failures: Failure[] };
+/** What the night does to an event: close it, or (frozen) delete its guest data only. */
+type Step = "close" | "guestData";
 
-/** Due once the event's own today is the retention window past its date. */
-function isDue(event: { date: string; timeZone: string }, now: Date): boolean {
-  return (
-    shiftDay(event.date, GUEST_DATA_RETENTION_DAYS) <=
-    todayIn(event.timeZone, now)
-  );
+/** The events to clear now, and the cards that couldn't be judged. */
+type DueEvents = { due: Map<string, Step>; failures: Failure[] };
+
+/** Due once the event's own today is the retention window past `day`. */
+function isDue(day: string, timeZone: string, now: Date): boolean {
+  return shiftDay(day, GUEST_DATA_RETENTION_DAYS) <= todayIn(timeZone, now);
+}
+
+/**
+ * What the night does to one card, if anything: an open event is closed the
+ * retention window after its date; a frozen one never closes, its guest data
+ * goes the retention window after its freeze (always before its date's).
+ */
+function stepFor(event: EventDoc, now: Date): Step | undefined {
+  if (event.closedAt) return undefined;
+  if (!event.frozen) {
+    return isDue(event.date, event.timeZone, now) ? "close" : undefined;
+  }
+  if (event.dataDeleted) return undefined;
+  const frozenOn = todayIn(event.timeZone, event.frozen.at.toDate());
+  return isDue(frozenOn, event.timeZone, now) ? "guestData" : undefined;
 }
 
 /**
  * Every event due now, not just today's, so a missed night is caught up.
- * The query takes the widest day anywhere; each card is then judged on its
- * own clock. A card failing its schema can't be judged: a failure.
+ * Two queries: open events not frozen by date, and frozen ones with their
+ * guest data by freeze, so a frozen one is read once, on its night. Each takes the widest day anywhere; each card is then judged on
+ * its own clock. A card failing its schema can't be judged: a failure.
  */
 async function dueEvents(now: Date): Promise<DueEvents> {
   const latest = shiftDay(
     todayIn(FURTHEST_AHEAD, now),
     -GUEST_DATA_RETENTION_DAYS,
   );
-  const snap = await db
-    .collection(paths.events)
-    .where("dataDeleted", "==", false)
-    .where("date", "<=", latest)
-    .get();
-  const due: string[] = [];
+  const frozenBy = Timestamp.fromDate(
+    addDays(now, ZONE_SPREAD_DAYS - GUEST_DATA_RETENTION_DAYS),
+  );
+  const [byDate, byFreeze] = await Promise.all([
+    db
+      .collection(paths.events)
+      .where("closedAt", "==", null)
+      .where("frozen", "==", null)
+      .where("date", "<=", latest)
+      .get(),
+    db
+      .collection(paths.events)
+      .where("dataDeleted", "==", false)
+      .where("frozen.at", "<=", frozenBy)
+      .get(),
+  ]);
+  const due = new Map<string, Step>();
   const failures: Failure[] = [];
-  for (const card of snap.docs) {
+  for (const card of [...byDate.docs, ...byFreeze.docs]) {
+    if (due.has(card.id)) continue;
     const event = parseCard(eventSchema, card.ref.path, card.data());
     if (!event) {
       failures.push({ id: card.id, error: new Error("fails its schema") });
-    } else if (isDue(event, now)) {
-      due.push(card.id);
+      continue;
     }
+    const step = stepFor(event, now);
+    if (step) due.set(card.id, step);
   }
   return { due, failures };
 }
@@ -131,7 +167,22 @@ async function finishMarked(now: Date): Promise<StepResult> {
   return { done, failures };
 }
 
-/** The events past retention, each cleared on its own. A failed query is one failure. */
+/**
+ * One event's step for the night, judged again on its card as it is now: the
+ * host may have changed it since the query (reopened it). True when it did it.
+ */
+export async function clearEvent(
+  eventId: string,
+  step: Step,
+  now: Date,
+): Promise<boolean> {
+  const stillDue = (doc: EventDoc) => stepFor(doc, now) === step;
+  return step === "close"
+    ? closeEvent(eventId, now, "festio", stillDue)
+    : deleteGuestData(eventId, now, "festio", stillDue);
+}
+
+/** The events past retention, each closed or (frozen) its guest data deleted on its own. A failed query is one failure. */
 async function clearDueEvents(now: Date): Promise<StepResult> {
   let found: DueEvents;
   try {
@@ -141,10 +192,9 @@ async function clearDueEvents(now: Date): Promise<StepResult> {
   }
   const failures: Failure[] = [...found.failures];
   let done = 0;
-  for (const eventId of found.due) {
+  for (const [eventId, step] of found.due) {
     try {
-      await deleteEventData(eventId, now);
-      done += 1;
+      if (await clearEvent(eventId, step, now)) done += 1;
     } catch (error) {
       console.error(`Cleanup: event ${eventId} failed`, error);
       failures.push({ id: eventId, error });

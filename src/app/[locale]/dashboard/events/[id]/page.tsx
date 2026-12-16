@@ -1,9 +1,12 @@
+import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
+import { ArchivedOverview } from "@/components/dashboard/overview/ArchivedOverview";
 import {
   EventOverview,
   type OverviewPreview,
 } from "@/components/dashboard/EventOverview";
-import { InvitationEdit } from "@/components/dashboard/overview/EventBox";
+import { PreviewActions } from "@/components/dashboard/overview/EventBox";
+import { DirectPhotos } from "@/modular/Photo";
 import {
   ModularPreview,
   SimplePreview,
@@ -12,11 +15,13 @@ import { EventCreatedToast } from "@/components/dashboard/EventCreatedToast";
 import { eventTodos } from "@/components/dashboard/notices";
 import { loadEventReplies } from "@/db/reads/activity";
 import { loadShownInvitation, modularStart } from "@/db/reads/invitation";
+import { isReadOnly } from "@/lib/event";
 import { cardValues, invitationValues } from "@/lib/invitation";
 import { loadLibrary } from "@/modular";
 import { loadTemplate } from "@/templates";
 import type { DashboardEvent } from "@/types/dashboard";
 import { eventMetadata, openEvent } from "@/db/reads/access";
+import { loadHostLogin } from "@/db/reads/host";
 
 type Props = PageProps<"/[locale]/dashboard/events/[id]">;
 
@@ -28,12 +33,14 @@ export async function generateMetadata({ params }: Props) {
 }
 
 /**
- * The invitation as guests see it, drawn live and shrunk, and whether it is a
- * simple card (`card`); none before a design is picked.
+ * The invitation as guests see it, drawn live and shrunk, with `corner` on it
+ * (Edit, or View on a kept one, and for a card Print), and whether it is a
+ * simple card (`simple`); none before a design is picked.
  */
 async function invitationPreview(
   event: DashboardEvent,
-): Promise<OverviewPreview | null> {
+  corner: (simple: boolean) => ReactNode,
+): Promise<(OverviewPreview & { simple: boolean }) | null> {
   if (!event.templateId) return null;
   const [loaded, stored, t] = await Promise.all([
     loadTemplate(event.templateId),
@@ -42,7 +49,6 @@ async function invitationPreview(
   ]);
   if (!loaded) return null;
   const label = t("previewAlt", { title: event.title });
-  const corner = <InvitationEdit event={event} />;
   const { language } = event;
 
   /* Only a simple template file has a card of its own. */
@@ -56,27 +62,58 @@ async function invitationPreview(
           basics={{ date: event.date }}
           language={language}
           label={label}
-          corner={corner}
+          corner={corner(false)}
         />
       ),
+      simple: false,
     };
   }
   const { template, Card } = loaded;
   const values = invitationValues(template, event, stored);
   return {
     picture: (
-      <SimplePreview template={template} label={label} corner={corner}>
+      <SimplePreview template={template} label={label} corner={corner(true)}>
         <Card values={cardValues(values, language)} />
       </SimplePreview>
     ),
+    simple: true,
   };
 }
 
+/** A closed event: its keepsake Overview, its invitation view only. */
+async function archivedPage(event: DashboardEvent) {
+  const [login, preview] = await Promise.all([
+    loadHostLogin(),
+    event.invitationKept
+      ? invitationPreview(event, (simple) => (
+          <PreviewActions event={event} printable={simple} keepsake />
+        ))
+      : null,
+  ]);
+  return (
+    <ArchivedOverview
+      event={event}
+      login={login}
+      picture={
+        /* Its photos are the host's alone now: drawn straight, with their cookie. */
+        preview ? <DirectPhotos>{preview.picture}</DirectPhotos> : null
+      }
+    />
+  );
+}
+
 export default async function EventOverviewPage({ params }: Props) {
-  const event = await openEvent((await params).id);
+  const event = await openEvent((await params).id, { archived: "any" });
+  if (event.closed) return archivedPage(event);
   const [latest, preview] = await Promise.all([
     loadEventReplies(event, LATEST),
-    invitationPreview(event),
+    invitationPreview(event, (simple) => (
+      <PreviewActions
+        event={event}
+        printable={simple}
+        keepsake={isReadOnly(event)}
+      />
+    )),
   ]);
 
   return (

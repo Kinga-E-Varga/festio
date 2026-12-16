@@ -25,10 +25,10 @@ export interface EventPageLink {
 /**
  * The picked event's pages, in the nav's order, each greyed for the same
  * reasons its button was on the old events list: an event without a design
- * has nothing to edit, print or show; a past one can't be edited.
+ * has nothing to edit, print or show. A past one still opens its settings
+ * and invitation, view only (`isReadOnly`).
  */
 export function eventPages(event: PickerEvent): EventPageLink[] {
-  const past = event.status === "past";
   const noDesign = event.hasDesign ? undefined : "Event.noDesign";
 
   return [
@@ -37,7 +37,6 @@ export function eventPages(event: PickerEvent): EventPageLink[] {
       key: "details",
       icon: "pencil",
       href: eventPath(event.id, "details"),
-      disabledKey: past ? "Event.alreadyHappened" : undefined,
     },
     { key: "guests", icon: "guests", href: eventPath(event.id, "guests") },
     {
@@ -51,7 +50,7 @@ export function eventPages(event: PickerEvent): EventPageLink[] {
       key: "invitation",
       icon: "layers",
       href: `/invitations/${event.id}`,
-      disabledKey: past ? "Event.alreadyHappened" : noDesign,
+      disabledKey: noDesign,
     },
     {
       key: "print",

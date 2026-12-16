@@ -4,17 +4,18 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { BoxHead } from "@/components/dashboard/BoxHead";
 import { UnsavedPrompt } from "@/components/dashboard/UnsavedPrompt";
+import { Icon } from "@/components/icons";
 import {
   BOX_PAD,
   BOX_ROW,
   BTN_GHOST_LIGHT,
   BTN_PRIMARY,
-  BUTTON,
   ERROR,
+  ICON_BASE,
 } from "@/components/dashboard/styles";
 
-/** Edit, in a card's head: edged and filled in the cards' edge colour. */
-const EDIT = `${BUTTON} border-neutral-300 bg-neutral-300 text-neutral-800 hover:border-neutral-400 hover:bg-neutral-400 hover:text-neutral-900`;
+/** Edit, in a card's head: a pencil on a square filled in the cards' edge colour. */
+const EDIT = `${ICON_BASE} bg-neutral-300 text-neutral-800 hover:bg-neutral-400 hover:text-neutral-900`;
 
 /** A card's way into its fields and back out, from `EventEditor`. */
 export interface CardEditing {
@@ -27,6 +28,8 @@ export interface CardEditing {
   canSave: boolean;
   /** Edit was clicked on another card while this one has unsaved changes. */
   prompt: { onDiscard: () => void; onKeep: () => void; asked: number } | null;
+  /** A past event's settings: read, with no Edit. */
+  readOnly?: boolean;
 }
 
 interface SettingsCardProps {
@@ -67,9 +70,16 @@ export function SettingsCard({
         title={title}
         hint={description}
         aside={
-          editing && !open ? (
-            <button type="button" onClick={editing.onEdit} className={EDIT}>
-              {t("edit")}
+          editing && !open && !editing.readOnly ? (
+            /* A pencil alone: its name on hover and to screen readers. */
+            <button
+              type="button"
+              onClick={editing.onEdit}
+              aria-label={t("edit")}
+              data-tip={t("edit")}
+              className={EDIT}
+            >
+              <Icon name="pencil" className="size-[18px]" strokeWidth={1.75} />
             </button>
           ) : null
         }
@@ -150,11 +160,14 @@ export function ReadRow({
  */
 export function ActionRow({
   title,
+  value,
   children,
   action,
   below,
 }: {
   title: string;
+  /** A value over what it does, bold as a read row's (the upgrade's price). */
+  value?: ReactNode;
   children: ReactNode;
   /** Its button; a row without one only explains. */
   action?: ReactNode;
@@ -164,7 +177,10 @@ export function ActionRow({
     <div className={ROW}>
       <h3 className="muted-text">{title}</h3>
       <div className="min-w-0">
-        <p className="hint-text">{children}</p>
+        {value ? (
+          <b className="block font-medium text-neutral-950">{value}</b>
+        ) : null}
+        <p className={value ? "mt-0.5 hint-text" : "hint-text"}>{children}</p>
         {action ? <div className="mt-3">{action}</div> : null}
         {below}
       </div>

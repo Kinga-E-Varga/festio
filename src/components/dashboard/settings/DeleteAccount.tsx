@@ -31,7 +31,7 @@ import { forgetSavedLists } from "@/lib/saved-lists";
 
 interface DeleteAccountProps {
   login: HostLogin;
-  /** The events still to come and not cancelled: while there are any, the account stays. */
+  /** The events still to come and not frozen: while there are any, the account stays. */
   activeEvents: { id: string; title: string }[];
 }
 

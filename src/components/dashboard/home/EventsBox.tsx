@@ -141,7 +141,8 @@ const WIDE_ONLY = "hidden shrink-0 @min-[520px]:block";
 
 /**
  * One event: its tag, its name over its day, and how the replies stand (how
- * many came, once it is over). It opens the Overview, unless its data is gone.
+ * many came, once it is over; when its guest data went, once deleted). It
+ * opens the Overview.
  */
 function EventRow({ event }: { event: HomeEventRow }) {
   const t = useTranslations("Dashboard");
@@ -170,18 +171,20 @@ function EventRow({ event }: { event: HomeEventRow }) {
                   replied: event.rsvp.replied,
                   expected: event.expectedGuests,
                 })
-              : archived
-                ? tEvent("recordDeleted")
-                : t("came", { count: event.rsvp.attending })}
+              : event.deletedOn
+                ? tEvent("deletedShort", {
+                    date: formatDay(event.deletedOn, locale),
+                  })
+                : archived
+                  ? tEvent("recordDeleted")
+                  : t("came", { count: event.rsvp.attending })}
           </span>
         }
       />
     </>
   );
 
-  return archived ? (
-    <div className={row}>{cells}</div>
-  ) : (
+  return (
     <Link href={eventPath(event.id)} className={`${row} ${ROW_LINK}`}>
       {cells}
     </Link>
