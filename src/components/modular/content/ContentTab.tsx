@@ -1,24 +1,19 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { SUBBOX } from "@/components/dashboard/styles";
-import { pad } from "@/lib/event";
+import { useLocale } from "next-intl";
+import { ContentCard } from "@/components/editor/ContentCard";
+import type { StoredQuestion } from "@/db/schemas/event";
 import { localized, type Language } from "@/lib/language";
 import type {
   InvitationBasics,
   ModularLibrary,
   ModularState,
 } from "@/types/modular";
-import { RollArrow, RollPanel } from "@/components/editor/RollPanel";
-import { SectionBar } from "@/components/editor/SectionBar";
-import {
-  BOX_MARK,
-  SECTION_CARD,
-  SECTION_REVEAL,
-} from "@/components/editor/styles";
 import { PaletteColors } from "./palette";
 import { hasContent } from "@/modular/content";
+import { RSVP_ID } from "@/modular/nav";
 import { sectionsOn } from "@/modular/state";
+import { RepliesTab } from "../replies/RepliesTab";
 import { SectionFields } from "./SectionFields";
 
 /** A section's card in the Content tab, for the preview's Content button to scroll to. */
@@ -38,6 +33,9 @@ interface ContentTabProps {
   /** Save was tried with an empty required field: show every such error. */
   showErrors: boolean;
   onChange: (next: ModularState) => void;
+  /** The reply questions, archived ones too: in the RSVP card. */
+  questions: StoredQuestion[];
+  onQuestions: (questions: StoredQuestion[]) => void;
 }
 
 /**
@@ -45,7 +43,8 @@ interface ContentTabProps {
  * numbered as the page shows them:
  * Design's card with the number laid out like the Design boxes' icons
  * (01, 02…, the same gap to the name). A card opens its section's
- * fields under it; opening one closes the one that was open.
+ * fields under it; opening one closes the one that was open. The RSVP
+ * card holds the reply form's questions too.
  */
 export function ContentTab({
   library,
@@ -56,8 +55,9 @@ export function ContentTab({
   onOpen,
   showErrors,
   onChange,
+  questions,
+  onQuestions,
 }: ContentTabProps) {
-  const t = useTranslations("ContentTab");
   const host = useLocale() as Language;
   const shown = sectionsOn(state, library);
   const palette = library.palettes.find(({ id }) => id === state.palette);
@@ -68,65 +68,39 @@ export function ContentTab({
         <div className="flex flex-col gap-5">
           {shown.map(({ definition, variant }, index) => {
             /* Numbered by its place on the page, even past one left out. */
-            if (!hasContent(definition)) return null;
-            const name = localized(definition.name, host);
+            if (!hasContent(definition) && definition.id !== RSVP_ID) {
+              return null;
+            }
             const open = openSection === definition.id;
-            const panelId = `content-fields-${definition.id}`;
             return (
-              <div
+              <ContentCard
                 key={definition.id}
                 id={contentCardId(definition.id)}
-                className="flex flex-col"
+                panelId={`content-fields-${definition.id}`}
+                number={index + 1}
+                name={localized(definition.name, host)}
+                open={open}
+                onToggle={() => onOpen(open ? null : definition.id)}
               >
-                <div className={`${SECTION_CARD} group relative`}>
-                  <button
-                    type="button"
-                    data-reveal
-                    aria-label={t("open", { section: name })}
-                    aria-expanded={open}
-                    aria-controls={panelId}
-                    onClick={() => onOpen(open ? null : definition.id)}
-                    className={SECTION_REVEAL}
+                <SectionFields
+                  library={library}
+                  definition={definition}
+                  variant={variant}
+                  state={state}
+                  basics={basics}
+                  language={language}
+                  showErrors={showErrors}
+                  onChange={onChange}
+                />
+                {/* The reply form's questions live in its section's card. */}
+                {definition.id === RSVP_ID ? (
+                  <RepliesTab
+                    questions={questions}
+                    onChange={onQuestions}
+                    language={language}
                   />
-                  <SectionBar
-                    mark={
-                      <span
-                        aria-hidden="true"
-                        className={`${BOX_MARK} flex items-center font-serif text-[20px] leading-none tabular-nums`}
-                      >
-                        {pad(index + 1)}
-                      </span>
-                    }
-                    name={name}
-                    arrow={
-                      <RollArrow
-                        open={open}
-                        action={t("edit")}
-                        reveal="group-has-[[data-reveal]:focus-visible]:opacity-100"
-                      />
-                    }
-                  />
-                </div>
-                {/* Kept mounted only while open or rolling back: a card's fields are many. */}
-                <RollPanel id={panelId} open={open} lazy>
-                  <div className="overflow-hidden">
-                    <div
-                      className={`${SUBBOX} flex flex-col gap-4 rounded-none! border-t-0 border-neutral-400! bg-neutral-50`}
-                    >
-                      <SectionFields
-                        library={library}
-                        definition={definition}
-                        variant={variant}
-                        state={state}
-                        basics={basics}
-                        language={language}
-                        showErrors={showErrors}
-                        onChange={onChange}
-                      />
-                    </div>
-                  </div>
-                </RollPanel>
-              </div>
+                ) : null}
+              </ContentCard>
             );
           })}
         </div>

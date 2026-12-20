@@ -1,6 +1,5 @@
 "use client";
 
-import { Select } from "@/components/dashboard/event-editor/Select";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { ChangeWarning } from "@/components/dashboard/event-editor/ChangeWarning";
@@ -15,7 +14,6 @@ import { INPUT } from "@/components/dashboard/styles";
 import type { EventForm } from "@/components/dashboard/event-editor/useEventForm";
 import { TITLE_MAX, TITLE_MIN } from "@/db/limits";
 import { formatDay } from "@/lib/event";
-import { LANGUAGES, LANGUAGE_NAMES, type Language } from "@/lib/language";
 import type { DashboardEvent } from "@/types/dashboard";
 
 /** A field with a short value, kept from stretching across the card. */
@@ -77,36 +75,6 @@ export function DetailsSection({ event, form, editing }: SectionProps) {
           <NameRow form={form} />
 
           <EditRow
-            htmlFor="event-language"
-            label={t("language")}
-            hint={t("languageHint")}
-            warning={
-              <ChangeWarning
-                title={t("languageWarningTitle")}
-                warning={form.warnings.language}
-              >
-                {t("languageWarning")}
-              </ChangeWarning>
-            }
-          >
-            <div className={SHORT}>
-              <Select
-                id="event-language"
-                value={values.language}
-                onChange={(control) =>
-                  set.language(control.target.value as Language)
-                }
-              >
-                {LANGUAGES.map((code) => (
-                  <option key={code} value={code}>
-                    {LANGUAGE_NAMES[code]}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </EditRow>
-
-          <EditRow
             htmlFor="event-date"
             label={t("date")}
             hint={t(form.dateLocked ? form.dateLockHint : "dateHint")}
@@ -135,9 +103,6 @@ export function DetailsSection({ event, form, editing }: SectionProps) {
       ) : (
         <ReadRows>
           <ReadRow label={t("eventName")}>{values.title}</ReadRow>
-          <ReadRow label={t("language")}>
-            {LANGUAGE_NAMES[values.language]}
-          </ReadRow>
           <ReadRow
             label={t("date")}
             note={form.dateLocked ? t(form.dateLockHint) : undefined}

@@ -1,7 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { TAB_LABEL, type PanelTabId } from "@/components/invitation/PanelTabs";
+import { LanguageTab } from "@/components/invitation/LanguageTab";
 import { SidePanel } from "@/components/invitation/SidePanel";
 import type { StoredQuestion } from "@/db/schemas/event";
 import type { Language } from "@/lib/language";
@@ -12,7 +14,6 @@ import type {
 } from "@/types/modular";
 import { ContentTab } from "./content/ContentTab";
 import { DesignTab } from "./design/DesignTab";
-import { RepliesTab } from "./replies/RepliesTab";
 
 interface ModularEditPanelProps {
   open: boolean;
@@ -26,6 +27,8 @@ interface ModularEditPanelProps {
   templateId: string;
   /** The invitation's language. */
   language: Language;
+  /** The Language tab's pick. */
+  onLanguage: (language: Language) => void;
   /** The Content tab's one open section. */
   openSection: string | null;
   onOpenSection: (id: string | null) => void;
@@ -36,6 +39,8 @@ interface ModularEditPanelProps {
   onTemplate: (id: string) => void;
   /** On an event being made: the gallery, for every template. */
   moreTemplates?: string;
+  /** The Design tab's top: the Type. */
+  top?: { node: ReactNode; templates: boolean };
   /** The Design tab's one section with its styles out. */
   openStyles: string | null;
   onOpenStyles: (id: string | null) => void;
@@ -47,8 +52,8 @@ interface ModularEditPanelProps {
 }
 
 /**
- * The modular editor's panel, on the tab picked on the strip. Design and Content edit the state;
- * Replies the host's own reply questions.
+ * The modular editor's panel, on the tab picked on the strip. Design and
+ * Content edit the state; Content's RSVP card also the reply questions.
  */
 export function ModularEditPanel({
   open,
@@ -59,12 +64,14 @@ export function ModularEditPanel({
   basics,
   templateId,
   language,
+  onLanguage,
   openSection,
   onOpenSection,
   showErrors,
   onChange,
   onTemplate,
   moreTemplates,
+  top,
   openStyles,
   onOpenStyles,
   onStylePicked,
@@ -91,6 +98,7 @@ export function ModularEditPanel({
             onChange={onChange}
             onTemplate={onTemplate}
             moreTemplates={moreTemplates}
+            top={top}
             openStyles={openStyles}
             onOpenStyles={onOpenStyles}
             onStylePicked={onStylePicked}
@@ -106,14 +114,12 @@ export function ModularEditPanel({
             onOpen={onOpenSection}
             showErrors={showErrors}
             onChange={onChange}
+            questions={questions}
+            onQuestions={onQuestions}
           />
         ) : null}
-        {tab === "replies" ? (
-          <RepliesTab
-            questions={questions}
-            onChange={onQuestions}
-            language={language}
-          />
+        {tab === "language" ? (
+          <LanguageTab value={language} onChange={onLanguage} />
         ) : null}
       </div>
     </SidePanel>

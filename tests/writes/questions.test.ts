@@ -38,7 +38,7 @@ function save(eventId: string, questions?: QuestionInput[]) {
       opening: "slide",
       version: 0,
     }),
-    questions,
+    { questions },
   );
 }
 

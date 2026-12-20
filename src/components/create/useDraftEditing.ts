@@ -6,7 +6,13 @@ import type { UnsavedCard } from "@/components/invitation/useInvitationSave";
 import { useRouter } from "@/i18n/navigation";
 import { DRAFT_SAVE_DELAY_MS } from "@/lib/config";
 import { newId } from "@/lib/id";
-import { fromDraftPhotos, toDraftPhotos } from "@/lib/draft";
+import {
+  fromDraftPhotos,
+  keptPhotos,
+  toDraftPhotos,
+  withKept,
+} from "@/lib/draft";
+import type { Language } from "@/lib/language";
 import { localPhotosOf } from "@/lib/photos";
 import type { Draft, DraftEditing, DraftFailure } from "@/types/draft";
 import {
@@ -15,10 +21,13 @@ import {
   putDraft,
   whileWriting,
 } from "./draft-store";
-import { flowFor } from "./links";
+import { editorFor, flowFor } from "./links";
 
 /** What the editor changed, waiting for the quiet moment. */
-type Pending = Pick<Draft, "card" | "questions" | "photos">;
+type Pending = Pick<
+  Draft,
+  "card" | "questions" | "photos" | "language" | "date"
+>;
 
 /**
  * The editor on a browser-only draft: loads it (gone: back to `/create`),
@@ -39,6 +48,8 @@ export function useDraftEditing(
   ready: boolean;
   editing: DraftEditing | null;
   moveTo: (templateId: string) => void;
+  begin: (date: string, language: Language) => Promise<void>;
+  switchTo: (templateId: string) => void;
 } & Pick<DraftEditing, "autosave" | "continueTo"> {
   const router = useRouter();
   const [loaded, setLoaded] = useState<{
@@ -79,6 +90,7 @@ export function useDraftEditing(
           draft: {
             ...found,
             card: found.card && fromDraftPhotos(found.card, urls),
+            kept: found.kept && fromDraftPhotos(found.kept, urls),
           },
           photos,
         });
@@ -106,7 +118,15 @@ export function useDraftEditing(
             router.replace(flowFor(draftId));
             return false;
           }
-          await putDraft({ ...current, ...next, templateId: target.current });
+          /* The other type's work stays, with its photos, until Checkout. */
+          const kept = next.card ? withKept(current, next.card) : current.kept;
+          await putDraft({
+            ...current,
+            ...next,
+            photos: { ...keptPhotos(current.photos, kept), ...next.photos },
+            kept,
+            templateId: target.current,
+          });
           was.current = target.current;
           return true;
         } catch (error) {
@@ -140,6 +160,8 @@ export function useDraftEditing(
       card: UnsavedCard,
       questions: StoredQuestion[],
       photos: ReadonlyMap<string, Blob>,
+      language: Language,
+      date: string,
     ) => {
       const swap = new Map<string, string>();
       const kept: Record<string, Blob> = {};
@@ -155,6 +177,8 @@ export function useDraftEditing(
         card: toDraftPhotos(card, swap),
         questions,
         photos: kept,
+        language,
+        date,
       };
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(
@@ -181,6 +205,50 @@ export function useDraftEditing(
     );
   }, []);
 
+  /**
+   * The editor's first card: the event's date and the invitation's language,
+   * written at once (after any write still running), then the editor draws
+   * with them.
+   */
+  const begin = useCallback(
+    async (date: string, language: Language) => {
+      writing.current = whileWriting(
+        writing.current.then(async () => {
+          try {
+            const current = await getDraft(draftId, { inWrite: true });
+            if (!current) return false;
+            await putDraft({ ...current, date, language });
+            return true;
+          } catch (error) {
+            setFailure({
+              reason:
+                error instanceof DraftsUnavailable
+                  ? "noStorage"
+                  : "draftSaveFailed",
+            });
+            return false;
+          }
+        }),
+      );
+      if (await writing.current) {
+        setLoaded(
+          (was) => was && { ...was, draft: { ...was.draft, date, language } },
+        );
+      }
+    },
+    [draftId],
+  );
+
+  /** Another type's template picked: what is waiting is written, then on to its editor. */
+  const switchTo = useCallback(
+    (id: string) => {
+      void flush().then((kept) => {
+        if (kept) router.push(editorFor({ id: draftId }, id));
+      });
+    },
+    [flush, router, draftId],
+  );
+
   const continueTo = useCallback(() => {
     void flush().then((kept) => {
       if (kept) router.push(flowFor(draftId));
@@ -200,5 +268,7 @@ export function useDraftEditing(
     autosave,
     continueTo,
     moveTo,
+    begin,
+    switchTo,
   };
 }

@@ -322,12 +322,9 @@
     "eventName": "Nume eveniment",
     "eventNameHint": "Singurul loc în care o vede un invitat este titlul filei din browser.",
     "language": "Limba invitației",
-    "languageHint": "Limba afișată în formularul de răspuns de pe invitație. Nu are legătură cu limba în care folosești tu Festio.",
     "date": "Data",
     "dateHint": "Data evenimentului tău, cea afișată pe invitație",
     "dateLockedHint": "Ziua evenimentului a sosit, deci data nu se mai poate schimba",
-    "languageWarningTitle": "Schimbarea limbii",
-    "languageWarning": "Invitații care deschid linkul de acum înainte vor găsi formularul de răspuns în noua limbă. Un fișier de tipărit deja descărcat rămâne în limba în care a fost făcut; descarcă-l din nou pentru noua limbă.",
     "dateWarningTitle": "Mutarea datei",
     "dateWarning": "Invitația va arăta noua dată, dar Festio nu le va spune invitaților — asta rămâne în grija ta. {count, plural, =0 {Nimeni nu a răspuns încă pentru acest eveniment.} one {<b># invitat a răspuns deja</b> pentru acest eveniment.} few {<b># invitați au răspuns deja</b> pentru acest eveniment.} other {<b># de invitați au răspuns deja</b> pentru acest eveniment.}}",
     "closeAt": "Închide formularul la",
@@ -462,10 +459,11 @@
     "dateFrozenHint": "Setezi o dată nouă când îl redeschizi.",
     "pastReadOnly": "Evenimentul a avut loc, așa că setările lui nu se mai pot schimba.",
     "deletedBodyFrozen": "Toate răspunsurile, lista de invitați și planul de așezare se șterg automat la {days} de zile după ce ai înghețat evenimentul, dacă nu îl redeschizi înainte. Invitația unui eveniment înghețat nu se închide: rămâne așa până îl redeschizi sau îl ștergi.",
-    "deletedBodyFrozenPast": "Toate răspunsurile, lista de invitați și planul de așezare au dispărut definitiv. Dacă redeschizi evenimentul, pornește gol, iar răspunsurile se numără de la zero."
+    "deletedBodyFrozenPast": "Toate răspunsurile, lista de invitați și planul de așezare au dispărut definitiv. Dacă redeschizi evenimentul, pornește gol, iar răspunsurile se numără de la zero.",
+    "packageCurrent": "Pachetul tău"
   },
   "HostEditor": {
-    "quit": "Ieși din editor",
+    "quit": "Ieși",
     "settings": "Setări",
     "printSettings": "Setări de tipărire",
     "save": "Salvere",
@@ -474,15 +472,21 @@
     "exported": "Se pregătește",
     "close": "Închide",
     "tabContent": "Conținut",
-    "tabForm": "Formular",
     "tabDesign": "Design",
-    "dateHint": "Setat în detaliile evenimentului — schimbă-o acolo ca să modifici data.",
+    "dateHint": "O poți schimba din Setările evenimentului.",
     "rsvpMessageHint": "Apare deasupra butonului de răspuns, lângă invitație — doar pe ecrane mai mari. Pe telefon, invitații văd doar butonul.",
     "testReply": "Nimic salvat — acesta este un test",
     "leaveUnsaved": "Ai modificări nesalvate. Pleci oricum?",
     "editDesign": "Editează designul",
     "editContent": "Editează conținutul",
-    "questionsKept": "Invitații au răspuns la {names} cât timp editai, așa că unele modificări ale {count, plural, one {acestei întrebări} other {acestor întrebări}} nu au fost salvate."
+    "questionsKept": "Invitații au răspuns la {names} cât timp editai, așa că unele modificări ale {count, plural, one {acestei întrebări} other {acestor întrebări}} nu au fost salvate.",
+    "language": "Limba",
+    "cardInvitation": "Invitația",
+    "cardReplies": "Formularul de răspuns",
+    "dateFormat": "Formatul datei",
+    "languageHint": "Limba invitației: ce citesc invitații tăi, textele invitației și formularul de răspuns.",
+    "languageSearch": "Caută o limbă",
+    "languageNone": "Nicio limbă nu se potrivește."
   },
   "DesignTab": {
     "alwaysOn": "Mereu activă",
@@ -511,7 +515,10 @@
       "rise": "Se ridică",
       "slide": "Alunecă afară"
     },
-    "moreTemplates": "Mai multe șabloane"
+    "moreTemplates": "Mai multe șabloane",
+    "type": "Tip",
+    "pickTemplate": "Alege un șablon: {type}",
+    "upgradeFor": "Treci la alt pachet · {price}"
   },
   "ContentTab": {
     "open": "Editează {section}",
@@ -1021,7 +1028,6 @@
     "desktopView": "Desktop",
     "draftSaveFailed": "Modificările tale nu au putut fi păstrate pe acest dispozitiv. Încearcă din nou.",
     "title": "Creează evenimentul",
-    "stepWhen": "Data și limba",
     "stepInvitation": "Invitația",
     "stepDetails": "Nume, link și invitați",
     "stepCheckout": "Finalizare",
@@ -1033,7 +1039,7 @@
     "change": "Schimbă",
     "continue": "Continuă",
     "date": "Data evenimentului",
-    "dateHint": "Apare pe invitație. O poți schimba mai târziu din Setările evenimentului.",
+    "dateHint": "Apare pe invitație.",
     "dateInvalid": "Alege o dată de după azi.",
     "invitationHint": "Invitația pe care o alegi stabilește pachetul evenimentului.",
     "chooseInvitation": "Alege o invitație",
@@ -1079,11 +1085,12 @@
     "checkoutEmpty": "Coșul tău este gol. Evenimentele ajung aici după ce le completezi detaliile.",
     "checkoutSignIn": "Conectează-te pentru a finaliza. Coșul rămâne așa cum este.",
     "payTotal": "Plătește {price}",
-    "languageHint": "Ce citesc invitații tăi: textele invitației și formularul de răspuns. O poți schimba mai târziu din Setările evenimentului.",
+    "languageHint": "Ce citesc invitații tăi: textele invitației și formularul de răspuns.",
     "cartTotal": "Total coș ({count, plural, one {# eveniment} few {# evenimente} other {# de evenimente}})",
     "invitationKind": "{kind, select, simple {Invitație card} other {Invitație site}}",
     "freeInCart": "Folosit deja de alt eveniment din coș. O invitație gratuită aici va fi Standard: {price}.",
     "freeUsed": "Folosit deja anul acesta. O invitație gratuită aici va fi Standard: {price}. Următorul gratuit vine pe {date}.",
-    "datePassedPick": "Data acestui eveniment a trecut. Alege una nouă."
+    "datePassedPick": "Data acestui eveniment a trecut. Alege una nouă.",
+    "startTitle": "Înainte să începi"
   }
 }

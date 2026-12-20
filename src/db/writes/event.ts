@@ -128,7 +128,6 @@ export async function writeEventSettings(
     const version = doc.version + 1;
     tx.update(ref, {
       title: input.title,
-      language: input.language,
       date: input.date,
       repliesCloseAt: input.repliesCloseAt ?? FieldValue.delete(),
       slug: input.slug,

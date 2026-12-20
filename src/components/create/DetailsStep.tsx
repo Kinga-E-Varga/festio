@@ -18,14 +18,18 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { EXPECTED_GUESTS_MAX } from "@/lib/config";
 import { invitationLink } from "@/lib/event";
 import { normalizeSlug } from "@/lib/slug";
+import { dateAllowed } from "@/lib/draft";
 import type { Draft, DraftDetails } from "@/types/draft";
+import type { StepError } from "./useCreateDraft";
 import { STEP_ACTIONS, STEP_FORM } from "./styles";
+import { browserZone, tomorrowIn } from "./zone";
 
 /** Guests invited past the most Festio takes: its words carry a link, so they are drawn apart. */
 const TOO_HIGH = "tooHigh";
 
 interface DetailsFields {
   title: string;
+  date: string;
   slug: string;
   expected: string;
 }
@@ -55,9 +59,11 @@ export function SignInFirst({ message }: { message: string }) {
 }
 
 /**
- * Step 3: the event's name, its link (checked as typed) and how many guests
- * are invited, after a sign-in. `error` is a refusal at Checkout that sent the host
- * back here: the link was taken meanwhile.
+ * Step 2: the event's name, its date (filled from the editor's first card),
+ * its link (checked as typed) and how many guests are invited, after a
+ * sign-in. `error` is a refusal at Checkout that sent the host back here
+ * (the link was taken meanwhile, or the date has passed), shown under its
+ * field.
  */
 export function DetailsStep({
   draft,
@@ -72,45 +78,57 @@ export function DetailsStep({
 
 interface DetailsFormProps {
   draft: Draft;
-  error: string | null;
-  onContinue: (details: DraftDetails) => Promise<void>;
+  error: StepError | null;
+  onContinue: (details: DraftDetails, date: string) => Promise<void>;
 }
 
 function DetailsForm({ draft, error, onContinue }: DetailsFormProps) {
   const t = useTranslations("Create");
   const tEditor = useTranslations("EventEditor");
   const { details } = draft;
+  const [zone] = useState(browserZone);
+  const [min] = useState(() => tomorrowIn(zone, new Date()));
   const { control, register, setValue, handleSubmit, formState } =
     useForm<DetailsFields>({
       defaultValues: {
         title: details.title,
+        date: draft.date,
         slug: details.slug,
         expected: details.expectedGuests ? String(details.expectedGuests) : "",
       },
     });
   const { errors, isSubmitting, isSubmitted } = formState;
   const slug = normalizeSlug(useWatch({ control, name: "slug" }));
+  const date = useWatch({ control, name: "date" });
   const { slugError, slugOptions } = useSlugCheck(
     null,
     slug,
     "",
-    draft.date.slice(0, 4),
+    date.slice(0, 4),
   );
+  /* A refusal is for the value it came back with: a new one clears it. */
+  const dateRefusal =
+    error?.reason === "datePast" && date === draft.date ? error.message : null;
+  const slugRefusal =
+    error && error.reason !== "datePast" && slug === details.slug
+      ? error.message
+      : null;
   /* An empty link isn't scolded until Continue. */
   const shownSlugError =
-    slug || isSubmitted
-      ? (slugError ?? (slug === details.slug ? error : null))
-      : null;
+    slug || isSubmitted ? (slugError ?? slugRefusal) : null;
 
   const tooHigh = errors.expected?.message === TOO_HIGH;
 
   const submit = handleSubmit(async (values) => {
     if (slugError) return;
-    await onContinue({
-      title: values.title.trim(),
-      slug,
-      expectedGuests: Number(values.expected),
-    });
+    await onContinue(
+      {
+        title: values.title.trim(),
+        slug,
+        expectedGuests: Number(values.expected),
+      },
+      values.date,
+    );
   });
 
   return (
@@ -138,6 +156,25 @@ function DetailsForm({ draft, error, onContinue }: DetailsFormProps) {
           })}
           className={INPUT}
         />
+      </Field>
+
+      <Field
+        id="create-date"
+        label={t("date")}
+        error={errors.date?.message ?? dateRefusal ?? undefined}
+      >
+        <input
+          id="create-date"
+          type="date"
+          min={min}
+          aria-invalid={errors.date || dateRefusal ? true : undefined}
+          {...register("date", {
+            validate: (value) =>
+              dateAllowed(value, zone, new Date()) || t("dateInvalid"),
+          })}
+          className={`${INPUT} max-w-[220px]`}
+        />
+        <p className="hint-text">{t("dateHint")}</p>
       </Field>
 
       <div className="flex flex-col gap-1.5">

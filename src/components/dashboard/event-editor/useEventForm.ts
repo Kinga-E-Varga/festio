@@ -15,7 +15,6 @@ import {
 } from "@/lib/event";
 import { PASSWORD_PATTERN, TITLE_MIN } from "@/db/limits";
 import { orFailed } from "@/lib/action";
-import type { Language } from "@/lib/language";
 import { normalizeSlug } from "@/lib/slug";
 import type { DashboardEvent, Visibility } from "@/types/dashboard";
 import { useSlugCheck } from "./useSlugCheck";
@@ -30,7 +29,7 @@ import { useSlugCheck } from "./useSlugCheck";
 export type ExpectedError = "required" | "tooHigh" | "tooLow";
 
 export type WarningId =
-  "date" | "address" | "password" | "language" | "visibility" | "close";
+  "date" | "address" | "password" | "visibility" | "close";
 
 export interface Warning {
   shown: boolean;
@@ -42,15 +41,12 @@ const NONE_ACKNOWLEDGED: Record<WarningId, boolean> = {
   date: false,
   address: false,
   password: false,
-  language: false,
   visibility: false,
   close: false,
 };
 
 interface EventFieldValues {
   title: string;
-  /** The invitation's own language, never the language the host reads Festio in. */
-  language: Language;
   date: string;
   closeEarly: boolean;
   closeAt: string;
@@ -68,7 +64,6 @@ export function useEventForm(event: DashboardEvent) {
   const original = {
     slug: event.slug,
     password: event.password ?? "",
-    language: event.language,
     closeAt: event.repliesCloseAt ?? "",
   };
 
@@ -76,7 +71,6 @@ export function useEventForm(event: DashboardEvent) {
     useForm<EventFieldValues>({
       defaultValues: {
         title: event.title,
-        language: original.language,
         date: event.date,
         closeEarly: Boolean(event.repliesCloseAt),
         closeAt: original.closeAt,
@@ -89,7 +83,6 @@ export function useEventForm(event: DashboardEvent) {
     });
 
   const title = useWatch({ control, name: "title" });
-  const language = useWatch({ control, name: "language" });
   const date = useWatch({ control, name: "date" });
   const closeEarly = useWatch({ control, name: "closeEarly" });
   const closeAt = useWatch({ control, name: "closeAt" });
@@ -158,12 +151,6 @@ export function useEventForm(event: DashboardEvent) {
       "password",
       event.visibility === "protected" && password !== original.password,
     ),
-    /*
-     * A new language rewrites the reply form under guests who already have
-     * the link — the same kind of change as moving the date, and warned
-     * about the same way.
-     */
-    language: warning("language", shared && language !== original.language),
     /* Hidden or Protected shuts out guests who could open the link until now. */
     visibility: warning(
       "visibility",
@@ -243,7 +230,6 @@ export function useEventForm(event: DashboardEvent) {
     const result = await orFailed(
       saveEventSettings(event.id, {
         title: values.title,
-        language: values.language,
         date: values.date,
         repliesCloseAt: (values.closeEarly && values.closeAt) || undefined,
         slug: normalizeSlug(values.slug),
@@ -274,7 +260,6 @@ export function useEventForm(event: DashboardEvent) {
     dateLockHint,
     values: {
       title,
-      language,
       date,
       closeEarly,
       closeAt,
@@ -286,10 +271,6 @@ export function useEventForm(event: DashboardEvent) {
     },
     set: {
       title: edit("title"),
-      language: (value: Language) => {
-        edit("language")(value);
-        if (value === original.language) acknowledge("language", false);
-      },
       date: (value: string) => {
         if (lockDate) return;
         edit("date")(value);

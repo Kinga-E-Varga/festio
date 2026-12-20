@@ -5,36 +5,46 @@ import {
 } from "@/components/dashboard/event-editor/SettingsCard";
 import { BTN_GHOST_LIGHT } from "@/components/dashboard/styles";
 import { isPast } from "@/lib/event";
-import { PACKAGES, nextPackage } from "@/lib/packages";
+import { nextPackage, upgradePrice } from "@/lib/packages";
+import { usePackageLine } from "@/components/dashboard/usePackageLine";
 import type { DashboardEvent } from "@/types/dashboard";
 
 /**
- * The way up from this event's package: the next one with its button. What
- * the event has is on its Overview. A Custom event has nowhere to go, a
- * past one nothing left to upgrade and a frozen one waits for its reopen,
- * so the card is left out. No payments yet,
- * so the button does nothing.
+ * The event's package: the one it has, with what it paid and what it
+ * gives, then the way up: the next package, what the upgrade costs (the
+ * difference) and its button. A Custom event has nowhere to go, a past one
+ * nothing left to upgrade and a frozen one waits for its reopen, so they
+ * show their package alone. No payments yet, so the button does nothing.
  */
 export function PackageSection({ event }: { event: DashboardEvent }) {
   const t = useTranslations("EventEditor");
   const tPackages = useTranslations("Packages");
-  const next = nextPackage(event.package);
-  if (!next || isPast(event) || event.frozen) return null;
+  const packageLine = usePackageLine();
+  const next =
+    isPast(event) || event.frozen ? undefined : nextPackage(event.package);
 
   return (
-    <SettingsCard id="package" title={t("upgrade")}>
-      {/* As a read row: the package at the left, its price in bold, what it adds, then the button. */}
-      <ActionRow
-        title={tPackages("tag", { name: tPackages(`${next}.name`) })}
-        value={tPackages("price", { amount: PACKAGES[next].price })}
-        action={
-          <button type="button" className={BTN_GHOST_LIGHT}>
-            {t("raiseButton", { name: tPackages(`${next}.name`) })}
-          </button>
-        }
-      >
-        {tPackages(`${next}.upsell`)}
+    <SettingsCard id="package" title={t("package")}>
+      <ActionRow title={t("packageCurrent")} value={packageLine(event.package)}>
+        {tPackages(`${event.package}.blurb`)}
       </ActionRow>
+      {next ? (
+        /* As a read row: the package at the left, what the upgrade costs (the difference) in bold, what it adds, then the button. */
+        <ActionRow
+          title={t("upgrade")}
+          value={`${tPackages("tag", { name: tPackages(`${next}.name`) })} · ${tPackages(
+            "price",
+            { amount: upgradePrice(event.package, next) },
+          )}`}
+          action={
+            <button type="button" className={BTN_GHOST_LIGHT}>
+              {t("raiseButton", { name: tPackages(`${next}.name`) })}
+            </button>
+          }
+        >
+          {tPackages(`${next}.upsell`)}
+        </ActionRow>
+      ) : null}
     </SettingsCard>
   );
 }

@@ -54,7 +54,7 @@ interface PrintEditorProps {
    * invitation's language — never the locale the host reads Festio in.
    */
   defaultNote: string;
-  /** Where Quit editor goes: the event's Overview. */
+  /** Where Quit goes: the event's Overview. */
   backTo?: string;
   /** A kept invitation, its guest data deleted: export saves nothing (the event takes no saves). */
   keepsake?: boolean;

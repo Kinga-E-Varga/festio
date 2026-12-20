@@ -29,6 +29,8 @@ export interface StripView<Id extends string = string> {
   id: Id;
   label: string;
   icon: IconName;
+  /** Short letters in the circle in place of the icon: the invitation's language (EN). */
+  text?: string;
 }
 
 /** The side panel the strip's views open (`SidePanel`). */
@@ -55,19 +57,26 @@ const STRIP_LABEL = "text-[11px] leading-tight font-medium";
 interface StripButtonProps extends ComponentProps<"button"> {
   icon: IconName;
   label: string;
+  /** Letters in the circle in place of the icon. */
+  text?: string;
 }
 
 /** A strip button: its icon in its circle over its label. The panel's views, and the preview's Finalize. */
 export function StripButton({
   icon,
   label,
+  text,
   className = "",
   ...button
 }: StripButtonProps) {
   return (
     <button type="button" {...button} className={`${STRIP_ITEM} ${className}`}>
       <span className={STRIP_CIRCLE}>
-        <Icon name={icon} {...ITEM_ICON} />
+        {text ? (
+          <span className="item-face">{text}</span>
+        ) : (
+          <Icon name={icon} {...ITEM_ICON} />
+        )}
       </span>
       <span className={STRIP_LABEL}>{label}</span>
     </button>
@@ -91,7 +100,7 @@ interface EditorStripProps<Id extends string> {
  * right-hand strip but labelled, as hosts meet it rarely: Save (faded while
  * there is nothing to save) or Export on top, then the panel's views (each
  * opens the panel on it, the open one closes it), one column with one gap,
- * and Quit editor at the foot under a short rule, its icon alone, as the
+ * and Quit at the foot under a short rule, its icon alone, as the
  * dashboard strip's Quit dashboard. Where the panel covers the
  * page (below `--breakpoint-invite`) it turns into a bar across the top, the
  * panel opening under it: Quit at the left, the views, Save at the right. Not along the bottom, where the simple
@@ -127,6 +136,7 @@ function EditorStrip<Id extends string>({
             <StripButton
               key={each.id}
               icon={each.icon}
+              text={each.text}
               label={each.label}
               aria-controls={EDITOR_PANEL_ID}
               aria-expanded={current}

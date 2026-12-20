@@ -6,6 +6,7 @@ import {
   LANGUAGE_LOCALE,
   localized,
   type Language,
+  type LocalizedText,
 } from "@/lib/language";
 import type {
   Palette,
@@ -160,6 +161,26 @@ export function invitationValues(
         : localized(field.fallback, event.language);
   }
   return values;
+}
+
+/**
+ * A Card's words when its language changes: each one still the template's
+ * sample in `from` takes its sample in `to`; the host's own words (an
+ * emptied one too) and the date stay.
+ */
+export function switchCardLanguage(
+  fields: readonly { id: string; fallback: LocalizedText }[],
+  values: TemplateValues,
+  from: Language,
+  to: Language,
+): TemplateValues {
+  const next = { ...values };
+  for (const { id, fallback } of fields) {
+    if (values[id] === localized(fallback, from)) {
+      next[id] = localized(fallback, to);
+    }
+  }
+  return next;
 }
 
 /**

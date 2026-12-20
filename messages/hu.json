@@ -322,12 +322,9 @@
     "eventName": "Az esemény neve",
     "eventNameHint": "A vendég csak a böngészőfül címében találkozik vele.",
     "language": "A meghívó nyelve",
-    "languageHint": "Amit a vendégeid olvasnak — a válaszűrlap, a Festio saját szövegei és a dátum. Semmi köze ahhoz, milyen nyelven használod te a Festiót.",
     "date": "Dátum",
     "dateHint": "Az eseményed dátuma, ez jelenik meg a meghívón.",
     "dateLockedHint": "Elérkezett az esemény napja, így a dátum már nem módosítható.",
-    "languageWarningTitle": "A meghívó nyelvének módosítása",
-    "languageWarning": "Aki mostantól megnyitja a linket, az új nyelven látja a válaszűrlapot. A már letöltött nyomtatható fájl azon a nyelven marad, amelyen készült; töltsd le újra az új nyelvhez.",
     "dateWarningTitle": "A dátum áthelyezése",
     "dateWarning": "A meghívón az új dátum jelenik meg, de a Festio nem értesíti a vendégeidet — ez a te feladatod. {count, plural, =0 {Erre az eseményre még senki sem válaszolt.} other {Erre az eseményre <b>már # vendég válaszolt</b>.}}",
     "closeAt": "Az űrlap lezárása",
@@ -462,10 +459,11 @@
     "dateFrozenHint": "Új dátumot az újranyitáskor adhatsz meg.",
     "pastReadOnly": "Az esemény lezajlott, ezért a beállításai már nem módosíthatók.",
     "deletedBodyFrozen": "Minden válasz, a vendéglista és az ülésrend automatikusan törlődik {days} nappal a befagyasztás után, hacsak előbb újra nem nyitod. A befagyasztott esemény meghívója nem zárul le: így marad, amíg újra nem nyitod vagy nem törlöd az eseményt.",
-    "deletedBodyFrozenPast": "Minden válasz, a vendéglista és az ülésrend végleg törlődött. Ha újranyitod az eseményt, üresen indul, a válaszok nulláról számolódnak."
+    "deletedBodyFrozenPast": "Minden válasz, a vendéglista és az ülésrend végleg törlődött. Ha újranyitod az eseményt, üresen indul, a válaszok nulláról számolódnak.",
+    "packageCurrent": "A csomagod"
   },
   "HostEditor": {
-    "quit": "Szerkesztő elhagyása",
+    "quit": "Kilépés",
     "settings": "Beállítások",
     "printSettings": "Nyomtatási beállítások",
     "save": "Ment",
@@ -474,15 +472,21 @@
     "exported": "A nyomtatható fájl úton van — egyelőre még nem",
     "close": "Zárás",
     "tabContent": "Tartalom",
-    "tabForm": "Űrlap",
     "tabDesign": "Dizájn",
-    "dateHint": "Az esemény részleteinél állítható — ott módosítsd, ha magát a dátumot akarod megváltoztatni.",
+    "dateHint": "Az Esemény beállításaiban módosíthatod.",
     "rsvpMessageHint": "A válasz gomb fölött jelenik meg, a meghívó mellett — csak nagyobb képernyőn. Telefonon a vendégek csak a gombot látják.",
     "testReply": "Semmi nincs mentve — ez csak próba",
     "leaveUnsaved": "Mentetlen módosításaid vannak. Biztosan kilépsz?",
     "editDesign": "Dizájn szerkesztése",
     "editContent": "Tartalom szerkesztése",
-    "questionsKept": "A vendégek válaszoltak erre: {names}, miközben szerkesztettél, ezért {count, plural, one {az ehhez a kérdéshez} other {az ezekhez a kérdésekhez}} tett módosításaid egy része nem lett mentve."
+    "questionsKept": "A vendégek válaszoltak erre: {names}, miközben szerkesztettél, ezért {count, plural, one {az ehhez a kérdéshez} other {az ezekhez a kérdésekhez}} tett módosításaid egy része nem lett mentve.",
+    "language": "Nyelv",
+    "cardInvitation": "Meghívó",
+    "cardReplies": "Válaszűrlap",
+    "dateFormat": "Dátumformátum",
+    "languageHint": "A meghívó nyelve: amit a vendégeid olvasnak, a meghívó szövegei és a válaszűrlap.",
+    "languageSearch": "Nyelv keresése",
+    "languageNone": "Nincs ilyen nyelv."
   },
   "DesignTab": {
     "alwaysOn": "Mindig látható",
@@ -511,7 +515,10 @@
       "rise": "Felemelkedik",
       "slide": "Kicsúszik"
     },
-    "moreTemplates": "További sablonok"
+    "moreTemplates": "További sablonok",
+    "type": "Típus",
+    "pickTemplate": "Válassz sablont: {type}",
+    "upgradeFor": "Csomagváltás · {price}"
   },
   "ContentTab": {
     "open": "{section} szerkesztése",
@@ -1021,7 +1028,6 @@
     "desktopView": "Asztali",
     "draftSaveFailed": "A módosításaidat nem sikerült megőrizni ezen az eszközön. Próbáld újra.",
     "title": "Hozd létre az eseményed",
-    "stepWhen": "Dátum és nyelv",
     "stepInvitation": "Meghívó",
     "stepDetails": "Név, link és vendégek",
     "stepCheckout": "Véglegesítés",
@@ -1033,7 +1039,7 @@
     "change": "Módosítás",
     "continue": "Tovább",
     "date": "Az esemény dátuma",
-    "dateHint": "Megjelenik a meghívón. Később az Esemény beállításaiban módosíthatod.",
+    "dateHint": "Megjelenik a meghívón.",
     "dateInvalid": "Válassz egy mai napnál későbbi dátumot.",
     "invitationHint": "A választott meghívó határozza meg az eseményed csomagját.",
     "chooseInvitation": "Meghívó kiválasztása",
@@ -1079,11 +1085,12 @@
     "checkoutEmpty": "A kosarad üres. Az események akkor kerülnek ide, ha megadtad a részleteiket.",
     "checkoutSignIn": "Jelentkezz be a fizetéshez. A kosarad megmarad.",
     "payTotal": "Fizetés: {price}",
-    "languageHint": "Amit a vendégeid olvasnak: a meghívó szövegei és a válaszűrlap. Később az Esemény beállításaiban módosíthatod.",
+    "languageHint": "Amit a vendégeid olvasnak: a meghívó szövegei és a válaszűrlap.",
     "cartTotal": "A kosár összesen ({count} esemény)",
     "invitationKind": "{kind, select, simple {Kártya meghívó} other {Weboldal meghívó}}",
     "freeInCart": "Már egy másik esemény használja a kosárban. Egy ingyenes meghívó itt Standard lesz: {price}.",
     "freeUsed": "Idén már felhasználtad. Egy ingyenes meghívó itt Standard lesz: {price}. A következő ingyenes: {date}.",
-    "datePassedPick": "Az esemény dátuma elmúlt. Válassz újat."
+    "datePassedPick": "Az esemény dátuma elmúlt. Válassz újat.",
+    "startTitle": "Mielőtt elkezded"
   }
 }

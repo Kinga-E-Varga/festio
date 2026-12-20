@@ -322,12 +322,9 @@
     "eventName": "Event name",
     "eventNameHint": "The only place a guest meets it is the browser tab title.",
     "language": "Invitation language",
-    "languageHint": "What your guests read — the reply form, Festio's own wording, and the date. It has nothing to do with the language you read Festio in.",
     "date": "Date",
     "dateHint": "The date of your event, and the one shown on the invitation.",
     "dateLockedHint": "The event day has come, so the date can no longer change.",
-    "languageWarningTitle": "Changing the invitation's language",
-    "languageWarning": "Guests who open your link from now on will find the reply form in the new language. A printable you have already downloaded keeps the language it was made in; download it again to get the new one.",
     "dateWarningTitle": "Moving the date",
     "dateWarning": "Your invitation will show the new date, but Festio will not tell your guests — that part is yours to do. {count, plural, =0 {No one has replied for this event yet.} one {<b># guest has already replied</b> for this event.} other {<b># guests have already replied</b> for this event.}}",
     "closeAt": "Close the form at",
@@ -462,10 +459,11 @@
     "dateFrozenHint": "Set a new date when you reopen.",
     "pastReadOnly": "This event has happened, so its settings can no longer change.",
     "deletedBodyFrozen": "Every reply, the guest list and the seating chart are deleted automatically, {days} days after you froze the event, unless you reopen it first. A frozen event's invitation never closes: it stays as it is until you reopen or delete the event.",
-    "deletedBodyFrozenPast": "Every reply, the guest list and the seating chart are gone for good. Reopen the event and it starts empty, replies counting from zero."
+    "deletedBodyFrozenPast": "Every reply, the guest list and the seating chart are gone for good. Reopen the event and it starts empty, replies counting from zero.",
+    "packageCurrent": "Your package"
   },
   "HostEditor": {
-    "quit": "Quit editor",
+    "quit": "Quit",
     "settings": "Settings",
     "printSettings": "Print settings",
     "save": "Save",
@@ -474,15 +472,21 @@
     "exported": "Your printable is on its way — not yet, though",
     "close": "Close",
     "tabContent": "Content",
-    "tabForm": "Form",
     "tabDesign": "Design",
-    "dateHint": "Set with your event details — edit it there to change the date itself.",
+    "dateHint": "You can change it in Event settings.",
     "rsvpMessageHint": "Shown above the reply button, beside the invitation — on larger screens only. On phones, guests see just the button.",
     "testReply": "Nothing saved — this is a test",
     "leaveUnsaved": "You have unsaved changes. Leave anyway?",
     "editDesign": "Edit design",
     "editContent": "Edit content",
-    "questionsKept": "Guests answered {names} while you were editing, so some of your changes to {count, plural, one {it} other {them}} weren't saved."
+    "questionsKept": "Guests answered {names} while you were editing, so some of your changes to {count, plural, one {it} other {them}} weren't saved.",
+    "language": "Language",
+    "cardInvitation": "Invitation",
+    "cardReplies": "Reply form",
+    "dateFormat": "Date format",
+    "languageHint": "The invitation's language: what your guests read, the invitation's wording and the reply form.",
+    "languageSearch": "Search languages",
+    "languageNone": "No language matches."
   },
   "DesignTab": {
     "alwaysOn": "Always on",
@@ -511,7 +515,10 @@
       "rise": "Rises",
       "slide": "Slides out"
     },
-    "moreTemplates": "More templates"
+    "moreTemplates": "More templates",
+    "type": "Type",
+    "pickTemplate": "Pick a template: {type}",
+    "upgradeFor": "Upgrade · {price}"
   },
   "ContentTab": {
     "open": "Edit {section}",
@@ -1021,7 +1028,6 @@
     "desktopView": "Desktop",
     "draftSaveFailed": "Your changes couldn't be kept on this device. Try again.",
     "title": "Create your event",
-    "stepWhen": "Date & language",
     "stepInvitation": "Invitation",
     "stepDetails": "Name, link & guests",
     "stepCheckout": "Checkout",
@@ -1033,7 +1039,7 @@
     "change": "Change",
     "continue": "Continue",
     "date": "Date of the event",
-    "dateHint": "It shows on your invitation. You can change it later in Event settings.",
+    "dateHint": "It shows on your invitation.",
     "dateInvalid": "Pick a date after today.",
     "invitationHint": "The invitation you pick sets your event's package.",
     "chooseInvitation": "Choose an invitation",
@@ -1079,11 +1085,12 @@
     "checkoutEmpty": "Your cart is empty. Events wait here once their details are done.",
     "checkoutSignIn": "Sign in to check out. Your cart stays as it is.",
     "payTotal": "Pay {price}",
-    "languageHint": "What your guests read: the invitation's wording and the reply form. You can change it later in Event settings.",
+    "languageHint": "What your guests read: the invitation's wording and the reply form.",
     "cartTotal": "Cart total ({count, plural, one {# event} other {# events}})",
     "invitationKind": "{kind, select, simple {Card invitation} other {Website invitation}}",
     "freeInCart": "Taken by another event in your cart. A free invitation here will be Standard: {price}.",
     "freeUsed": "Already used this year. A free invitation here will be Standard: {price}. Your next free one comes on {date}.",
-    "datePassedPick": "This event's date has passed. Pick a new one."
+    "datePassedPick": "This event's date has passed. Pick a new one.",
+    "startTitle": "Before you start"
   }
 }

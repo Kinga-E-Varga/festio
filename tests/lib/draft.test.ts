@@ -32,9 +32,11 @@ function draft(overrides: Partial<Draft> = {}): Draft {
   };
 }
 
-test("step: when → invitation → details → checkout", () => {
+test("step: invitation → details → checkout", () => {
   const free = { package: "free" as const };
-  expect(draftStep(null, free, false)).toBe("when");
+  expect(draftStep(null, free, false)).toBe("invitation");
+  /* The editor's first card not answered yet: no date. */
+  expect(draftStep(draft({ date: "" }), free, true)).toBe("invitation");
   expect(draftStep(draft({ templateId: null, card: null }), null, true)).toBe(
     "invitation",
   );

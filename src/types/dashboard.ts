@@ -246,6 +246,10 @@ export interface InvitationSaving {
   frozen: boolean;
   /** Replies in so far, for the confirm. */
   replied: number;
+  /** The package bought: the Design tab's Type offers the ones above it. */
+  package: PackageId;
+  /** The template the event is saved on: another one picked in the editor is a change to save. */
+  templateId: string;
 }
 
 export type NoticeTone =

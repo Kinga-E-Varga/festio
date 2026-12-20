@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { DraftEditor } from "@/components/create/DraftEditor";
+import { templateFacts } from "@/components/create/template-facts";
 import { HostInvitationEditor } from "@/components/invitation/HostInvitationEditor";
 import { ModularEditor } from "@/components/modular/ModularEditor";
 import { loadGuestCatalogs } from "@/i18n/messages";
@@ -64,6 +65,7 @@ export default async function TemplateEditPage({
         <DraftEditor
           kind="modular"
           draftId={draftId}
+          {...templateFacts(language)}
           templateId={template.id}
           library={library}
         />
@@ -87,6 +89,7 @@ export default async function TemplateEditPage({
       <DraftEditor
         kind="simple"
         draftId={draftId}
+        {...templateFacts(language)}
         template={template}
         /* The draft's language is read in the browser: its reply panel may need any of them. */
         guestCatalogs={await loadGuestCatalogs()}

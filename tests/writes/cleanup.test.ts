@@ -295,6 +295,39 @@ describe("what a deletion does", () => {
     expect(await uploaded(unused)).toBe(false);
   });
 
+  test("closing drops the other type's kept card and its photos", async () => {
+    const { id } = await createEvent({ date: DUE });
+    const shown = `events/${id}/${randomUUID()}`;
+    const kept = `events/${id}/${randomUUID()}`;
+    await db.doc(paths.invitation(id)).set({
+      kind: "simple",
+      values: { photo: shown },
+      envelope: true,
+      version: 1,
+      kept: {
+        templateId: "olive-garden",
+        card: {
+          kind: "modular",
+          palette: "p",
+          fontPair: "f",
+          pattern: null,
+          corners: "c",
+          envelope: true,
+          sections: [],
+          values: { cover: { photo: kept } },
+        },
+      },
+    });
+    await upload(shown);
+    await upload(kept);
+    await runCleanup(NOW);
+    expect(await uploaded(shown)).toBe(true);
+    expect(await uploaded(kept)).toBe(false);
+    expect(
+      (await db.doc(paths.invitation(id)).get()).data()?.kept,
+    ).toBeUndefined();
+  });
+
   test("closing an event whose invitation was never saved keeps nothing", async () => {
     const { id } = await createEvent({ date: DUE });
     const photo = `events/${id}/${randomUUID()}`;

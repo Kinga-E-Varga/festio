@@ -3,7 +3,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { expect, test } from "vitest";
 import { db, storage } from "@/db/admin";
 import { paths } from "@/db/paths";
-import type { InvitationDoc } from "@/db/schemas/invitation";
+import { keptSchema, type InvitationDoc } from "@/db/schemas/invitation";
 import { writeInvitation } from "@/db/writes/invitation";
 import { loadPhoto } from "@/db/reads/photos";
 import { deleteUnusedPhotos, writePhoto } from "@/db/writes/photos";
@@ -281,4 +281,26 @@ test("a past event takes no photo, unless frozen", async () => {
       writePhoto(TEST_HOST, frozen.id, photo, MODULAR, undefined, NOW),
     ),
   ).toBe("ok");
+});
+
+test("D4 the kept card's photos stay too", async () => {
+  const { id } = await createEvent();
+  const [a, b, c] = [pathIn(id), pathIn(id), pathIn(id)];
+  await Promise.all([a, b, c].map(upload));
+  const website = keptSchema.shape.card.parse(card(b));
+  await deleteUnusedPhotos(
+    id,
+    {
+      kind: "simple",
+      values: { photo: a },
+      envelope: true,
+      opening: "slide",
+      version: 1,
+      kept: { templateId: "olive-garden", card: website },
+    },
+    LATER,
+  );
+  expect(await uploaded(a)).toBe(true);
+  expect(await uploaded(b)).toBe(true);
+  expect(await uploaded(c)).toBe(false);
 });

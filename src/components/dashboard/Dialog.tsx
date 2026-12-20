@@ -11,7 +11,9 @@ const SURFACE = {
 };
 
 interface DialogProps {
-  title: string;
+  /** Shown at the top; without it, `label` names the box for screen readers alone. */
+  title?: string;
+  label?: string;
   hint?: string;
   /** In a warning's colours: the save confirm. */
   warn?: boolean;
@@ -23,6 +25,7 @@ interface DialogProps {
 /** A modal box over the page: the match picker, New reply and the save confirm. It closes by unmounting. */
 export function Dialog({
   title,
+  label,
   hint,
   warn = false,
   onDismiss,
@@ -62,7 +65,8 @@ export function Dialog({
           event.clientY > box.bottom;
         if (event.target === event.currentTarget && outside) onDismiss();
       }}
-      aria-labelledby={titleId}
+      aria-labelledby={title ? titleId : undefined}
+      aria-label={title ? undefined : label}
       /*
        * At most 720px tall, so on a tall screen a long reply scrolls inside a
        * box instead of filling the height.
@@ -76,13 +80,15 @@ export function Dialog({
        * No bottom padding: a body ends with `DialogActions`, or (the reply editor) a pinned bar that brings its own, so it can sit flush.
        */}
       <div className="px-(--box-pad) pt-(--box-pad)">
-        <BoxHead
-          as="h3"
-          id={titleId}
-          title={title}
-          hint={hint}
-          titleClass={warn ? "card-face" : "card-title"}
-        />
+        {title ? (
+          <BoxHead
+            as="h3"
+            id={titleId}
+            title={title}
+            hint={hint}
+            titleClass={warn ? "card-face" : "card-title"}
+          />
+        ) : null}
         {children}
       </div>
     </dialog>

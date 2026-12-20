@@ -1,25 +1,30 @@
 "use client";
 
-import {
-  type AbstractIntlMessages,
-  useLocale,
-  useTranslations,
-} from "next-intl";
+import { type AbstractIntlMessages, useTranslations } from "next-intl";
+import { type ReactNode, useState } from "react";
+import { Dialog } from "@/components/dashboard/Dialog";
 import { HostInvitationEditor } from "@/components/invitation/HostInvitationEditor";
 import { ModularEditor } from "@/components/modular/ModularEditor";
-import { ownValues } from "@/lib/draft";
+import { ownCard, ownValues } from "@/lib/draft";
 import { invitationValues } from "@/lib/invitation";
 import type { Language } from "@/lib/language";
 import { DEFAULT_QUESTIONS } from "@/lib/suggested";
 import { applyTemplate, initialState } from "@/modular/state";
 import type { InvitationDoc } from "@/db/schemas/invitation";
 import type { InvitationTemplate } from "@/types/invitation";
-import type { Draft } from "@/types/draft";
+import type { CreateTemplate, Draft } from "@/types/draft";
 import type { ModularLibrary, ModularState } from "@/types/modular";
 import { galleryFor } from "./links";
 import { useDraftEditing } from "./useDraftEditing";
+import { WhenStep } from "./WhenStep";
+import { browserZone, tomorrowIn } from "./zone";
 
-type DraftEditorProps = { draftId: string } & (
+type DraftEditorProps = {
+  draftId: string;
+  /** Every template's facts and small picture, for the Design tab's Type. */
+  templates: Record<string, CreateTemplate>;
+  pictures: Record<string, ReactNode>;
+} & (
   | { kind: "modular"; templateId: string; library: ModularLibrary }
   | {
       kind: "simple";
@@ -36,7 +41,8 @@ type DraftEditorProps = { draftId: string } & (
 
 /**
  * A template's editor on a draft kept in this browser: drawn once the draft
- * is read, from its card when the host has edited it, else from the
+ * is read, under a first card asking for the date and the language while
+ * it has no date, from its card when the host has edited it, else from the
  * template, in the draft's language and with its date. A draft made on
  * another template brings what its host changed (words, photos, the
  * envelope, the reply questions); the rest is this template's own.
@@ -44,49 +50,80 @@ type DraftEditorProps = { draftId: string } & (
 export function DraftEditor(props: DraftEditorProps) {
   const templateId =
     props.kind === "modular" ? props.templateId : props.template.id;
-  const { draft, editing, moveTo } = useDraftEditing(props.draftId, templateId);
-  const hostLocale = useLocale();
+  const { draft, editing, moveTo, begin, switchTo } = useDraftEditing(
+    props.draftId,
+    templateId,
+  );
   const tCreate = useTranslations("Create");
+  const [zone] = useState(browserZone);
 
   if (!draft || !editing) return <EditorSkeleton />;
 
-  const { language, date, card } = draft;
+  const { language, card } = draft;
+  /* No date yet: the first card asks for it; tomorrow stands in behind it. */
+  const asking = !draft.date;
+  const date = draft.date || tomorrowIn(zone, new Date());
+  const first = asking ? (
+    <Dialog label={tCreate("startTitle")} onDismiss={() => {}}>
+      <div className="pb-(--box-pad)">
+        <WhenStep date="" language={language} onContinue={begin} />
+      </div>
+    </Dialog>
+  ) : null;
+  /* Drawn again once the card is answered, in the language picked there. */
+  const key = asking ? "asking" : "ready";
   const questions = draft.questions ?? DEFAULT_QUESTIONS;
-  /* The template the card was made on, when it isn't this one. */
-  const from = draft.templateId !== templateId ? draft.templateId : null;
+  /* This type's own work: the draft's card, or the one kept while the host tried the other type. */
+  const own = ownCard(draft, props.kind);
+  /* The template that work was made on, when it isn't this one. */
+  const from = own && own.templateId !== templateId ? own.templateId : null;
+  /* The Design tab's Type and templates: picking one of the other type (or another Card) opens its editor. */
+  const choice = {
+    templates: props.templates,
+    pictures: props.pictures,
+    onLeave: switchTo,
+  };
 
   if (props.kind === "simple") {
     const { template } = props;
     return (
-      <HostInvitationEditor
-        template={template}
-        /* The date is the draft's, as a guest page's is the event's. */
-        initial={invitationValues(
-          template,
-          { date, language },
-          simpleCard(card, from ? props.samples[from]?.[language] : null),
-        )}
-        initialEnvelope={card?.envelope}
-        initialOpening={card?.kind === "simple" ? card.opening : undefined}
-        language={language}
-        guestMessages={
-          language === hostLocale ? undefined : props.guestCatalogs[language]
-        }
-        questions={questions}
-        draft={editing}
-        backTo={galleryFor(draft)}
-        backLabel={tCreate("back")}
-        moreTemplates={galleryFor(draft)}
-      />
+      <>
+        <HostInvitationEditor
+          key={key}
+          template={template}
+          /* The date is the draft's, as a guest page's is the event's. */
+          initial={invitationValues(
+            template,
+            { date, language },
+            simpleCard(
+              own?.card ?? null,
+              from ? props.samples[from]?.[language] : null,
+            ),
+          )}
+          initialEnvelope={(own?.card ?? card)?.envelope}
+          initialOpening={
+            own?.card.kind === "simple" ? own.card.opening : undefined
+          }
+          language={language}
+          guestCatalogs={props.guestCatalogs}
+          questions={questions}
+          draft={editing}
+          backTo={galleryFor(draft)}
+          backLabel={tCreate("back")}
+          moreTemplates={galleryFor(draft)}
+          typeChoice={choice}
+        />
+        {first}
+      </>
     );
   }
 
   const { library } = props;
   const template = library.templates.find(({ id }) => id === templateId);
   let initial: ModularState | null = null;
-  if (card?.kind === "modular") {
+  if (own?.card.kind === "modular") {
     const { palette, fontPair, pattern, corners, envelope, sections, values } =
-      card;
+      own.card;
     initial = {
       palette,
       fontPair,
@@ -108,20 +145,25 @@ export function DraftEditor(props: DraftEditorProps) {
   if (!initial) return <EditorSkeleton />;
 
   return (
-    <ModularEditor
-      library={library}
-      initial={initial}
-      templateId={templateId}
-      basics={{ date }}
-      language={language}
-      questions={questions}
-      draft={editing}
-      backTo={galleryFor(draft)}
-      backLabel={tCreate("back")}
-      moreTemplates={galleryFor(draft)}
-      /* Switched on screen: the draft's next write takes it, the address follows for a reload. */
-      onTemplate={moveTo}
-    />
+    <>
+      <ModularEditor
+        key={key}
+        library={library}
+        initial={initial}
+        templateId={templateId}
+        basics={{ date }}
+        language={language}
+        questions={questions}
+        draft={editing}
+        backTo={galleryFor(draft)}
+        backLabel={tCreate("back")}
+        moreTemplates={galleryFor(draft)}
+        /* Switched on screen: the draft's next write takes it, the address follows for a reload. */
+        onTemplate={moveTo}
+        typeChoice={choice}
+      />
+      {first}
+    </>
   );
 }
 

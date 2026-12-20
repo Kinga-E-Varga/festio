@@ -102,6 +102,36 @@ export function applyTemplate(
 }
 
 /**
+ * A Website's words when its language changes: each value still the
+ * template's sample (or `DEFAULTS`) in `from` takes it in `to`, a list
+ * whole; the host's own values and the whole look stay.
+ */
+export function switchModularLanguage(
+  state: ModularState,
+  template: ModularTemplate,
+  library: ModularLibrary,
+  from: Language,
+  to: Language,
+): ModularState {
+  const before = initialState(template, library, from).values;
+  const after = initialState(template, library, to).values;
+  const values = Object.fromEntries(
+    Object.entries(state.values).map(([id, own]) => [
+      id,
+      Object.fromEntries(
+        Object.entries(own).map(([field, value]) => {
+          const sample = before[id]?.[field];
+          const same = JSON.stringify(value) === JSON.stringify(sample);
+          const next = after[id]?.[field];
+          return [field, same && next !== undefined ? next : value];
+        }),
+      ),
+    ]),
+  );
+  return { ...state, values };
+}
+
+/**
  * Turns an optional section on or off; its values stay either way. Dress
  * code and Gifts may be on both standalone and in Helpful notes: a host
  * spots a repeat more easily than a part that quietly went off.

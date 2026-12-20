@@ -22,7 +22,7 @@ export function flowFor(draftId: string): string {
 /** A refusal at Checkout that an earlier step must fix: that step. */
 export const REOPENS: Partial<Record<SaveError, CreateStep>> = {
   slugTaken: "details",
-  datePast: "when",
+  datePast: "details",
 };
 
 /** Create on a draft whose checkout was refused for `reason`: the step to fix opens, with the refusal's words. */

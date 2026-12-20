@@ -98,7 +98,7 @@ export function Switch({
 
 /**
  * An on/off switch in the side panel's chrome: the switch, then its label,
- * as the Form tab's question form draws its Required switch.
+ * as the reply questions' form draws its Required switch.
  */
 export function PanelSwitch({
   id,

@@ -322,12 +322,12 @@ export const eventSchema = eventFieldsSchema.refine(
 /**
  * What Event settings sends: the fields its form edits, and the card's
  * version it started from. The package, template, questions, counters,
- * freeze and print settings are never in it, so only the server changes them.
+ * freeze and print settings are never in it, so only the server changes them;
+ * nor the language, which the invitation editor saves.
  */
 export const eventSettingsSchema = eventFieldsSchema
   .pick({
     title: true,
-    language: true,
     date: true,
     repliesCloseAt: true,
     slug: true,

@@ -76,7 +76,7 @@ export async function writePhoto(
 
 /**
  * Deletes the photos in the event's folder that the saved card doesn't point
- * at. Files younger than the grace period stay (another editor may be about
+ * at, nor the other type it keeps. Files younger than the grace period stay (another editor may be about
  * to save them; none once the event takes no saves), and so does anything
  * that isn't a photo's path.
  */
@@ -86,7 +86,10 @@ export async function deleteUnusedPhotos(
   now: Date = new Date(),
   graceMinutes: number = PHOTO_DELETE_GRACE_MINUTES,
 ): Promise<void> {
-  const used = new Set(photoPathsOf(card.values));
+  const used = new Set([
+    ...photoPathsOf(card.values),
+    ...photoPathsOf(card.kept?.card.values),
+  ]);
   const oldest = now.getTime() - graceMinutes * 60_000;
   const [files] = await storage
     .bucket()

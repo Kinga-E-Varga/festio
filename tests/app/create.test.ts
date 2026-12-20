@@ -8,7 +8,7 @@ import { page } from "./fetch";
  */
 
 /** What the editor's strip carries and the template page doesn't. */
-const EDITOR_MARK = 'aria-label="Quit editor"';
+const EDITOR_MARK = 'aria-label="Quit"';
 
 test("Create opens signed out and is not indexed", async () => {
   const { status, body } = await page("/create");

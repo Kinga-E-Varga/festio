@@ -2,7 +2,7 @@ import { BUTTON } from "@/components/dashboard/styles";
 import { BAR_SURFACE, BOX_GAP } from "@/components/editor/styles";
 
 /**
- * A question's bar in the Form tab: a section card's surface and height,
+ * A question's bar in the reply questions: a section card's surface and height,
  * the handle in its mark slot, the wording, and the arrow that opens its form.
  */
 export const QUESTION_ROW = `${BAR_SURFACE} relative flex min-h-[45px] items-center ${BOX_GAP}`;

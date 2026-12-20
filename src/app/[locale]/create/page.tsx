@@ -63,7 +63,7 @@ export default async function CreatePage({ searchParams }: Props) {
               templateId: one(query.template),
               fix:
                 reason && fixStep
-                  ? { step: fixStep, message: tError(reason) }
+                  ? { step: fixStep, message: tError(reason), reason }
                   : undefined,
             }}
             signedIn={host !== null}

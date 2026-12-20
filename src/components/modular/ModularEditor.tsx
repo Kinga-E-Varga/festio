@@ -13,6 +13,7 @@ import {
 import { useToast } from "@/components/dashboard/Toast";
 import type { StoredQuestion } from "@/db/schemas/event";
 import { envelopeGround } from "@/components/envelope/colors";
+import { DraftDateContext } from "@/components/invitation/DraftDate";
 import { EditorFrame } from "@/components/invitation/EditorFrame";
 import {
   useTabViews,
@@ -29,10 +30,21 @@ import { firstMissing } from "@/modular/fields";
 import { RSVP_ID } from "@/modular/nav";
 import { withAnswered } from "@/lib/questions";
 import { resolveQuestions } from "@/lib/suggested";
-import { applyTemplate, resolveDesign, sameState } from "@/modular/state";
+import {
+  applyTemplate,
+  resolveDesign,
+  sameState,
+  switchModularLanguage,
+} from "@/modular/state";
 import { modularVars } from "@/modular/vars";
 import type { InvitationSaving } from "@/types/dashboard";
-import type { DraftEditing } from "@/types/draft";
+import type { DraftEditing, TypeChoice } from "@/types/draft";
+import { TypePicker, useTemplateLeave } from "@/components/editor/TypePicker";
+import {
+  type CarriedCard,
+  restoreCard,
+  useCarried,
+} from "@/components/editor/carry";
 import type {
   InvitationBasics,
   ModularLibrary,
@@ -89,6 +101,7 @@ interface ModularEditorProps {
   /** The template the page opened with; the Design tab shows it as current. */
   templateId: string;
   basics: InvitationBasics;
+  /** The invitation's language as saved; the strip's Language button changes it. */
   language: Language;
   /** The event Save writes to. Absent (a template's preview), Save keeps it in memory. */
   saving?: InvitationSaving;
@@ -96,7 +109,7 @@ interface ModularEditorProps {
   questions: StoredQuestion[];
   /** A draft in the browser holds the changes: kept as the host goes, Save goes on to `/create`. */
   draft?: DraftEditing;
-  /** Where Quit editor goes when there is no event to go to: a draft's place in `/create`. */
+  /** Where Quit goes when there is no event to go to: a draft's place in `/create`. */
   backTo?: string;
   /** What Quit says, with `backTo`. */
   backLabel?: string;
@@ -104,6 +117,10 @@ interface ModularEditorProps {
   moreTemplates?: string;
   /** On a draft: a template picked in the Design tab, so the draft moves to it too. */
   onTemplate?: (id: string) => void;
+  /** The Design tab's Type, and the way to a Card. */
+  typeChoice?: TypeChoice;
+  /** On a made event: opened by a switch of template, so it takes up what the switch carried. */
+  switched?: boolean;
 }
 
 /**
@@ -119,8 +136,8 @@ export function ModularEditor({
   library,
   initial,
   templateId,
-  basics,
-  language,
+  basics: initialBasics,
+  language: initialLanguage,
   saving,
   questions: initialQuestions,
   draft,
@@ -128,15 +145,42 @@ export function ModularEditor({
   backLabel,
   moreTemplates,
   onTemplate,
+  typeChoice,
+  switched = false,
 }: ModularEditorProps) {
   const t = useTranslations("HostEditor");
   const tCreate = useTranslations("Create");
   const router = useRouter();
   const [editing, setEditing] = useEditing();
-  const [state, setState] = useState(initial);
+  /* A switch of type brings this Website's unsaved work back (photos too), and the language and questions as they were. */
+  const { carry, mine, otherUnsaved, onSaved } = useCarried(
+    saving?.eventId,
+    switched,
+    "modular",
+  );
+  const [start] = useState(() =>
+    carriedState(
+      mine,
+      templateId,
+      initial,
+      library,
+      carry?.language ?? initialLanguage,
+    ),
+  );
+  const [state, setState] = useState(start.state);
   const [saved, setSaved] = useState(initial);
+  const [language, setLanguage] = useState(carry?.language ?? initialLanguage);
+  /* The event's date: changed in the Content tab only on a draft. */
+  const [date, setDate] = useState(initialBasics.date);
+  const basics = useMemo(
+    () => ({ ...initialBasics, date }),
+    [initialBasics, date],
+  );
+  const [savedLanguage, setSavedLanguage] = useState(initialLanguage);
   /* The reply questions: edited in the Replies tab, saved with the invitation. */
-  const [questions, setQuestions] = useState(initialQuestions);
+  const [questions, setQuestions] = useState(
+    carry?.questions ?? initialQuestions,
+  );
   const [savedQuestions, setSavedQuestions] = useState(initialQuestions);
   /* The form asks the active ones; the same array while they don't change, so the preview isn't redrawn. */
   const asked = useMemo(
@@ -149,7 +193,7 @@ export function ModularEditor({
   );
   /* Not stored: only which template the Design tab shows as current. */
   const [template, setTemplate] = useState(templateId);
-  const views = useTabViews();
+  const views = useTabViews(language);
   const [tab, setTab] = useState<PanelTabId>("design");
   /* The Content tab's one open section. */
   const [openSection, setOpenSection] = useState<string | null>(null);
@@ -165,7 +209,12 @@ export function ModularEditor({
    */
   const preview = useDeferredValue(state);
   /* Photos picked and not saved yet: uploaded at Save. */
-  const tries = usePhotoTries(state, saved, preview, draft?.photos);
+  const tries = usePhotoTries(
+    state,
+    saved,
+    preview,
+    draft?.photos ?? start.photos,
+  );
   /* The state as last drawn, for a save that comes back after the host edited on. */
   const latest = useRef(state);
   useEffect(() => {
@@ -190,7 +239,7 @@ export function ModularEditor({
     save: send,
     sending,
     dialog,
-  } = useInvitationSave(saving, toast, language);
+  } = useInvitationSave(saving, toast, language, template);
   const design = useMemo(
     () => resolveDesign(preview, library),
     [preview, library],
@@ -198,12 +247,43 @@ export function ModularEditor({
 
   const dirty = useMemo(
     () =>
+      /* Another template than the event's: the move is a change to save. */
+      (saving !== undefined && template !== saving.templateId) ||
+      /* A Card a switch left unsaved: saved with this one. */
+      otherUnsaved ||
+      language !== savedLanguage ||
+      date !== initialBasics.date ||
       !sameState(state, saved) ||
       JSON.stringify(questions) !== JSON.stringify(savedQuestions),
-    [state, saved, questions, savedQuestions],
+    [
+      saving,
+      template,
+      otherUnsaved,
+      language,
+      savedLanguage,
+      date,
+      initialBasics.date,
+      state,
+      saved,
+      questions,
+      savedQuestions,
+    ],
   );
   /* On a draft the changes are already kept: leaving loses nothing. */
   useLeaveWarning(dirty && !draft, t("leaveUnsaved"));
+  /* A Card picked in the Design tab: its editor, this Website's work kept for Save when the host changed it. */
+  const leaveTo = useTemplateLeave(typeChoice, saving, () => ({
+    kind: "modular",
+    language,
+    questions,
+    card: sameState(state, initial)
+      ? null
+      : {
+          templateId: template,
+          card: { kind: "modular", ...state },
+          photos: tries.tries,
+        },
+  }));
 
   /*
    * A draft keeps every change once the host has made one, even one undone
@@ -220,8 +300,14 @@ export function ModularEditor({
     if (!autosave) return;
     if (dirty) touched.current = true;
     if (touched.current)
-      autosave({ kind: "modular", ...state }, questions, tries.tries);
-  }, [autosave, dirty, state, questions, tries.tries]);
+      autosave(
+        { kind: "modular", ...state },
+        questions,
+        tries.tries,
+        language,
+        date,
+      );
+  }, [autosave, dirty, state, questions, tries.tries, language, date]);
 
   /*
    * Steps that can only run once the next render is drawn: scrolling to a
@@ -229,12 +315,6 @@ export function ModularEditor({
    * is dropped; one that needs the preview waits until it has caught up.
    */
   const afterDraw = useRef<{ run: () => void; preview?: boolean }[]>([]);
-  /*
-   * A section to bring into view once the panel has finished opening: the
-   * invitation narrows as it opens, so a section found earlier ends up
-   * further down.
-   */
-  const afterOpen = useRef<string | null>(null);
   /*
    * A render with nothing changed, so `afterDraw` still runs: the preview's
    * Design or Content button on a section whose card is already out.
@@ -289,7 +369,13 @@ export function ModularEditor({
     }
     setShowErrors(false);
     if (draft) {
-      draft.autosave({ kind: "modular", ...state }, questions, tries.tries);
+      draft.autosave(
+        { kind: "modular", ...state },
+        questions,
+        tries.tries,
+        language,
+        date,
+      );
       draft.continueTo();
       return;
     }
@@ -298,7 +384,9 @@ export function ModularEditor({
     send(
       { kind: "modular" as const, ...state },
       (stored, sent) => {
+        onSaved();
         setSaved({ ...state, values: sent.values });
+        setSavedLanguage(language);
         setState(tries.settle(swap, latest.current));
         setSavedQuestions(stored?.questions ?? questions);
         if (!stored) return;
@@ -339,6 +427,15 @@ export function ModularEditor({
       });
     }
     setQuestions(next);
+  }
+
+  /** A new language: the template's untouched samples follow it, the host's own words stay. */
+  function switchLanguage(next: Language) {
+    const current = library.templates.find(({ id }) => id === template);
+    if (current) {
+      change(switchModularLanguage(state, current, library, language, next));
+    }
+    setLanguage(next);
   }
 
   function pickTemplate(id: string) {
@@ -423,112 +520,164 @@ export function ModularEditor({
   );
 
   return (
-    <PhotosContext value={photos}>
-      <EditorFrame
-        backTo={saving ? eventPath(saving.eventId) : backTo}
-        backLabel={saving ? undefined : backLabel}
-        views={views}
-        view={tab}
-        open={editing}
-        onView={(id) => {
-          setTab(id);
-          setEditing(true);
-          /* The Form tab edits the reply form: it comes into view beside the panel. */
-          if (id === "replies" && window.matchMedia(PANEL_BESIDE).matches) {
-            if (editing) scrollToSection(RSVP_ID);
-            else afterOpen.current = RSVP_ID;
-          }
-        }}
-        onClose={() => setEditing(false)}
-        action={
-          draft
-            ? {
-                kind: "save",
-                dirty: true,
-                onSave: save,
-                label: tCreate("continue"),
-              }
-            : { kind: "save", dirty: dirty && !sending, onSave: save }
-        }
-        toast={toast}
-      >
-        {/*
-         * The envelope's ground (the palette's `ground`), the same as under
-         * the guest page's envelope. It spans the whole area, under the panel too, so a
-         * closing panel never drags the page behind it into view.
-         */}
-        <div
-          style={
-            design
+    <DraftDateContext value={draft ? setDate : null}>
+      <PhotosContext value={photos}>
+        <EditorFrame
+          backTo={saving ? eventPath(saving.eventId) : backTo}
+          backLabel={saving ? undefined : backLabel}
+          views={views}
+          view={tab}
+          open={editing}
+          onView={(id) => {
+            setTab(id);
+            setEditing(true);
+          }}
+          onClose={() => setEditing(false)}
+          action={
+            draft
               ? {
-                  ...modularVars(design.palette, design.fontPair),
-                  ...envelopeGround(design.palette),
+                  kind: "save",
+                  dirty: true,
+                  onSave: save,
+                  label: tCreate("continue"),
                 }
-              : undefined
+              : { kind: "save", dirty: dirty && !sending, onSave: save }
           }
-          className={`relative h-full ${design ? "bg-(--env-ground)" : ""}`}
+          toast={toast}
         >
           {/*
-           * With the panel open above the breakpoint, the invitation gives up
-           * the panel's width, so the panel opens beside it rather than over
-           * it — same duration and easing as the panel.
+           * The envelope's ground (the palette's `ground`), the same as under
+           * the guest page's envelope. It spans the whole area, under the panel too, so a
+           * closing panel never drags the page behind it into view.
            */}
           <div
-            data-panel={editing ? "true" : undefined}
-            onTransitionEnd={(event) => {
-              if (event.target !== event.currentTarget || !afterOpen.current)
-                return;
-              scrollToSection(afterOpen.current);
-              afterOpen.current = null;
-            }}
-            className="relative h-full transition-[margin] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] invite:data-[panel=true]:mr-invite-panel"
+            style={
+              design
+                ? {
+                    ...modularVars(design.palette, design.fontPair),
+                    ...envelopeGround(design.palette),
+                  }
+                : undefined
+            }
+            className={`relative h-full ${design ? "bg-(--env-ground)" : ""}`}
           >
-            {/* A state id that names nothing leaves the ground empty rather than failing the page. */}
-            {design ? (
-              <ModularInvitation
-                design={design}
-                basics={basics}
-                language={language}
-                framed
-                edit={edit}
-                onRsvp={testReply}
-                questions={asked}
-              />
-            ) : null}
+            {/*
+             * With the panel open above the breakpoint, the invitation gives up
+             * the panel's width, so the panel opens beside it rather than over
+             * it — same duration and easing as the panel.
+             */}
+            <div
+              data-panel={editing ? "true" : undefined}
+              className="relative h-full transition-[margin] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] invite:data-[panel=true]:mr-invite-panel"
+            >
+              {/* A state id that names nothing leaves the ground empty rather than failing the page. */}
+              {design ? (
+                <ModularInvitation
+                  design={design}
+                  basics={basics}
+                  language={language}
+                  framed
+                  edit={edit}
+                  onRsvp={testReply}
+                  questions={asked}
+                />
+              ) : null}
+            </div>
+            <ModularEditPanel
+              open={editing}
+              onClose={() => setEditing(false)}
+              tab={tab}
+              library={library}
+              state={state}
+              basics={basics}
+              openSection={openSection}
+              onOpenSection={openFields}
+              showErrors={showErrors}
+              templateId={template}
+              language={language}
+              onLanguage={switchLanguage}
+              onChange={change}
+              onTemplate={pickTemplate}
+              moreTemplates={moreTemplates}
+              top={
+                typeChoice
+                  ? {
+                      node: (
+                        <TypePicker
+                          choice={typeChoice}
+                          current={template}
+                          moreTemplates={moreTemplates}
+                          onPick={(id, kind) =>
+                            kind === "modular" ? pickTemplate(id) : leaveTo(id)
+                          }
+                        />
+                      ),
+                      templates: true,
+                    }
+                  : undefined
+              }
+              openStyles={openStyles}
+              onOpenStyles={openStylesOf}
+              onStylePicked={stylePicked}
+              questions={questions}
+              onQuestions={changeQuestions}
+            />
           </div>
-          <ModularEditPanel
-            open={editing}
-            onClose={() => setEditing(false)}
-            tab={tab}
-            library={library}
+        </EditorFrame>
+        {dialog}
+        {/* A template's preview, in development: save it as a draft for the `template` skill. */}
+        {saving || draft ? null : (
+          <FinalizeButton
             state={state}
-            basics={basics}
-            openSection={openSection}
-            onOpenSection={openFields}
-            showErrors={showErrors}
-            templateId={template}
+            from={template}
             language={language}
-            onChange={change}
-            onTemplate={pickTemplate}
-            moreTemplates={moreTemplates}
-            openStyles={openStyles}
-            onOpenStyles={openStylesOf}
-            onStylePicked={stylePicked}
-            questions={questions}
-            onQuestions={changeQuestions}
+            onDone={showToast}
           />
-        </div>
-      </EditorFrame>
-      {dialog}
-      {/* A template's preview, in development: save it as a draft for the `template` skill. */}
-      {saving || draft ? null : (
-        <FinalizeButton
-          state={state}
-          from={template}
-          language={language}
-          onDone={showToast}
-        />
-      )}
-    </PhotosContext>
+        )}
+      </PhotosContext>
+    </DraftDateContext>
   );
+}
+
+/**
+ * Where a Website starts after a switch: its own unsaved work (photos as
+ * fresh URLs), moved to this template if another was picked; else the
+ * start as given.
+ */
+function carriedState(
+  mine: CarriedCard | undefined,
+  templateId: string,
+  initial: ModularState,
+  library: ModularLibrary,
+  language: Language,
+): { state: ModularState; photos?: Map<string, Blob> } {
+  if (mine?.card.kind !== "modular") return { state: initial };
+  const { card, photos } = restoreCard(mine);
+  if (card.kind !== "modular") return { state: initial };
+  const { palette, fontPair, pattern, corners, envelope, sections, values } =
+    card;
+  let state: ModularState = {
+    palette,
+    fontPair,
+    pattern,
+    corners,
+    envelope,
+    sections,
+    values,
+  };
+  if (mine.templateId !== templateId) {
+    const find = (id: string) =>
+      library.templates.find((candidate) => candidate.id === id);
+    const to = find(templateId);
+    if (to) {
+      state = applyTemplate(
+        state,
+        find(mine.templateId),
+        to,
+        library,
+        language,
+      );
+    }
+  }
+  return { state, photos };
 }

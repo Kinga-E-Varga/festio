@@ -8,7 +8,7 @@ import { FREE_EVENT_ZONE } from "@/lib/config";
 import { dateAllowed, draftStep } from "@/lib/draft";
 import { formatDay, invitationLink } from "@/lib/event";
 import { nextFreeDate } from "@/lib/free-event";
-import { LANGUAGE_NAMES, type Language } from "@/lib/language";
+import type { Language } from "@/lib/language";
 import { PACKAGES } from "@/lib/packages";
 import type { PackageId } from "@/types/dashboard";
 import type { CreateStep, CreateTemplate } from "@/types/draft";
@@ -18,16 +18,14 @@ import { InvitationStep } from "./InvitationStep";
 import { StepRow, type StepState } from "./StepRow";
 import { STEP_LIST } from "./styles";
 import { packagesOf, useCart } from "./useCart";
-import { useCreateDraft, type CreateStart } from "./useCreateDraft";
-import { WhenStep } from "./WhenStep";
+import {
+  useCreateDraft,
+  type CreateStart,
+  type StepError,
+} from "./useCreateDraft";
 import { browserZone } from "./zone";
 
-const STEPS: readonly CreateStep[] = [
-  "when",
-  "invitation",
-  "details",
-  "checkout",
-];
+const STEPS: readonly CreateStep[] = ["invitation", "details", "checkout"];
 
 /**
  * Create's steps for one draft, read in the browser (drafts never reach the
@@ -66,7 +64,6 @@ export function CreateFlow({
     stepError,
     toast,
     reopen,
-    saveWhen,
     saveInvitation,
     saveDetails,
   } = useCreateDraft(start, preset?.id);
@@ -78,11 +75,15 @@ export function CreateFlow({
     : null;
   /* Made at Checkout already: what the event was made with stays. */
   const made = Boolean(draft?.eventId);
-  /* Back on or after its day: step 1 first, the rest kept for after. */
+  const step = draftStep(draft, template, signedIn);
+  /* Back on or after its day, once it has one: the details again, the rest kept for after. */
   const datePassed = Boolean(
-    draft && !made && !dateAllowed(draft.date, zone, now),
+    draft?.date &&
+    !made &&
+    step !== "invitation" &&
+    !dateAllowed(draft.date, zone, now),
   );
-  const computed = datePassed ? "when" : draftStep(draft, template, signedIn);
+  const computed = datePassed ? "details" : step;
   const open = opened ?? computed;
 
   function stateOf(step: CreateStep): StepState {
@@ -90,20 +91,20 @@ export function CreateFlow({
     return STEPS.indexOf(step) < STEPS.indexOf(computed) ? "done" : "later";
   }
 
-  function errorFor(step: CreateStep): string | null {
-    return stepError?.step === step ? stepError.message : null;
-  }
+  /* A passed date sends the host to the details, the date's own words under it. */
+  const detailsError: StepError | null =
+    stepError?.step === "details"
+      ? stepError
+      : datePassed
+        ? { step: "details", message: t("datePassedPick"), reason: "datePast" }
+        : null;
 
-  const whenSummary = draft ? (
-    <SummaryLines
-      lines={[formatDay(draft.date, language), LANGUAGE_NAMES[draft.language]]}
-    />
-  ) : null;
   const details = draft?.details;
   const detailsSummary = details ? (
     <SummaryLines
       lines={[
         details.title,
+        ...(draft.date ? [formatDay(draft.date, language)] : []),
         invitationLink(details),
         t("guestsCount", { count: details.expectedGuests ?? 0 }),
       ]}
@@ -140,22 +141,6 @@ export function CreateFlow({
       <ol className={STEP_LIST}>
         <StepRow
           number={1}
-          title={t("stepWhen")}
-          state={stateOf("when")}
-          summary={whenSummary}
-          onChange={made ? undefined : () => reopen("when")}
-        >
-          <WhenStep
-            date={draft?.date ?? ""}
-            language={draft?.language ?? language}
-            error={
-              errorFor("when") ?? (datePassed ? t("datePassedPick") : null)
-            }
-            onContinue={saveWhen}
-          />
-        </StepRow>
-        <StepRow
-          number={2}
           title={t("stepInvitation")}
           state={stateOf("invitation")}
           summary={
@@ -187,7 +172,7 @@ export function CreateFlow({
           ) : null}
         </StepRow>
         <StepRow
-          number={3}
+          number={2}
           title={t("stepDetails")}
           state={stateOf("details")}
           summary={detailsSummary}
@@ -198,13 +183,13 @@ export function CreateFlow({
             <DetailsStep
               draft={draft}
               signedIn={signedIn}
-              error={errorFor("details")}
+              error={detailsError}
               onContinue={saveDetails}
             />
           ) : null}
         </StepRow>
         <StepRow
-          number={4}
+          number={3}
           title={t("stepCheckout")}
           state={stateOf("checkout")}
           later={t("laterCheckout")}
@@ -221,7 +206,7 @@ export function CreateFlow({
           ) : null}
         </StepRow>
         <StepRow
-          number={5}
+          number={4}
           title={t("stepSetup")}
           state="later"
           later={t("laterSetup")}

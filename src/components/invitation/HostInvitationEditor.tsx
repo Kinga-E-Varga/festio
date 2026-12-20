@@ -17,15 +17,24 @@ import {
 } from "react";
 import { useToast } from "@/components/dashboard/Toast";
 import { DEFAULT_OPENING, type CardOpening } from "@/components/envelope/card";
-import { cardValues } from "@/lib/invitation";
+import {
+  cardValues,
+  EVENT_DATE,
+  fallbackValues,
+  switchCardLanguage,
+} from "@/lib/invitation";
 import type { Language } from "@/lib/language";
 import { TemplateCard } from "@/templates/TemplateCard";
 import type { StoredQuestion } from "@/db/schemas/event";
 import { withAnswered } from "@/lib/questions";
 import { resolveQuestions } from "@/lib/suggested";
 import type { InvitationSaving } from "@/types/dashboard";
-import type { DraftEditing } from "@/types/draft";
+import type { DraftEditing, TypeChoice } from "@/types/draft";
+import { TypePicker, useTemplateLeave } from "@/components/editor/TypePicker";
+import { type CarriedCard, useCarried } from "@/components/editor/carry";
+import { ownValues } from "@/lib/draft";
 import type { InvitationTemplate, TemplateValues } from "@/types/invitation";
+import { DraftDateContext } from "./DraftDate";
 import { EditPanel } from "./EditPanel";
 import { EditorFrame } from "./EditorFrame";
 import { useTabViews, type PanelTabId } from "./PanelTabs";
@@ -42,14 +51,14 @@ interface HostInvitationEditorProps {
   initialEnvelope?: boolean;
   /** The saved way the card comes out; slides out for a card never saved. */
   initialOpening?: CardOpening;
-  /** The invitation's own language — what the card's date is written in. */
+  /** The invitation's own language as saved — what the card's date is written in. The strip's Language button changes it. */
   language: Language;
   /**
-   * The invitation's catalog, when its language is not the host's. The
-   * guest page inside is drawn in it; absent, it shares the host's.
+   * Each language's guest namespaces: the guest page inside is drawn in the
+   * invitation's, when it is not the host's. Absent, it shares the host's.
    */
-  guestMessages?: AbstractIntlMessages;
-  /** Where Quit editor goes: the event's Overview, or a draft's place in `/create`. */
+  guestCatalogs?: Partial<Record<Language, AbstractIntlMessages>>;
+  /** Where Quit goes: the event's Overview, or a draft's place in `/create`. */
   backTo?: string;
   /** What Quit says, with `backTo`. */
   backLabel?: string;
@@ -61,6 +70,10 @@ interface HostInvitationEditorProps {
   questions: StoredQuestion[];
   /** A draft in the browser holds the changes: kept as the host goes, Save goes on to `/create`. */
   draft?: DraftEditing;
+  /** The Design tab's Type, and the way to another template. */
+  typeChoice?: TypeChoice;
+  /** On a made event: opened by a switch of template, so it takes up what the switch carried. */
+  switched?: boolean;
 }
 
 /**
@@ -73,25 +86,39 @@ export function HostInvitationEditor({
   initial,
   initialEnvelope = true,
   initialOpening = DEFAULT_OPENING,
-  language,
-  guestMessages,
+  language: initialLanguage,
+  guestCatalogs,
   backTo,
   backLabel,
   moreTemplates,
   saving,
   questions: initialQuestions,
   draft,
+  typeChoice,
+  switched = false,
 }: HostInvitationEditorProps) {
   const t = useTranslations("HostEditor");
   const tCreate = useTranslations("Create");
   const hostLocale = useLocale();
   const hostMessages = useMessages();
-  const [values, setValues] = useState(initial);
+  /* A switch of type brings this Card's unsaved work back, and the language and questions as they were. */
+  const { carry, mine, otherUnsaved, onSaved } = useCarried(
+    saving?.eventId,
+    switched,
+    "simple",
+  );
+  const [values, setValues] = useState(() =>
+    carriedValues(mine, template.id, initial),
+  );
+  const [language, setLanguage] = useState(carry?.language ?? initialLanguage);
+  const [savedLanguage, setSavedLanguage] = useState(initialLanguage);
   const [saved, setSaved] = useState(initial);
   const [editing, setEditing] = useEditing();
   const [tab, setTab] = useState<PanelTabId>("design");
-  /* The reply questions: edited in the Form tab, saved with the invitation. */
-  const [questions, setQuestions] = useState(initialQuestions);
+  /* The reply questions: edited in Content's Reply form card, saved with the invitation. */
+  const [questions, setQuestions] = useState(
+    carry?.questions ?? initialQuestions,
+  );
   const [savedQuestions, setSavedQuestions] = useState(initialQuestions);
   /* The form asks the active ones; the same array while they don't change, so the preview isn't redrawn. */
   const asked = useMemo(
@@ -102,17 +129,37 @@ export function HostInvitationEditor({
       ),
     [questions, language],
   );
-  const [envelope, setEnvelope] = useState(initialEnvelope);
+  const [envelope, setEnvelope] = useState(
+    mine?.card.envelope ?? initialEnvelope,
+  );
   const [savedEnvelope, setSavedEnvelope] = useState(initialEnvelope);
-  const [opening, setOpening] = useState(initialOpening);
+  const [opening, setOpening] = useState(
+    mine?.card.kind === "simple" ? mine.card.opening : initialOpening,
+  );
   const [savedOpening, setSavedOpening] = useState(initialOpening);
   const toast = useToast();
   const showToast = toast.show;
-  const views = useTabViews();
-  const { save, sending, dialog } = useInvitationSave(saving, toast, language);
+  const views = useTabViews(language);
+  /* The guest page's catalog, when the invitation's language isn't the host's. */
+  const guestMessages =
+    language === hostLocale ? undefined : guestCatalogs?.[language];
+  const { save, sending, dialog } = useInvitationSave(
+    saving,
+    toast,
+    language,
+    template.id,
+  );
 
   function change(id: string, value: string) {
     setValues((current) => ({ ...current, [id]: value }));
+  }
+
+  /** A new language: the template's untouched samples follow it, the host's own words stay. */
+  function switchLanguage(next: Language) {
+    setValues((current) =>
+      switchCardLanguage(template.fields, current, language, next),
+    );
+    setLanguage(next);
   }
 
   function switchEnvelope(on: boolean) {
@@ -120,13 +167,38 @@ export function HostInvitationEditor({
   }
 
   const dirty =
+    /* Opened on another template than the event's: the move is a change to save. */
+    (saving !== undefined && template.id !== saving.templateId) ||
+    /* A Website a switch left unsaved: saved with this one. */
+    otherUnsaved ||
+    language !== savedLanguage ||
     envelope !== savedEnvelope ||
     opening !== savedOpening ||
     JSON.stringify(questions) !== JSON.stringify(savedQuestions) ||
     Object.keys(values).some((id) => values[id] !== saved[id]);
-
   /* A simple card has no photos of its own. */
   const card = { kind: "simple" as const, values, envelope, opening };
+  /* Another template picked in the Design tab: its editor, this Card's work kept for Save when the host changed it. */
+  const leaveTo = useTemplateLeave(typeChoice, saving, () => ({
+    kind: "simple",
+    language,
+    questions,
+    card:
+      JSON.stringify(card) ===
+      JSON.stringify({
+        kind: "simple",
+        values: initial,
+        envelope: initialEnvelope,
+        opening: initialOpening,
+      })
+        ? null
+        : {
+            templateId: template.id,
+            card,
+            photos: new Map(),
+            own: ownValues(values, fallbackValues(template, language)),
+          },
+  }));
 
   /*
    * A draft keeps every change once the host has made one, even one undone
@@ -147,8 +219,10 @@ export function HostInvitationEditor({
         { kind: "simple", values, envelope, opening },
         questions,
         NO_PHOTOS,
+        language,
+        values[EVENT_DATE],
       );
-  }, [autosave, dirty, values, envelope, opening, questions]);
+  }, [autosave, dirty, values, envelope, opening, questions, language]);
 
   /*
    * The edit panel is drawn inside the invitation, so under its language.
@@ -184,6 +258,7 @@ export function HostInvitationEditor({
           template={template}
           values={values}
           language={language}
+          onLanguage={switchLanguage}
           open={editing}
           tab={tab}
           onChange={change}
@@ -195,6 +270,16 @@ export function HostInvitationEditor({
           questions={questions}
           onQuestions={setQuestions}
           moreTemplates={moreTemplates}
+          top={
+            typeChoice ? (
+              <TypePicker
+                choice={typeChoice}
+                current={template.id}
+                moreTemplates={moreTemplates}
+                onPick={(id) => leaveTo(id)}
+              />
+            ) : undefined
+          }
         />,
       )}
     >
@@ -206,7 +291,8 @@ export function HostInvitationEditor({
   );
 
   return (
-    <>
+    /* An event still being made: its date changes in the Content tab. */
+    <DraftDateContext value={draft ? (date) => change(EVENT_DATE, date) : null}>
       <EditorFrame
         backTo={backTo}
         backLabel={backLabel}
@@ -225,7 +311,13 @@ export function HostInvitationEditor({
                 dirty: true,
                 label: tCreate("continue"),
                 onSave: () => {
-                  draft.autosave(card, questions, NO_PHOTOS);
+                  draft.autosave(
+                    card,
+                    questions,
+                    NO_PHOTOS,
+                    language,
+                    values[EVENT_DATE],
+                  );
                   draft.continueTo();
                 },
               }
@@ -236,7 +328,9 @@ export function HostInvitationEditor({
                   save(
                     card,
                     (stored) => {
+                      onSaved();
                       setSaved(values);
+                      setSavedLanguage(language);
                       setSavedEnvelope(envelope);
                       setSavedOpening(opening);
                       setSavedQuestions(stored?.questions ?? questions);
@@ -267,6 +361,21 @@ export function HostInvitationEditor({
         )}
       </EditorFrame>
       {dialog}
-    </>
+    </DraftDateContext>
   );
+}
+
+/**
+ * Where a Card starts after a switch: its own unsaved words on the same
+ * template; on another Card, the words its host changed, over this one's
+ * start; else the start as given.
+ */
+function carriedValues(
+  mine: CarriedCard | undefined,
+  templateId: string,
+  initial: TemplateValues,
+): TemplateValues {
+  if (mine?.card.kind !== "simple") return initial;
+  if (mine.templateId === templateId) return mine.card.values;
+  return { ...initial, ...mine.own };
 }

@@ -7,14 +7,13 @@ import { idSchema, versionSchema } from "@/db/schemas/common";
  */
 
 /** A simple invitation: the host's text by template field ID. */
-const simpleInvitationSchema = z.object({
+const simpleCardSchema = z.object({
   kind: z.literal("simple"),
   values: z.record(z.string(), z.string()),
   /** Guests open an envelope first. A card saved before the switch reads as on. */
   envelope: z.boolean().default(true),
   /** How the card comes out of the envelope (`CardOpening`). A card saved before the choice slides out. */
   opening: z.enum(["rise", "slide"]).default("slide"),
-  version: versionSchema,
 });
 
 const listItemSchema = z.record(z.string(), z.string());
@@ -33,7 +32,7 @@ const sectionValuesSchema = z.record(
 );
 
 /** A modular invitation: today's `ModularState`, ids only plus every section's values. */
-export const modularInvitationSchema = z.object({
+const modularCardSchema = z.object({
   kind: z.literal("modular"),
   palette: idSchema,
   fontPair: idSchema,
@@ -46,12 +45,27 @@ export const modularInvitationSchema = z.object({
   ),
   /** Every section's values, on or off. */
   values: z.record(z.string(), sectionValuesSchema),
-  version: versionSchema,
 });
 
+/**
+ * A Custom event's other type, as last saved: a Card moved to a Website (or
+ * back) keeps the one it left, so switching back loses nothing. Only the
+ * write sets it; it goes when the event closes.
+ */
+export const keptSchema = z.object({
+  templateId: idSchema,
+  card: z.discriminatedUnion("kind", [simpleCardSchema, modularCardSchema]),
+});
+
+const saved = { version: versionSchema, kept: keptSchema.optional() };
+
+export const modularInvitationSchema = modularCardSchema.extend(saved);
+
 export const invitationSchema = z.discriminatedUnion("kind", [
-  simpleInvitationSchema,
+  simpleCardSchema.extend(saved),
   modularInvitationSchema,
 ]);
+
+export type KeptInvitation = z.infer<typeof keptSchema>;
 
 export type InvitationDoc = z.infer<typeof invitationSchema>;

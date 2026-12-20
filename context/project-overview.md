@@ -14,7 +14,7 @@ For forms use React Hook Form.
 
 ## Packages
 
-Each event has one package. It only ever goes up (Free → Standard → Custom); paid events can never be downgraded; no partial refunds.
+Each event has one package. It only ever goes up (Free → Standard → Custom); paid events can never be downgraded; no partial refunds. An upgrade costs the difference between the two packages' prices (Free → Custom 200 RON, Standard → Custom 100 RON), wherever it is offered.
 
 | Package  | Price   | Templates                        | Seating chart |
 | -------- | ------- | -------------------------------- | ------------- |
@@ -48,6 +48,7 @@ Pick invitation → add event details → add reply questions → (modular) cust
 - Hosts of every invitation, simple or modular, on every package, add optional questions from suggested ones or fully custom. Age and diet are suggested questions, on by default and required; the host can remove them. Suggested questions are locked: wording and options come from the code, only Required can be switched.
 - A form holds at most 10 questions (`QUESTIONS_MAX`); every active one counts, suggested ones too.
 - Suggested questions' wording follows the invitation's language.
+- **The invitation's language** is set in the invitation editor only (its Language tab), saved with the invitation; the site's language to start with. Changing it swaps the template's untouched sample words and the suggested questions; the host's own words stay. The event's date is asked once, when a new event's editor first opens.
 - All non-core questions are attend-only conditionals (shown only when attending).
 - **No conditional question logic in v1** — explicit non-goal.
 - RSVP form auto-closes 24h before the event date.
@@ -82,7 +83,7 @@ Full spec in `context/features/print.md`.
 
 - Invitations can be saved at any time, public or not. Event details, content and template stay editable; only the **event date** is locked, from the start of the event day.
 - Visibility per invitation: **Hidden / Public / Protected**. Protected reveals a password field (min 4 chars, letters or digits). The password is printed on the physical card, directly below the link.
-- Saving an invitation's changes while not Hidden (and not frozen) requires acknowledging a blocking warning that guests won't be notified (shows current RSVP count); host must agree or cancel. Event settings has no such confirm: each change guests would notice (date, link, password, language, visibility, an earlier close) raises its own warning the host must tick before Save unlocks.
+- Saving an invitation's changes while not Hidden (and not frozen) requires acknowledging a blocking warning that guests won't be notified (shows current RSVP count); host must agree or cancel. Event settings has no such confirm: each change guests would notice (date, link, password, visibility, an earlier close) raises its own warning the host must tick before Save unlocks.
 - **Freeze event** (the host's word for calling it off or postponing it without a date): only before the event's day; host re-enters password and writes a note. The RSVP form closes; guests see only the note, in the invitation's look, with no heading from Festio (Protected asks the password first). While frozen the host edits everything but the date (the invitation, print, Event settings, the note, the guest list); the event never closes and keeps its link.
 - **Reopen:** any time while frozen, with a date still to come (a new date resets a custom reply close). With replies on record the host chooses: keep them, or delete them and start fresh (password; replies only, the guest list and seating chart stay; the questions unlock). With its guest data deleted, it reopens empty.
 - **After the event:** from the day after, unless frozen, the invitation, print settings and Event settings are view only (the printable can still be exported); the guest list stays editable until its data is deleted. The invitation stays open at its link, reply form closed, until the event closes; then it is the host's alone (see GDPR).

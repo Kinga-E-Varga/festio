@@ -4,7 +4,14 @@ import { TITLE_MAX, TITLE_MIN } from "@/db/limits";
 import { todayIn } from "@/lib/event";
 import { replacePhotos } from "@/lib/photos";
 import { isValidSlug } from "@/lib/slug";
-import type { CreateStep, Draft, DraftDetails } from "@/types/draft";
+import type {
+  CreateStep,
+  Draft,
+  DraftDetails,
+  KeptCard,
+  KeptCards,
+} from "@/types/draft";
+import type { UnsavedCard } from "@/components/invitation/useInvitationSave";
 import type { PackageId } from "@/types/dashboard";
 
 /** What a draft's photo values start with, in place of a `blob:` address. */
@@ -31,7 +38,7 @@ export function draftStep(
   template: { package: PackageId } | null,
   signedIn: boolean,
 ): CreateStep {
-  if (!draft) return "when";
+  if (!draft?.date) return "invitation";
   if (!draft.templateId || !draft.card || !template) return "invitation";
   if (!draft.invitationDone && !detailsComplete(draft.details)) {
     return "invitation";
@@ -97,5 +104,49 @@ export function ownValues(
 ): Record<string, string> {
   return Object.fromEntries(
     Object.entries(values).filter(([id, value]) => value !== samples[id]),
+  );
+}
+
+/**
+ * The other type's work once `next` is written: the card being left, when
+ * `next` is of the other type (Card or Website), joins what was kept.
+ */
+export function withKept(
+  current: Pick<Draft, "card" | "templateId" | "kept">,
+  next: UnsavedCard,
+): KeptCards | undefined {
+  const { card, templateId } = current;
+  const kept: KeptCards = { ...current.kept };
+  if (card && templateId && card.kind !== next.kind) {
+    kept[card.kind] = { templateId, card };
+  }
+  /* The type being written is the draft's own card now, not a kept one. */
+  delete kept[next.kind];
+  return Object.keys(kept).length > 0 ? kept : undefined;
+}
+
+/** The work a type's editor starts from: the draft's own card when it is of that type, else the kept one. */
+export function ownCard(
+  draft: Pick<Draft, "card" | "templateId" | "kept">,
+  kind: UnsavedCard["kind"],
+): KeptCard | null {
+  if (draft.card?.kind === kind && draft.templateId) {
+    return { templateId: draft.templateId, card: draft.card };
+  }
+  return draft.kept?.[kind] ?? null;
+}
+
+/** The stored photos a kept card still points at. */
+export function keptPhotos(
+  photos: Record<string, Blob>,
+  kept: KeptCards | undefined,
+): Record<string, Blob> {
+  const text = JSON.stringify(
+    Object.values(kept ?? {}).map(({ card }) => card),
+  );
+  return Object.fromEntries(
+    Object.entries(photos).filter(([key]) =>
+      text.includes(JSON.stringify(DRAFT_PHOTO + key)),
+    ),
   );
 }

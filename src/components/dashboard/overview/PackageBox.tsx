@@ -3,7 +3,8 @@ import { BoxHead } from "@/components/dashboard/BoxHead";
 import { LINK_TEXT, PAGE_BOX } from "@/components/dashboard/styles";
 import { Link } from "@/i18n/navigation";
 import { eventPath, eventStatus } from "@/lib/event";
-import { PACKAGES, nextPackage } from "@/lib/packages";
+import { nextPackage } from "@/lib/packages";
+import { usePackageLine } from "@/components/dashboard/usePackageLine";
 import type { DashboardEvent } from "@/types/dashboard";
 
 /**
@@ -17,8 +18,7 @@ export function PackageBox({ event }: { event: DashboardEvent }) {
   const tPackages = useTranslations("Packages");
   const status = eventStatus(event);
   const upgradable = status !== "past" && status !== "frozen";
-  const name = tPackages(`${event.package}.name`);
-  const amount = PACKAGES[event.package].price;
+  const packageLine = usePackageLine();
   const next = upgradable ? nextPackage(event.package) : undefined;
 
   return (
@@ -26,15 +26,7 @@ export function PackageBox({ event }: { event: DashboardEvent }) {
       <BoxHead title={tEditor("package")} />
       <div className="meta-text leading-[1.5]">
         <p>
-          <span className="strong-text">
-            {/* A free package has no price to show: its name alone. */}
-            {amount === 0
-              ? name
-              : tEditor("packagePaid", {
-                  name,
-                  price: tPackages("price", { amount }),
-                })}
-          </span>
+          <span className="strong-text">{packageLine(event.package)}</span>
           {next ? (
             <>
               {" · "}

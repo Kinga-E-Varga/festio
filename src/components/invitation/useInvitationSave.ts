@@ -6,7 +6,8 @@ import { saveInvitation } from "@/actions/invitation";
 import { useSaveConfirm } from "@/components/dashboard/SaveConfirm";
 import type { useToast } from "@/components/dashboard/Toast";
 import type { StoredQuestion } from "@/db/schemas/event";
-import type { InvitationDoc } from "@/db/schemas/invitation";
+import type { InvitationDoc, KeptInvitation } from "@/db/schemas/invitation";
+import { forgetCarried, keptToSend } from "@/components/editor/carry";
 import type { SaveError } from "@/db/writes/save";
 import { orFailed } from "@/lib/action";
 import type { Language } from "@/lib/language";
@@ -39,8 +40,10 @@ export type UnsavedCard<Card = InvitationDoc> = Card extends unknown
 export function useInvitationSave(
   saving: InvitationSaving | undefined,
   toast: Pick<ReturnType<typeof useToast>, "show">,
-  /** The invitation's language: a kept suggested question is named in it. */
+  /** The invitation's language as the editor has it: saved with the card, and a kept suggested question is named in it. */
   language: Language,
+  /** The template the editor shows: saved too, when the host moved to another. */
+  templateId?: string,
 ) {
   const t = useTranslations("HostEditor");
   const tError = useTranslations("SaveErrors");
@@ -100,8 +103,11 @@ export function useInvitationSave(
       busy.current = true;
       setSending(true);
       let sent = card;
+      let keptCard: KeptInvitation | undefined;
       try {
         if (prepare) sent = await prepare(card);
+        /* The other type a switch left unsaved: saved with this one, its photos uploaded first. */
+        keptCard = await keptToSend(saving.eventId, sent.kind);
       } catch (failure) {
         busy.current = false;
         setSending(false);
@@ -113,6 +119,9 @@ export function useInvitationSave(
           card: { ...sent, version },
           /* `answered` is the server's to set: never sent. */
           questions: questions?.map(inputOf),
+          language,
+          templateId,
+          kept: keptCard,
         }),
       );
       busy.current = false;
@@ -122,6 +131,7 @@ export function useInvitationSave(
         return;
       }
       setVersion(result.data.version);
+      forgetCarried(saving.eventId);
       kept(keep, sent, questions ? result.data : undefined);
     });
   }

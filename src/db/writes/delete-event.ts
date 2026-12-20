@@ -1,4 +1,8 @@
-import { Timestamp, type Transaction } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  Timestamp,
+  type Transaction,
+} from "firebase-admin/firestore";
 import { db, storage } from "@/db/admin";
 import { paths } from "@/db/paths";
 import { parseCard, parseSnap } from "@/db/reads/parse";
@@ -96,14 +100,19 @@ export function leftoverEvent(
 
 /**
  * Once the event takes no saves, the photos its kept invitation doesn't show
- * go at once: ones the host replaced or removed, or an upload that raced the
- * close; with no invitation kept, every one. An unreadable card keeps them.
+ * go at once: ones the host replaced or removed, the other type's it kept
+ * (with that card), or an upload that raced the close; with no invitation kept, every one. An unreadable card keeps them.
  */
 async function deleteStrayPhotos(eventId: string, now: Date): Promise<void> {
   const snap = await db.doc(paths.invitation(eventId)).get();
   if (!snap.exists) return deleteUploads(eventId);
   const card = parseSnap(invitationSchema, snap);
-  if (card) await deleteUnusedPhotos(eventId, card, now, 0);
+  if (!card) return;
+  /* The other type it kept goes too: only what the invitation shows stays. */
+  if (card.kept) {
+    await snap.ref.update({ kept: FieldValue.delete() });
+  }
+  await deleteUnusedPhotos(eventId, { ...card, kept: undefined }, now, 0);
 }
 
 /**

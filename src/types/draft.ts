@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import type { StoredQuestion } from "@/db/schemas/event";
 import type { UnsavedCard } from "@/components/invitation/useInvitationSave";
 import type { Language } from "@/lib/language";
 import type { EventKind, PackageId } from "@/types/dashboard";
 
-export type CreateStep = "when" | "invitation" | "details" | "checkout";
+export type CreateStep = "invitation" | "details" | "checkout";
 
 export interface DraftDetails {
   title: string;
@@ -14,9 +15,9 @@ export interface DraftDetails {
 /** An event being made, kept in the browser until Checkout. */
 export interface Draft {
   id: string;
-  /** YYYY-MM-DD, step 1. */
+  /** YYYY-MM-DD; empty until the editor's first card asks for it. */
   date: string;
-  /** The invitation's language, step 1: the site's to start with. */
+  /** The invitation's language: the site's to start with, then the editor's. */
   language: Language;
   /** Null until Use this template. */
   templateId: string | null;
@@ -25,6 +26,12 @@ export interface Draft {
   questions: StoredQuestion[] | null;
   /** Key to shrunk photo. */
   photos: Record<string, Blob>;
+  /**
+   * The work on the other type (Card or Website), kept while the host tries
+   * this one, so switching back loses nothing. Never sent: Checkout saves
+   * `card` alone.
+   */
+  kept?: KeptCards;
   /** Step 2's Continue was pressed: step 3 opens. Older drafts have none; their done details stand in. */
   invitationDone?: boolean;
   details: DraftDetails;
@@ -37,6 +44,14 @@ export interface Draft {
   updatedAt: number;
 }
 
+/** A type's card as the host left it, and the template it was on. */
+export interface KeptCard {
+  templateId: string;
+  card: UnsavedCard;
+}
+
+export type KeptCards = Partial<Record<UnsavedCard["kind"], KeptCard>>;
+
 /** What an invitation editor gets on a draft: the draft's photos as tries, autosave and Continue. */
 export interface DraftEditing {
   /** Each stored photo by a fresh `blob:` URL, the card's values pointing at them. */
@@ -46,6 +61,9 @@ export interface DraftEditing {
     card: UnsavedCard,
     questions: StoredQuestion[],
     photos: ReadonlyMap<string, Blob>,
+    language: Language,
+    /** The event's date, changed in the Content tab. */
+    date: string,
   ) => void;
   /** Writes what is waiting, then on to `/create`; stays if it wasn't kept. */
   continueTo: () => void;
@@ -66,4 +84,18 @@ export interface CreateTemplate {
   type: "simple" | "modular";
   package: PackageId;
   eventTypes: readonly EventKind[];
+}
+
+/** The Design tab's Type: the templates the host may pick (every one on a draft, those its package covers on a made event), and the way to one of the other type. */
+export interface TypeChoice {
+  templates: Record<string, CreateTemplate>;
+  /** Each template's small picture, drawn on the server. */
+  pictures: Record<string, ReactNode>;
+  /**
+   * Another editor's template picked. A draft writes what is waiting, then
+   * goes on there; absent on a made event, whose editor opens it unsaved.
+   */
+  onLeave?: (templateId: string) => void;
+  /** On a made event: no prices (its package is paid), and the Website's upgrade below the Type when it isn't covered. */
+  upgrade?: ReactNode;
 }

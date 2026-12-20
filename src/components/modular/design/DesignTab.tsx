@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { Language } from "@/lib/language";
 import { DEFAULT_CORNERS, isCornersId } from "@/modular/corners";
 import type { ModularLibrary, ModularState } from "@/types/modular";
@@ -25,6 +26,8 @@ interface DesignTabProps {
   onTemplate: (id: string) => void;
   /** On an event being made: the gallery, for every template. */
   moreTemplates?: string;
+  /** The tab's top: the Type. On a draft it lists the templates itself, so the picker below is left out. */
+  top?: { node: ReactNode; templates: boolean };
   /** The Design tab's one section with its styles out. */
   openStyles: string | null;
   onOpenStyles: (id: string | null) => void;
@@ -33,7 +36,8 @@ interface DesignTabProps {
 }
 
 /**
- * The Design tab, top to bottom: template, palette, pattern, fonts,
+ * The Design tab, top to bottom: type (on a draft or a made event),
+ * template, palette, pattern, fonts,
  * corners, envelope and sections.
  */
 export function DesignTab({
@@ -44,19 +48,23 @@ export function DesignTab({
   onChange,
   onTemplate,
   moreTemplates,
+  top,
   openStyles,
   onOpenStyles,
   onStylePicked,
 }: DesignTabProps) {
   return (
     <div className="flex flex-col">
-      <TemplatePicker
-        library={library}
-        language={language}
-        current={templateId}
-        onPick={onTemplate}
-        moreTemplates={moreTemplates}
-      />
+      {top?.node}
+      {top?.templates ? null : (
+        <TemplatePicker
+          library={library}
+          language={language}
+          current={templateId}
+          onPick={onTemplate}
+          moreTemplates={moreTemplates}
+        />
+      )}
       <PalettePicker
         palettes={library.palettes}
         current={state.palette}

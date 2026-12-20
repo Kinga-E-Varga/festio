@@ -4,15 +4,29 @@ import { HostInvitationEditor } from "@/components/invitation/HostInvitationEdit
 import { ModularEditor } from "@/components/modular/ModularEditor";
 import { eventMetadata, openEvent } from "@/db/reads/access";
 import { loadInvitation, modularStart } from "@/db/reads/invitation";
-import { loadMessages } from "@/i18n/messages";
+import { loadGuestCatalogs } from "@/i18n/messages";
 import { notFound } from "next/navigation";
 import {
   KeepsakeView,
   type KeepsakeShown,
 } from "@/components/invitation/KeepsakeView";
-import { cardValues, invitationValues } from "@/lib/invitation";
+import { getLocale } from "next-intl/server";
+import { templateFacts } from "@/components/create/template-facts";
+import { WebsiteUpgrade } from "@/components/editor/WebsiteUpgrade";
+import { ownValues } from "@/lib/draft";
+import { cardValues, fallbackValues, invitationValues } from "@/lib/invitation";
+import type { Language } from "@/lib/language";
+import { packageCovers, WEBSITE_PACKAGE } from "@/lib/packages";
+import type { InvitationDoc } from "@/db/schemas/invitation";
+import type { InvitationTemplate } from "@/types/invitation";
+import type { ModularState, ModularTemplate } from "@/types/modular";
 import { resolveQuestions } from "@/lib/suggested";
-import { guestDesign, resolveDesign } from "@/modular/state";
+import {
+  applyTemplate,
+  guestDesign,
+  initialState,
+  resolveDesign,
+} from "@/modular/state";
 import type { DashboardEvent } from "@/types/dashboard";
 import { loadLibrary } from "@/modular";
 import { loadEventTemplate, loadTemplate } from "@/templates";
@@ -71,23 +85,39 @@ async function keepsakePage(event: DashboardEvent) {
 }
 
 /** The host's view of their own invitation — the guest page, plus controls. */
-export default async function HostInvitationPage({ params }: Props) {
-  const { id } = await params;
+export default async function HostInvitationPage({
+  params,
+  searchParams,
+}: Props) {
+  const [{ id }, query, locale] = await Promise.all([
+    params,
+    searchParams,
+    getLocale(),
+  ]);
 
   /* Unknown is not found; deleted goes Home, unless its invitation is kept. */
   const event = await openEvent(id, { archived: "kept" });
   /* Past (unless frozen) or closed: view only. */
   if (isReadOnly(event)) return keepsakePage(event);
-  const [{ template }, stored] = await Promise.all([
+  const [{ template: saved }, stored] = await Promise.all([
     loadEventTemplate(event, loadTemplate),
     loadInvitation(event),
   ]);
+  /* Another template picked in the Design tab (`?template=`), when the package covers it: unsaved until Save. */
+  const wanted = typeof query.template === "string" ? query.template : null;
+  const picked =
+    wanted && wanted !== saved.id ? await loadTemplate(wanted) : null;
+  const template =
+    picked && packageCovers(event.package, picked.template.package)
+      ? picked.template
+      : saved;
 
   /*
    * The host is looking at the guest page, so the reply panel and the date
    * are in the invitation's language — not the locale this route is under.
-   * The editor draws the guest page in this catalog and keeps its own
-   * chrome in the host's.
+   * The editor draws the guest page in that language's catalog (every one is
+   * sent: the Language tab may change it) and keeps its own chrome in the
+   * host's.
    */
   const { language } = event;
   const saving = {
@@ -96,34 +126,118 @@ export default async function HostInvitationPage({ params }: Props) {
     visibility: event.visibility,
     frozen: event.frozen ?? false,
     replied: event.rsvp.replied,
+    package: event.package,
+    templateId: saved.id,
   };
+  /* The Design tab's Type: the templates its package covers; a Card not covering a Website shows its upgrade. */
+  const facts = templateFacts(locale as Language);
+  const typeChoice = {
+    templates: Object.fromEntries(
+      Object.entries(facts.templates).filter(([, each]) =>
+        packageCovers(event.package, each.package),
+      ),
+    ),
+    pictures: facts.pictures,
+    upgrade:
+      template.kind === "simple" &&
+      !packageCovers(event.package, WEBSITE_PACKAGE) &&
+      !saving.frozen ? (
+        <WebsiteUpgrade saving={saving} />
+      ) : null,
+  };
+
+  /* Where the editor starts: the saved card of this type, or the one it keeps of it. */
+  const from = await startingCard(saved, stored, template.kind);
 
   if (template.kind === "modular") {
     const library = loadLibrary();
+    let initial: ModularState;
+    if (from?.template.kind === "modular") {
+      initial = modularStart(from.template, from.card, library, language);
+      /* Moved to another Website: the host's own values go with it. */
+      if (template.id !== from.template.id) {
+        initial = applyTemplate(
+          initial,
+          from.template,
+          template,
+          library,
+          language,
+        );
+      }
+    } else {
+      /* A Website never made: its own samples; the envelope switch carries. */
+      initial = {
+        ...initialState(template, library, language),
+        envelope: stored?.envelope ?? true,
+      };
+    }
     return (
       <ModularEditor
+        key={template.id}
         library={library}
-        initial={modularStart(template, stored, library, language)}
+        initial={initial}
         templateId={template.id}
         basics={{ date: event.date }}
         language={language}
         saving={saving}
         questions={event.questions}
+        typeChoice={typeChoice}
+        switched={wanted !== null}
       />
     );
   }
 
+  /* Moved from another Card: only the words its host changed go with it. A Card never made: this one's samples. */
+  const own =
+    from?.card.kind === "simple" && from.template.kind === "simple"
+      ? template.id === from.template.id
+        ? from.card
+        : {
+            ...from.card,
+            values: ownValues(
+              from.card.values,
+              fallbackValues(from.template, language),
+            ),
+          }
+      : null;
+
   return (
     <HostInvitationEditor
+      key={template.id}
       template={template}
-      initial={invitationValues(template, event, stored)}
-      initialEnvelope={stored?.kind === "simple" ? stored.envelope : true}
-      initialOpening={stored?.kind === "simple" ? stored.opening : undefined}
+      initial={invitationValues(template, event, own)}
+      initialEnvelope={stored?.envelope ?? true}
+      initialOpening={own?.opening}
       language={language}
-      guestMessages={await loadMessages(language)}
+      guestCatalogs={await loadGuestCatalogs()}
       backTo={eventPath(event.id)}
       saving={saving}
       questions={event.questions}
+      typeChoice={typeChoice}
+      switched={wanted !== null}
     />
   );
+}
+
+/**
+ * The card an editor of `kind` starts from, with its template: the saved
+ * one when it is of that kind, else the other type a Custom event keeps
+ * (`kept`), else none.
+ */
+type AnyTemplate = InvitationTemplate | ModularTemplate;
+
+async function startingCard(
+  saved: AnyTemplate,
+  stored: InvitationDoc | null,
+  kind: AnyTemplate["kind"],
+): Promise<{ template: AnyTemplate; card: InvitationDoc } | null> {
+  if (stored?.kind === kind) return { template: saved, card: stored };
+  const kept = stored?.kept;
+  if (kept?.card.kind !== kind) return null;
+  const loaded = await loadTemplate(kept.templateId);
+  if (loaded?.template.kind !== kind) return null;
+  return {
+    template: loaded.template,
+    card: { ...kept.card, version: stored?.version ?? 0 },
+  };
 }

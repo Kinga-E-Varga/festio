@@ -3,6 +3,10 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment } from "react";
 import { DateFormatSelect } from "@/components/invitation/DateFormatSelect";
+import {
+  DraftDateInput,
+  useDraftDate,
+} from "@/components/invitation/DraftDate";
 import { localized, type Language } from "@/lib/language";
 import { groups, list, longDate, switchOn, text } from "@/modular/content";
 import { contentParts, fieldId, setValue, shownItems } from "@/modular/fields";
@@ -235,10 +239,23 @@ function EventDateLine({
 }) {
   const t = useTranslations("HostEditor");
   const host = useLocale() as Language;
+  /* An event still being made: its date changes here. */
+  const onDate = useDraftDate();
+  const label = localized(field.label, host);
+  if (onDate) {
+    return (
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="field-event-date" className="label-caps">
+          {label}
+        </label>
+        <DraftDateInput id="field-event-date" date={date} onDate={onDate} />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="label-caps">{localized(field.label, host)}</span>
-      <p className="text-[13.5px] text-neutral-950">{longDate(date, host)}</p>
+      <span className="label-caps">{label}</span>
+      <p className="field-text">{longDate(date, host)}</p>
       <p className="hint-text">{t("dateHint")}</p>
     </div>
   );

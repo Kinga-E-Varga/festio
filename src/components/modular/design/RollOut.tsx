@@ -52,6 +52,8 @@ interface RollOutProps {
   paged?: boolean;
   /** Heavy choices (the templates' covers): drawn only while out. */
   lazy?: boolean;
+  /** Out from the start: the Type's templates, once another type is picked. */
+  startOpen?: boolean;
 }
 
 /** A paged list's rows: shown at first (and after "Show less"), and added by each "Load more". */
@@ -141,9 +143,10 @@ export function RollOut({
   children,
   paged = false,
   lazy = false,
+  startOpen = false,
 }: RollOutProps) {
   const t = useTranslations("DesignTab");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const { grid, style, more, less } = usePagedRows(paged);
 
   return (

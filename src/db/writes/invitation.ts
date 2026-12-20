@@ -6,7 +6,12 @@ import type {
   QuestionInput,
   StoredQuestion,
 } from "@/db/schemas/event";
-import { invitationSchema, type InvitationDoc } from "@/db/schemas/invitation";
+import {
+  invitationSchema,
+  keptSchema,
+  type InvitationDoc,
+  type KeptInvitation,
+} from "@/db/schemas/invitation";
 import { ownEvent } from "@/db/writes/event";
 import { deleteUnusedPhotos } from "@/db/writes/photos";
 import { expectVersion, SaveRefused } from "@/db/writes/save";
@@ -14,6 +19,7 @@ import { refusePast } from "@/db/writes/event";
 import { PHOTO_CLEANUP_WAIT_SECONDS } from "@/lib/config";
 import { giveUpAfter } from "@/lib/give-up";
 import { localPhotosOf, photoFolder, photoPathsOf } from "@/lib/photos";
+import type { Language } from "@/lib/language";
 import { mergeQuestions } from "@/lib/questions";
 
 /**
@@ -27,13 +33,29 @@ import { mergeQuestions } from "@/lib/questions";
  * ones (`mergeQuestions`, so one answered meanwhile is kept) onto the event
  * card in the same update. Its `version` stays: the questions are the
  * invitation's, not Event settings'. Returns the questions as saved, and
- * the ones kept against the host's change.
+ * the ones kept against the host's change. The invitation's `language`,
+ * when sent, goes onto the event card too: the editor is where it changes;
+ * so does `templateId`, when the host moved it to another template. A move
+ * to the other type keeps the card it replaced (`kept`), photos included;
+ * a `kept` sent with the save (the other type's unsaved card) takes its place.
  */
 export async function writeInvitation(
   hostId: string,
   eventId: string,
   fit: (event: EventDoc) => Promise<InvitationDoc>,
-  questions?: QuestionInput[],
+  {
+    questions,
+    language,
+    templateId,
+    kept: sentKept,
+  }: {
+    questions?: QuestionInput[];
+    language?: Language;
+    /** The other type's card as the host left it unsaved: kept in place of what the server would keep. The caller checked its template. */
+    kept?: KeptInvitation;
+    /** Another template the invitation moved to: `fit` checked it against the package and the card's type. */
+    templateId?: string;
+  } = {},
   now: Date = new Date(),
 ): Promise<{ version: number; questions: StoredQuestion[]; kept: string[] }> {
   const { card, ...saved } = await db.runTransaction(async (tx) => {
@@ -45,20 +67,27 @@ export async function writeInvitation(
     refusePast(event, now);
     const input = await fit(event);
     refuseForeignPhotos(eventId, input);
+    if (sentKept) {
+      if (sentKept.card.kind === input.kind) throw new SaveRefused("invalid");
+      refuseForeignPhotos(eventId, sentKept.card);
+    }
     const stored = parseSnap(invitationSchema, snap);
     expectVersion(stored, input.version);
 
     const version = (stored?.version ?? 0) + 1;
+    const kept = sentKept ?? keptOf(stored, event.templateId, input);
     const merged = questions
       ? mergeQuestions(event.questions, questions)
       : { questions: event.questions, kept: [] };
-    tx.set(ref, { ...input, version });
+    tx.set(ref, { ...withoutKept(input), version, ...(kept && { kept }) });
     /* The guest page caches the invitation under this, so it never shows an older one. */
     tx.update(db.doc(paths.event(eventId)), {
       invitationVersion: version,
       ...(questions && { questions: merged.questions }),
+      ...(language && { language }),
+      ...(templateId && { templateId }),
     });
-    return { version, card: input, ...merged };
+    return { version, card: { ...input, kept }, ...merged };
   });
   /*
    * The save stands whatever happens here, and never waits long: a file left
@@ -74,8 +103,35 @@ export async function writeInvitation(
   return saved;
 }
 
+/**
+ * What the saved card keeps of the other type: on a switch, the card it
+ * replaces (with the template it was on); else what it kept already. Never
+ * what the editor sent.
+ */
+function keptOf(
+  stored: InvitationDoc | null,
+  templateId: string | undefined,
+  next: InvitationDoc,
+): KeptInvitation | undefined {
+  if (!stored) return undefined;
+  if (stored.kind === next.kind) return stored.kept;
+  if (!templateId) return undefined;
+  /* Parsed to the kept shape: its version and its own kept one left out. */
+  /* A card that doesn't fit the kept shape is left behind, never a failed save. */
+  return keptSchema.safeParse({ templateId, card: stored }).data;
+}
+
+function withoutKept(card: InvitationDoc): InvitationDoc {
+  const rest = { ...card };
+  delete rest.kept;
+  return rest;
+}
+
 /** A card may point only at this event's stored photos, never at an unsaved one. */
-function refuseForeignPhotos(eventId: string, card: InvitationDoc): void {
+function refuseForeignPhotos(
+  eventId: string,
+  card: Pick<InvitationDoc, "values">,
+): void {
   const folder = photoFolder(eventId);
   if (
     localPhotosOf(card.values).length > 0 ||

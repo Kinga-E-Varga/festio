@@ -17,7 +17,7 @@ import { hostCookie } from "./session";
  */
 
 /* Drawn only by the editor (its strip's way out); the words alone ride in every page's catalog. */
-const EDITOR = 'aria-label="Quit editor"';
+const EDITOR = 'aria-label="Quit"';
 /* The line as drawn, not just its words (they ride in the catalog). */
 const READ_ONLY =
   "This event has happened, so its settings can no longer change.</span>";
