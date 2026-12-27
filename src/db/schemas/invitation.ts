@@ -48,7 +48,7 @@ const modularCardSchema = z.object({
 });
 
 /**
- * A Custom event's other type, as last saved: a Card moved to a Website (or
+ * A Signature event's other type, as last saved: a simple invitation moved to a modular one (or
  * back) keeps the one it left, so switching back loses nothing. Only the
  * write sets it; it goes when the event closes.
  */

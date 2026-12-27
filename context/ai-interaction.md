@@ -133,6 +133,19 @@ The superpowers plugin is welcome, with these adjustments. They override the plu
 - Nothing goes under `docs/superpowers/`. `.superpowers/` is scratch, deleted before each
   feature's commit.
 
+## Impeccable in Festio
+
+The impeccable plugin (design skill, installed for this project only) is welcome for
+Festio's own pages, with these adjustments. They override the plugin.
+
+- **Festio's design rules win.** App fonts, `@theme` tokens, `rounded-ui` and the styling
+  rules in @context/coding-standards.md are the brief; never a new palette or font for the
+  app. Invitations (`src/templates/`, `src/modular/`) keep their own looks.
+- **Seeing a change follows "Seeing a change" above.** No screenshots or rendered checks by
+  default, whatever the skill says.
+- **Its context files** (`PRODUCT.md`, `DESIGN.md`) are not written without asking.
+- **Open questions** are still settled one at a time in plain text.
+
 ## When Stuck
 
 - If something isn't working after 2-3 attempts, stop and explain the issue

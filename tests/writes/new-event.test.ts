@@ -153,7 +153,7 @@ describe("writeNewEvent", () => {
           host,
           newId(),
           input({ templateId: "olive-garden" }),
-          "custom",
+          "signature",
           CONFIRMED,
           NOW,
         ),

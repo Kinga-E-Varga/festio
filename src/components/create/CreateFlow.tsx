@@ -197,7 +197,6 @@ export function CreateFlow({
           {draft && template && pack ? (
             <InCartStep
               draft={draft}
-              template={template}
               picture={picture}
               pack={pack}
               notice={priceNotice}

@@ -66,13 +66,13 @@ test("paid templates keep their package and never take the free slot", () => {
   expect(
     cartPackages(
       [
-        item({ id: "custom", templatePackage: "custom", readyAt: 1 }),
+        item({ id: "signature", templatePackage: "signature", readyAt: 1 }),
         item({ id: "standard", templatePackage: "standard", readyAt: 2 }),
         item({ id: "free", readyAt: 3 }),
       ],
       true,
     ),
-  ).toEqual({ custom: "custom", standard: "standard", free: "free" });
+  ).toEqual({ signature: "signature", standard: "standard", free: "free" });
 });
 
 test("an event already made at a stopped checkout keeps Free and holds the slot", () => {
@@ -89,7 +89,7 @@ test("an event already made at a stopped checkout keeps Free and holds the slot"
 });
 
 test("the total adds each package's price", () => {
-  expect(cartTotal(["free", "standard", "custom"])).toBe(300);
+  expect(cartTotal(["free", "standard", "signature"])).toBe(300);
   expect(cartTotal(["free"])).toBe(0);
   expect(cartTotal([])).toBe(0);
 });

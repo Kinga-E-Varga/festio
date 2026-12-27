@@ -17,8 +17,9 @@ import { VariantBands } from "./VariantBands";
  * A card like a Design section's whose bar rolls out a choice under it, as
  * a section's bar rolls out its styles: the down arrow, "Change" or "Close"
  * while hovered, the choices in bands, the current one ticked. They stay
- * out after a pick. With `rolls` false it is the bar alone. The envelope's
- * card and the print panel's card style.
+ * out after a pick; `after` rolls out under them. With `rolls` false it is
+ * the bar alone. The envelope's card, the print panel's card style and the
+ * Design tab's Type.
  */
 export function PickCard<T extends string>({
   id,
@@ -30,6 +31,7 @@ export function PickCard<T extends string>({
   value,
   onPick,
   rolls = true,
+  after,
 }: {
   /** The rolled-out bands' id. */
   id: string;
@@ -43,6 +45,8 @@ export function PickCard<T extends string>({
   value: T;
   onPick: (value: T) => void;
   rolls?: boolean;
+  /** Bands after the choices, rolled out with them (`VariantBands`). */
+  after?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -90,6 +94,7 @@ export function PickCard<T extends string>({
           options={options}
           value={value}
           onPick={onPick}
+          after={after}
         />
       ) : null}
     </div>

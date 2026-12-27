@@ -10,6 +10,8 @@
 
 /* Inside an invitation on a dark palette: its root carries the palette's `scheme` (`data-scheme`). */
 @custom-variant dark-palette (&:where([data-scheme="dark"] *));
+/* In the home page's clear bar, before the logo has landed in it (`.home-bar`, `HomeLogo`'s `data-bar-docked`). */
+@custom-variant bar-clear (:root:not([data-bar-docked]) .home-bar &);
 /*
  * A photo cover's side-by-side layout: the page at least 768px wide
  * (`@3xl/page`) and the screen wider than tall, so an upright tablet keeps
@@ -53,6 +55,17 @@
   --spacing-topbar: 56px;
   /* The editors' strip at the right edge (`EditorFrame`), and its skeleton. */
   --spacing-strip: 72px;
+  /* How far under the landing bar, or under its icon, its menus and boxes hang. */
+  --spacing-menu-drop: 8px;
+  /*
+   * The landing page's room above and under a section (`py-section`): a
+   * section and the next title stand twice this apart. A title and what it
+   * heads stand closer (`mt-under-title`), a share of it.
+   */
+  --spacing-section: clamp(100px, 13vw, 180px);
+  --spacing-under-title: calc(var(--spacing-section) * 0.7);
+  /* The Templates carousel's room over and under the front template (`TemplateCarousel`): 48px on a phone, growing with the screen to 68px. */
+  --spacing-carousel: clamp(48px, 4.5vw, 68px);
   /*
    * A simple invitation's reply peeking at the foot below the invite
    * breakpoint, edge and bar (`.reply`); the template page's floating bar
@@ -143,6 +156,14 @@
     color-mix(in oklab, var(--color-shadow) 18%, transparent);
   /* The nav drawer's and the side panel's, lying over the page on phones. */
   --shadow-drawer: 0 0 40px rgb(47 40 31 / 0.2);
+  /*
+   * A thing lying on the landing page: a printed card, a phone (About Festio). Soft, in the
+   * ground's shade. How high it is lifted is `--lift` on the thing, 1 unless set (the
+   * Templates carousel lowers the cards away from the front).
+   */
+  --shadow-lift: 0 calc(14px * var(--lift, 1)) calc(28px * var(--lift, 1))
+    calc(-14px * var(--lift, 1))
+    color-mix(in oklab, var(--color-shadow) 45%, transparent);
 
   /* Accent — what should stand out: the main button, dates that matter. Now mauve. */
   --color-accent-50: #fef6fa;
@@ -219,6 +240,18 @@
 
   /* The dashboard's panels in motion: the side panel sliding, a box rolling out. */
   --ease-panel: cubic-bezier(0.65, 0, 0.35, 1);
+  /* The landing page's reveals: quick to start, a long soft stop (About Festio's list). */
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* A new reply dropping into the list as About Festio's line opens. */
+  --animate-arrive: arrive 1.6s var(--ease-reveal) both;
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 -10px;
+    }
+  }
 
   /*
    * A slow float up and down — the cover's circle. It moves `translate`, not
@@ -414,20 +447,32 @@
     overflow-x: hidden;
   }
 
-  /* The chrome's top padding a step deeper on large screens (`--spacing-chrome-top`). */
+  /* The home page's Learn more glides down to the next part (`HERO_NEXT`), unless motion is turned down. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(#more) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /*
+   * On large screens the chrome's top padding a step deeper
+   * (`--spacing-chrome-top`), and the top bar a step taller, level with the
+   * dashboard's 64px logo row (`--spacing-topbar`).
+   */
   :root {
     @variant wide {
       --spacing-chrome-top: 1.75rem;
+      --spacing-topbar: 64px;
     }
   }
 
   /*
    * The window's scrollbar on the page's own ground, so it doesn't stand out
-   * as a white strip: the body's, or the dashboard's a step darker. Thin, its
+   * as a white strip: one ground across the app, the body's. Thin, its
    * thumb the side cards' (`side-scroll`).
    */
   html {
-    --page-ground: var(--color-neutral-100);
+    --page-ground: var(--color-neutral-125);
     scrollbar-width: thin;
     scrollbar-color: var(--color-neutral-400) var(--page-ground);
   }
@@ -439,7 +484,6 @@
    * ground, not the track's colour, so the window takes the page's colour too.
    */
   html:has([data-dashboard]) {
-    --page-ground: var(--color-neutral-125);
     scrollbar-gutter: stable;
     background-color: var(--page-ground);
   }
@@ -459,7 +503,7 @@
   }
 
   body {
-    background-color: var(--color-neutral-100);
+    background-color: var(--page-ground);
     color: var(--color-neutral-950);
     font-family: var(--font-sans);
   }
@@ -505,6 +549,11 @@
  */
 @utility label-caps {
   @apply text-[10px] font-semibold tracking-[0.14em] text-neutral-700 uppercase;
+}
+
+/* The landing bar's words (its links, Sign in, Dashboard) and the hero's two actions: spaced capitals, after Mori. */
+@utility bar-caps {
+  @apply text-[12.5px] font-medium tracking-[0.08em] uppercase;
 }
 
 /*
@@ -662,6 +711,73 @@
 }
 
 /* An event page's title, under its bar. */
+/*
+ * The landing page's section headings: serif capitals in `primary-800` on the light
+ * ground, after Robin Capital (`AboutFestio`), big enough to stand alone between
+ * two sections (`SECTION_TITLE`): 36px on a phone, growing with the screen to 60px.
+ */
+@utility landing-title {
+  @apply font-serif text-[clamp(36px,4.4vw,60px)] leading-[1.2] tracking-[0.04em] text-primary-800 uppercase;
+}
+
+/*
+ * Words set like the FESTIO logo in the bar (the template page's name): the logo's
+ * Libre Baskerville and letter spacing (0.445 in 37.976), in their own case, a little
+ * smaller than its letters (31px from `md`, 36px on `wide`).
+ */
+@utility logo-face {
+  @apply font-serif text-[26px] leading-none tracking-[0.0117em] wide:text-[30px];
+}
+
+/* The home page's ground: fine vertical lines, 2px every 7px, in `neutral-150`, over the page's ground. */
+@utility ground-lines {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-neutral-150) 0 2px,
+    transparent 2px 7px
+  );
+}
+
+/* The landing page's words under a heading: soft dark on the light ground, the app's body size (`body-text`, 14px). */
+@utility landing-text {
+  @apply text-[14px] leading-[1.75] text-neutral-800;
+}
+
+/* The hero's tagline's letters (`Hero`): spaced, medium capitals in the app's sans. Size and colour stay with each use. */
+@utility tagline-caps {
+  @apply font-sans font-medium tracking-[0.1em] uppercase;
+}
+
+/*
+ * About Festio's list: each line's name, in the tagline's letters, a little
+ * smaller than it (0.23 of the big logo to its 0.2983, `Hero`), held
+ * between 17px (the dashboard's card titles), so on a phone it stands well
+ * over its sentence (`landing-text`, 14px), and 20px on big screens, where
+ * the tagline grows on to 36px; its colour is the line's.
+ */
+@utility landing-item {
+  @apply text-[clamp(17px,calc(var(--hero-logo,10.5vw)*0.23),20px)] leading-[1.25] tagline-caps;
+  /* The bar's words' spacing (`bar-caps`), tighter than the tagline's 0.1em: the names are longer lines. */
+  letter-spacing: 0.08em;
+}
+
+/* The summary told as a sentence in About Festio, its numbers in the pink. */
+@utility landing-sum {
+  @apply font-serif text-[clamp(22px,2.4vw,30px)] leading-[1.45] text-neutral-800;
+}
+
+/*
+ * A package's price on the home page (`PackagesSection`): the serif in the
+ * titles' green, its figures as tall as the bar's logo (`--logo-small`: 24px,
+ * 28px from `md`, 32px on `wide`): the font sized by its cap height, which
+ * the lining figures share. What sits in it sets its own size (`RON`).
+ */
+@utility landing-price {
+  @apply font-serif leading-none text-primary-800;
+  font-size: var(--price-size, var(--logo-small, 28px));
+  font-size-adjust: cap-height 1;
+}
+
 @utility page-title {
   @apply font-serif text-[28px] leading-[1.08] text-neutral-950;
 }
@@ -771,6 +887,240 @@
 }
 
 @layer components {
+  /*
+   * The logo's height in the bar (`.home-logo` once small): 24px on phones,
+   * 28px from `md` (768px, written out), 32px on the taller `wide` bar.
+   */
+  :root:has(.home-bar) {
+    --logo-small: 24px;
+  }
+
+  @media (min-width: 768px) {
+    :root:has(.home-bar) {
+      --logo-small: 28px;
+    }
+  }
+
+  :root:has(.home-bar) {
+    @variant wide {
+      --logo-small: 32px;
+    }
+  }
+
+  /*
+   * The hero's measure (`--hero-logo`): the big logo's height, from the
+   * screen's width and height both, so the logo, the tagline and the gaps
+   * (`Hero`) scale together on every screen; the drawing takes the room left.
+   */
+  :root:has(.home-bar) {
+    --hero-logo: clamp(
+      min(56px, calc((100vw - 48px) / 4.7423)),
+      min(10.5vw, 4svh + 48px),
+      120px
+    );
+    /* The buttons' height (`HERO_ACTION`). */
+    --hero-button: clamp(40px, calc(var(--hero-logo) * 0.46), 56px);
+    /* The buttons' block (`ACTION_PAIR`): two rows and their 12px gap on a phone, one row from `sm` (640px, below). */
+    --hero-actions: calc(var(--hero-button) * 2 + 12px);
+    /*
+     * The drawing's room: the screen's height less the bar and its room, the
+     * top room (1.9 logos), the tagline's line (0.3 of one), the buttons
+     * (`--hero-actions`) with the same gap over and under them
+     * (`--hero-art-gap`), and the foot. The two wolves (`/landing/wolf-1.svg`, `wolf-2.svg`, both 595.4
+     * tall, 394 and 385 wide) share one height (`--hero-wolf`): the room's,
+     * 192px to 430px, and the pair at most 86% of the width
+     * (`--hero-wolf-fit`). What it leaves, on a tall screen, is
+     * split over the logo (`--hero-lift`, so the words come down) and
+     * under the wolves (at the top of their room, `HeroWolves`), so the
+     * whole sits in the middle of the screen, the bar included.
+     */
+    /* The gap over the buttons and under them, to the drawing: 48px on a phone, about 75px on a big screen. */
+    --hero-art-gap: calc(var(--hero-logo) * 0.5 + 20px);
+    --hero-room: calc(
+      100svh - var(--spacing-topbar) - var(--hero-logo) * 2.2 -
+        var(--hero-actions) - var(--hero-art-gap) * 2 - 62px
+    );
+    /*
+     * The tallest the pair fits 86% of the width: the wolves are 1.308 of
+     * their height wide together, plus the gap between them at its widest,
+     * once the scroll has moved them apart (`--hero-wolf-gap`'s width
+     * rule). Where that gap is held at its least (a phone, overlapping by
+     * 0.06) or its most (0.22), the pair is 1.248 or 1.528 of the height
+     * wide, so the fit is held between those two.
+     */
+    --hero-wolf-fit: clamp(
+      86vw / 1.528,
+      (86vw - (100vw - 640px) * 0.16) / 1.308,
+      86vw / 1.248
+    );
+    --hero-wolf: clamp(
+      192px,
+      min(var(--hero-wolf-fit), var(--hero-room)),
+      430px
+    );
+    /*
+     * Holding hands: the wolves overlapping by 0.06 of their height. Where
+     * they're together: a phone, and the top of the page before the scroll
+     * moves them apart (`HeroWolves`).
+     */
+    --hero-wolf-meet: calc(var(--hero-wolf) * -0.06);
+    /*
+     * The space between the wolves once scrolled apart, from the screen's
+     * width: none at 640px, wider on bigger screens (to 0.22 of a wolf's
+     * height, about 127px), and below it negative, holding hands
+     * (`--hero-wolf-meet`) on a phone.
+     */
+    --hero-wolf-gap: clamp(
+      var(--hero-wolf-meet),
+      (100vw - 640px) * 0.16,
+      var(--hero-wolf) * 0.22
+    );
+    /*
+     * How far the scroll moves the wolves apart (`HeroWolves`), from the
+     * meeting to 1.3 times the gap, and Get started's monkeys together
+     * (`GetStartedMonkeys`). With the cat it is set below.
+     */
+    --hero-wolf-travel: calc(
+      var(--hero-wolf-gap) * 1.3 - var(--hero-wolf-meet)
+    );
+    /*
+     * Centred on the whole screen, the bar included: the space over the logo
+     * (the bar, half a logo, the lift) matches the space under
+     * the wolves (what the wolves leave less the lift, and the 62px foot).
+     */
+    --hero-lift: max(
+      0px,
+      (
+          var(--hero-room) - var(--hero-wolf) + 62px - var(--hero-logo) / 2 -
+            var(--spacing-topbar)
+        ) /
+        2
+    );
+    /*
+     * The room from the wolves' feet to the hero's foot: what their room
+     * leaves under them less the lift, and the 62px foot (the hero's 56px
+     * padding and the tagline's measure's spare 6px), never under the 56px
+     * padding alone. About Festio's title takes it off its room above
+     * (`FIRST_TITLE`), so the title stands as far under the wolves as over its steps.
+     */
+    --hero-foot: max(
+      56px,
+      var(--hero-room) - var(--hero-wolf) - var(--hero-lift) + 62px
+    );
+  }
+
+  /* With the cat between them (`data-cat`) the wolves start over its sides, 0.08 of their height in all. */
+  :root:has(.home-bar):has([data-cat]) {
+    --hero-wolf-travel: calc(
+      var(--hero-wolf) * 0.08 + max(0px, var(--hero-wolf-gap)) * 1.3
+    );
+  }
+
+  /* From `sm` the hero's two actions stand in one row (`ACTION_PAIR`). */
+  @media (min-width: 640px) {
+    :root:has(.home-bar) {
+      --hero-actions: var(--hero-button);
+    }
+  }
+
+  /*
+   * The home page's logo (`HomeLogo`), after Mori: at the top of the page
+   * `--hero-logo` tall, half its height under the bar's foot; the scroll
+   * (`--shrink`, 0 to 1) brings it into the bar's row at the bar's size
+   * (`--logo-small`), its height and place moving together. On phones it
+   * goes to the left, beside the menu button (`--logo-left`), as a centred
+   * one would run into Sign in; from `md` (768px, written out) to the middle.
+   */
+  .home-logo {
+    --s: var(--shrink, 0);
+    /* After the menu button, as on the other pages: the bar's side room, its 32px, the gap (`TOP_BAR`: 16 + 32 + 14). */
+    --logo-left: 62px;
+    /* From its place in the row down to half its height under the bar's foot. */
+    --logo-drop: calc(
+      var(--spacing-topbar) / 2 + var(--logo-small) / 2 + var(--hero-logo) / 2 +
+        var(--hero-lift)
+    );
+    position: absolute;
+    top: calc((var(--spacing-topbar) - var(--logo-small)) / 2);
+    left: 0;
+    display: block;
+    aspect-ratio: 161.243 / 34.001;
+    height: calc(
+      var(--hero-logo) * (1 - var(--s)) + var(--logo-small) * var(--s)
+    );
+    /* Centred at the top (its width is 161.243/34.001 of its height, `festio-lockup.svg`: half is 2.3712 heights), at the left once small. */
+    transform: translateX(
+        calc(
+          (50vw - var(--hero-logo) * 2.3712) * (1 - var(--s)) +
+            var(--logo-left) * var(--s)
+        )
+      )
+      translateY(calc(var(--logo-drop) * (1 - var(--s))));
+  }
+
+  /* The home page's lines (`ground-lines`) on the page itself, so they show under the clear bar too; the footer covers them. */
+  :root:has(.home-bar) body {
+    @apply ground-lines;
+  }
+
+  /*
+   * The home bar: clear, with its gold in `primary-800`, its cream hover the
+   * cart dot's pink (`accent-700`) and the dark icon in a gold circle the page's ground, until
+   * the logo has landed in it (`HomeLogo` sets `data-bar-docked`); then it
+   * fades to its own green and colours. The fading colours are `--bar-*`
+   * (registered at the end of this file, so they can fade); its menus
+   * (`shadow-menu`, every `MENU_SURFACE`) keep the real colours, taken on the
+   * page (`--real-*`).
+   */
+  :root {
+    --real-gold: var(--color-secondary-400);
+    --real-cream: var(--color-neutral-125);
+    --real-ink: var(--color-neutral-950);
+  }
+
+  .home-bar {
+    --bar-ground: transparent;
+    --bar-gold: var(--color-primary-800);
+    --bar-cream: var(--color-accent-700);
+    --bar-ink: var(--real-cream);
+    --color-secondary-400: var(--bar-gold);
+    --color-neutral-125: var(--bar-cream);
+    --color-neutral-950: var(--bar-ink);
+    background-color: var(--bar-ground);
+    transition-property: --bar-ground, --bar-gold, --bar-cream, --bar-ink;
+    transition-duration: 300ms;
+    transition-timing-function: ease-in-out;
+
+    /* Its menus (the cart, the account, Invitations, the phone menu) keep the real gold, cream and ink. */
+    & .shadow-menu {
+      --color-secondary-400: var(--real-gold);
+      --color-neutral-125: var(--real-cream);
+      --color-neutral-950: var(--real-ink);
+    }
+  }
+
+  :root[data-bar-docked] .home-bar {
+    --bar-ground: var(--color-primary-900);
+    --bar-gold: var(--real-gold);
+    --bar-cream: var(--real-cream);
+    --bar-ink: var(--real-ink);
+  }
+
+  /* From `sm` (640px) the bar's side room is 24px (`TOP_BAR`), so the logo stands 8px further in. */
+  @media (min-width: 640px) {
+    .home-logo {
+      --logo-left: 70px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .home-logo {
+      left: 50%;
+      transform: translateX(-50%)
+        translateY(calc(var(--logo-drop) * (1 - var(--s))));
+    }
+  }
+
   /*
    * A guest sees one designed object, so nothing of Festio's own palette may
    * show through — including the app's focus ring.
@@ -1736,4 +2086,29 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* The home bar's fading colours (`.home-bar`): registered as colours, so a change of them fades. */
+@property --bar-ground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --bar-gold {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --bar-cream {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --bar-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
 }

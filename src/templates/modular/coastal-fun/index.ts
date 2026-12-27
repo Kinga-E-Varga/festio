@@ -11,7 +11,7 @@ export const template: ModularTemplate = {
   kind: "modular",
   id: "coastal-fun",
   name: "Coastal Fun",
-  package: "custom",
+  package: "signature",
   eventTypes: ["wedding", "engagement"],
   styles: ["playful", "modern", "bold"],
   palette: "sunbaked",

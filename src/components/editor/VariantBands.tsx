@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 import { Icon } from "@/components/icons";
 import { RollPanel } from "./RollPanel";
 import {
@@ -26,6 +26,8 @@ interface VariantBandsProps<T extends string> {
   onPick: (value: T) => void;
   /** A line under the bands, rolled out with them. */
   hint?: string;
+  /** More bands after the styles, rolled out with them: the Type's upgrades. */
+  after?: ReactNode;
 }
 
 /**
@@ -43,6 +45,7 @@ export function VariantBands<T extends string>({
   value,
   onPick,
   hint,
+  after,
 }: VariantBandsProps<T>) {
   const runs = groupRuns(options);
   const [shown, setShown] = useState<string[]>(() => {
@@ -97,6 +100,7 @@ export function VariantBands<T extends string>({
             </Fragment>
           );
         })}
+        {after}
         {hint ? <p className="hint-text mt-2">{hint}</p> : null}
       </div>
     </RollPanel>

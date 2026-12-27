@@ -46,10 +46,10 @@ export async function KeepsakeView({
   const t = await getTranslations("Event");
   return (
     <div className="flex h-dvh flex-col">
-      <header className={TOP_BAR}>
+      <header className={`${TOP_BAR} bg-primary-900`}>
         <Link
           href={eventPath(eventId)}
-          className={`${BAR_LINK} gap-1.5 rounded-full text-secondary-400 hover:bg-primary-800`}
+          className={`${BAR_LINK} gap-1.5 rounded-full text-secondary-400 hover:text-neutral-100`}
         >
           <Icon name="arrowLeft" className="size-4" strokeWidth={2} />
           {t("backToEvent")}

@@ -77,7 +77,7 @@ const GOOD: ModularTemplate = {
   kind: "modular",
   id: "good",
   name: "Good",
-  package: "custom",
+  package: "signature",
   eventTypes: ["wedding"],
   styles: ["minimal"],
   palette: "p",

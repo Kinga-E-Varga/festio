@@ -40,7 +40,7 @@ export function SiteFooter() {
             <label htmlFor="footer-search" className="sr-only">
               {t("search")}
             </label>
-            <div className="flex h-input items-center gap-2 rounded-ui border border-secondary-500 bg-neutral-50 px-2.5 outline-neutral-500 transition-colors hover:border-neutral-600 focus-within:border-neutral-500 focus-within:outline-2 focus-within:-outline-offset-1">
+            <div className="flex h-input items-center gap-2 rounded-ui border border-secondary-500 bg-neutral-100 px-2.5 outline-neutral-500 transition-colors hover:border-neutral-600 focus-within:border-neutral-500 focus-within:outline-2 focus-within:-outline-offset-1">
               <Icon
                 name="search"
                 className="size-4 shrink-0 text-secondary-600"

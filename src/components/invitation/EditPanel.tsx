@@ -85,7 +85,7 @@ export function EditPanel({
   top,
 }: EditPanelProps) {
   const tHost = useTranslations("HostEditor");
-  /* Content's one open card: none to start with, as a Website's. */
+  /* Content's one open card: none to start with, as a modular invitation's. */
   const [openCard, setOpenCard] = useState<FieldScope | null>(null);
   const fieldsOf = (scope: FieldScope) =>
     template.fields.filter((field) => (field.scope ?? "card") === scope);
@@ -255,7 +255,7 @@ function Field({
 }
 
 /**
- * A Card's date, laid out as a Website's Date & time: the date itself (the
+ * A simple invitation's date, laid out as a modular one's Date & time: the date itself (the
  * event's: a field only while it is being made, else a line pointing to
  * Event settings), then how it is written, every option the real date.
  */

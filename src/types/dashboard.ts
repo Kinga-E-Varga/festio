@@ -14,7 +14,6 @@ export type IconName =
   | "home"
   | "envelope"
   | "guests"
-  | "user"
   | "seating"
   | "templates"
   | "card"
@@ -25,11 +24,9 @@ export type IconName =
   | "corners"
   | "printer"
   | "billing"
-  | "tag"
-  | "chat"
   | "shield"
   | "settings"
-  | "cart"
+  | "bag"
   | "bell"
   | "pencil"
   | "grip"
@@ -79,7 +76,7 @@ export interface NavItem {
 
 /**
  * What an event was bought as. Per event, and it only ever goes up:
- * free → standard → custom (project spec). Also the key into the `Packages`
+ * free → standard → signature (project spec). Also the key into the `Packages`
  * message namespace, which holds each package's name.
  */
 export type PackageId = z.infer<typeof packageSchema>;

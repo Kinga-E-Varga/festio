@@ -146,7 +146,7 @@ export interface InvitationTemplate {
   name: string;
   /**
    * The lowest package that can use this template. Simple templates are
-   * `free` or `standard`; modular ones are `custom`. Custom unlocks them all.
+   * `free` or `standard`; modular ones are `signature`. Signature unlocks them all.
    */
   package: PackageId;
   /** Event kinds this design suits — a recommendation, not a restriction. */

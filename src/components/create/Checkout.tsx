@@ -92,7 +92,6 @@ export function Checkout(props: CheckoutProps) {
 /** The order itself: the events, the total and the way to pay. */
 function Order({
   emailVerified,
-  templates,
   pictures,
   entries,
   total,
@@ -162,14 +161,7 @@ function Order({
             key={draft.id}
             draft={draft}
             pack={pack}
-            look={
-              draft.templateId && templates[draft.templateId]
-                ? {
-                    picture: pictures[draft.templateId],
-                    kind: templates[draft.templateId].type,
-                  }
-                : undefined
-            }
+            picture={draft.templateId ? pictures[draft.templateId] : undefined}
             note={
               pack === "free" && !draft.eventId ? (
                 <p role="status" className={`w-full ${ALERT}`}>

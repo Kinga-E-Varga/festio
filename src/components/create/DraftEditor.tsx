@@ -31,7 +31,7 @@ type DraftEditorProps = {
       template: InvitationTemplate;
       /** Each language's guest namespaces: the reply panel speaks the draft's. */
       guestCatalogs: Record<Language, AbstractIntlMessages>;
-      /** Every Card template's sample words by id, then language. */
+      /** Every simple template's sample words by id, then language. */
       samples: Record<
         string,
         Partial<Record<Language, Record<string, string>>>
@@ -77,7 +77,7 @@ export function DraftEditor(props: DraftEditorProps) {
   const own = ownCard(draft, props.kind);
   /* The template that work was made on, when it isn't this one. */
   const from = own && own.templateId !== templateId ? own.templateId : null;
-  /* The Design tab's Type and templates: picking one of the other type (or another Card) opens its editor. */
+  /* The Design tab's Type and templates: picking one of the other type (or another simple one) opens its editor. */
   const choice = {
     templates: props.templates,
     pictures: props.pictures,
@@ -139,7 +139,7 @@ export function DraftEditor(props: DraftEditorProps) {
     }
   } else if (template) {
     initial = initialState(template, library, language);
-    /* A Card's words don't fit a Website; its envelope switch does. */
+    /* A simple invitation's words don't fit a modular one; its envelope switch does. */
     if (card) initial = { ...initial, envelope: card.envelope };
   }
   if (!initial) return <EditorSkeleton />;
@@ -168,7 +168,7 @@ export function DraftEditor(props: DraftEditorProps) {
 }
 
 /**
- * A simple card as the editor starts from it. Made on another Card
+ * A simple card as the editor starts from it. Made on another simple template
  * (`samples` are that template's), only the words its host changed go on;
  * matching fields carry them, the rest are this template's samples.
  */

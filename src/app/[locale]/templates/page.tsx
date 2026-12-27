@@ -45,10 +45,7 @@ export default async function GalleryPage() {
 
   return (
     <>
-      <LandingHeader
-        bar={summary?.bar ?? null}
-        notices={summary?.notices ?? []}
-      />
+      <LandingHeader bar={summary?.bar ?? null} />
       <main className={`flex-1 py-10 ${PAGE_GUTTER}`}>
         <div className="flex w-full flex-col gap-6">
           <div className="flex flex-col items-center gap-2 text-center">

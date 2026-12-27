@@ -53,13 +53,17 @@ export const BADGE =
 /** The preview's own area in the picture, the card's full size. */
 export const PREVIEW_BOX = "block h-(--card-h)";
 
+/** The template's colours, side by side in one rounded bar (`SWATCH_OVER`, `SWATCH_UNDER`). */
+const SWATCH_BAR = "block h-4 rounded-ui bg-(image:--swatches)";
+
 /**
- * The template's colours, side by side filling the bar. Where there is a
- * mouse, over the preview's foot, slid up on hover; on a touch screen, which
- * has no hover, always there, under the preview, so it covers none of it.
+ * Where there is a mouse: over the preview's foot, clear of its edges as the
+ * price badge is of its corner (with its shadow), slid up from below on hover.
  */
-export const SWATCH_STRIP =
-  "z-10 block h-6 bg-(image:--swatches) transition-[translate] duration-300 ease-out [@media(hover:hover)]:absolute [@media(hover:hover)]:inset-x-0 [@media(hover:hover)]:bottom-0 [@media(hover:hover)]:translate-y-full group-hover:translate-y-0 group-focus-visible:translate-y-0";
+export const SWATCH_OVER = `${SWATCH_BAR} absolute inset-x-2.5 bottom-2.5 z-10 translate-y-[calc(100%+10px)] shadow-menu transition-[translate] duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0 [@media(hover:none)]:hidden`;
+
+/** On a touch screen, which has no hover: always there, under the picture, outside its frame, in from its sides as `SWATCH_OVER` is; on the page's ground, the colour swatches' faint border (`SWATCH`), the colours under it to the edge. */
+export const SWATCH_UNDER = `${SWATCH_BAR} mx-2.5 border border-neutral-950/15 bg-origin-border [@media(hover:hover)]:hidden`;
 
 /** A filter control at rest: the dropdowns' buttons, the Filters button, a chip not picked. */
 export const FILTER_OFF =

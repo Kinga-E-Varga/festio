@@ -42,7 +42,7 @@ export const versionSchema = z.number().int().nonnegative();
 
 export const languageSchema = z.enum(LANGUAGES);
 
-export const packageSchema = z.enum(["free", "standard", "custom"]);
+export const packageSchema = z.enum(["free", "standard", "signature"]);
 
 export const rsvpStatusSchema = z.enum(["going", "not_going"]);
 

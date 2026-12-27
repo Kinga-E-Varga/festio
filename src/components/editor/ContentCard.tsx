@@ -9,7 +9,7 @@ import { SectionBar } from "./SectionBar";
 import { BOX_MARK, SECTION_CARD, SECTION_REVEAL } from "./styles";
 
 /**
- * One card of a Content tab, Card or Website: its number and name on a
+ * One card of a Content tab, simple or modular: its number and name on a
  * bar, its fields rolling out under it. Kept mounted only while open or
  * rolling back: a card's fields are many.
  */

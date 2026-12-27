@@ -5,7 +5,17 @@ import { TAG } from "@/components/dashboard/styles";
 import { PACKAGES } from "@/lib/packages";
 import type { PackageId } from "@/types/dashboard";
 
-/** A package's name in its tag ("Custom package"). */
+/** A package as a choice: its name and price ("Standard · 100 RON"), Free its name alone. The gallery's Package filter and the editor's Type. */
+export function usePackageLabel(): (pack: PackageId) => string {
+  const t = useTranslations("Packages");
+  return (pack) => {
+    const { price } = PACKAGES[pack];
+    const name = t(`${pack}.name`);
+    return price ? `${name} · ${t("price", { amount: price })}` : name;
+  };
+}
+
+/** A package's name in its tag ("Signature package"). */
 export function PackageTag({ pack }: { pack: PackageId }) {
   const t = useTranslations("Packages");
   return (

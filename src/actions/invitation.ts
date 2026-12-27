@@ -28,7 +28,7 @@ const saveSchema = z.object({
   questions: questionsInputSchema.optional(),
   /** The invitation's language, as the editor has it: saved onto the event. */
   language: languageSchema.optional(),
-  /** Another template the host moved the invitation to, Card or Website. */
+  /** Another template the host moved the invitation to, simple or modular. */
   templateId: z.string().min(1).optional(),
   /** The other type's card as the host left it, unsaved: kept with this one. */
   kept: keptSchema.optional(),

@@ -1,14 +1,17 @@
 import { BUTTON } from "@/components/dashboard/styles";
-import { BAR_ICON_BUTTON, BAR_LINK } from "@/components/dashboard/styles";
-
-/** Use this template, in the dark top bar: the gold of the logo and the account circle. */
-export const BAR_BUTTON = `${BUTTON} border-secondary-400 bg-secondary-400 text-neutral-950 hover:border-secondary-300 hover:bg-secondary-300`;
+import { BAR_ICON_BUTTON } from "@/components/dashboard/styles";
 
 /**
- * The template page's back: the bar's gold arrow in its circle, and from
- * `lg` up the word Back beside it, the pair one rounded link.
+ * Use this template, in the dark top bar: the gold of the logo and the account
+ * circle, fully rounded like the bar's Back (`!` beats `BUTTON`'s `rounded-ui`).
  */
-export const BACK_LINK = `${BAR_LINK} gap-1.5 rounded-full font-medium text-secondary-400 hover:bg-primary-800 max-lg:w-8 max-lg:justify-center max-lg:px-0 lg:pr-3.5 lg:pl-1.5`;
+export const BAR_BUTTON = `${BUTTON} rounded-full! border-secondary-400 bg-secondary-400 text-neutral-950 hover:border-neutral-125 hover:bg-neutral-125`;
+
+/**
+ * The template page's back: the bar's gold arrow and the word Back, at every
+ * width, in the header links' capitals (`bar-caps`), one rounded link.
+ */
+export const BACK_LINK = `inline-flex h-8 items-center gap-1.5 rounded-full bar-caps text-secondary-400 transition-colors hover:text-neutral-125 pr-3.5 pl-1.5`;
 
 /**
  * The template's name, alone in the middle of the bar. From `md` up, and
@@ -16,15 +19,15 @@ export const BACK_LINK = `${BAR_LINK} gap-1.5 rounded-full font-medium text-seco
  * this template on the right.
  */
 export const TEMPLATE_NAME =
-  "absolute top-1/2 left-1/2 -translate-1/2 truncate row-face font-medium whitespace-nowrap text-secondary-100 max-md:hidden md:max-w-44 lg:max-w-96";
+  "absolute top-1/2 left-1/2 -translate-1/2 truncate logo-face whitespace-nowrap text-secondary-400 max-md:hidden md:max-w-72 lg:max-w-[28rem]";
 
 /**
  * The phone / desktop switch, beside Use this template: two icons like
  * every icon of the bar (`BAR_ICON_BUTTON`, the back arrow's), the shown
- * one on its circle (`aria-pressed`).
+ * one in cream (`aria-pressed`), the bar's hover colour.
  */
 export const VIEW_SWITCH = "flex gap-1";
-export const VIEW_OPTION = `${BAR_ICON_BUTTON} cursor-pointer aria-pressed:bg-primary-800`;
+export const VIEW_OPTION = `${BAR_ICON_BUTTON} cursor-pointer aria-pressed:text-neutral-125`;
 
 /**
  * The invitation's frame under the bar: the whole space, or, from `sm` up

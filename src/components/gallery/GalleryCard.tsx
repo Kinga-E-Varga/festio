@@ -3,7 +3,14 @@ import { useTranslations } from "next-intl";
 import type { GalleryEntry } from "@/lib/gallery";
 import { PACKAGES } from "@/lib/packages";
 import { CardLink } from "./CardLink";
-import { BADGE, FRAMED, PICTURE, PREVIEW_BOX, SWATCH_STRIP } from "./styles";
+import {
+  BADGE,
+  FRAMED,
+  PICTURE,
+  PREVIEW_BOX,
+  SWATCH_OVER,
+  SWATCH_UNDER,
+} from "./styles";
 import { WhenVisible } from "./WhenVisible";
 
 /**
@@ -19,8 +26,10 @@ export function GalleryCard({
   /** The invitation, drawn at the card's size (`ModularCover`, `SimpleCard`). */
   preview: ReactNode;
 }) {
-  const t = useTranslations("Gallery");
   const tPackages = useTranslations("Packages");
+  const swatches = {
+    "--swatches": swatchBands(entry.swatches),
+  } as CSSProperties;
 
   return (
     <CardLink id={entry.id} className="group flex flex-col gap-2.5">
@@ -40,15 +49,15 @@ export function GalleryCard({
         <span className={BADGE}>
           {tPackages("price", { amount: PACKAGES[entry.package].price })}
         </span>
-        <span
-          aria-hidden="true"
-          style={{ "--swatches": swatchBands(entry.swatches) } as CSSProperties}
-          className={SWATCH_STRIP}
-        />
+        <span aria-hidden="true" style={swatches} className={SWATCH_OVER} />
       </span>
+      <span aria-hidden="true" style={swatches} className={SWATCH_UNDER} />
       <span className="row-face text-neutral-900 group-hover:text-accent-800">
         {entry.name}
-        <span className="muted-text"> · {t(`types.${entry.type}`)}</span>
+        <span className="muted-text">
+          {" "}
+          · {tPackages(`${entry.package}.name`)}
+        </span>
       </span>
     </CardLink>
   );

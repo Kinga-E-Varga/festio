@@ -1,6 +1,6 @@
 /** The Festio lockup as a mask, so the caller picks its colour (`bg-*`) and height. */
 export const LOCKUP =
-  "block aspect-[148/32] mask-[url(/festio-lockup.svg)] mask-contain mask-center mask-no-repeat";
+  "block aspect-[161.243/34.001] mask-[url(/festio-lockup.svg)] mask-contain mask-center mask-no-repeat";
 
 /**
  * The borderless tones: a fill a step deeper than the bordered ones' instead of
@@ -249,13 +249,18 @@ export const CART_LIST = "flex flex-col divide-y divide-neutral-200";
 export const BAR_LINK =
   "inline-flex h-8 items-center px-3 row-face transition-colors";
 
-/** The dark bar across the top: the landing page's (and the gallery's, Create's) and the template page's. Position is the caller's. */
+/**
+ * The dark bar across the top: the landing page's (and the gallery's,
+ * Create's) and the template page's. Position and ground are the caller's:
+ * `primary-900`, the home page's clear until its logo lands in it (`.home-bar`). Its words
+ * and icons in the gold, cream on hover.
+ */
 export const TOP_BAR =
-  "relative flex h-topbar shrink-0 items-center gap-3.5 bg-primary-900 px-4 font-sans text-secondary-100 sm:px-6";
+  "relative flex h-topbar shrink-0 items-center gap-3.5 px-4 font-sans text-secondary-400 sm:px-6";
 
 /** The 32px circle every icon of the bar sits in. */
 export const BAR_CIRCLE =
   "grid size-8 place-items-center rounded-full transition-colors";
 
-/** An icon of the bar in its circle, in the gold of the logo. */
-export const BAR_ICON_BUTTON = `relative ${BAR_CIRCLE} text-secondary-400 hover:bg-primary-800 aria-expanded:bg-primary-800`;
+/** An icon of the bar in its circle, in the gold; the pages' ground (`neutral-125`) on hover and while open. */
+export const BAR_ICON_BUTTON = `relative ${BAR_CIRCLE} text-secondary-400 hover:text-neutral-125 aria-expanded:text-neutral-125`;

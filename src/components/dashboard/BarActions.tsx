@@ -10,14 +10,21 @@ import type {
 } from "@/components/dashboard/useSidePanel";
 import type { IconName } from "@/types/dashboard";
 
-/** The count bubbles' look, in gold: on the strip's icons and in the phone's More menu. */
-export const COUNT =
-  "grid h-4 min-w-4 place-items-center rounded-full bg-warning-400 px-1 text-[10px] leading-none font-semibold text-neutral-950";
+/** The count bubbles' look, in gold, without their size. */
+const COUNT_FACE =
+  "grid place-items-center rounded-full bg-warning-400 text-[10px] leading-none font-semibold text-neutral-950";
+
+/** A count bubble in the phone's More menu, at the end of its row. */
+export const COUNT = `h-4 min-w-4 px-1 ${COUNT_FACE}`;
 /**
- * On an icon: out at the corner, clear of the glyph; while its view is open,
- * in the open icon's gold, so the two read as one.
+ * On an icon: out at the circle's corner, 2px past it, about 2px clear of the glyph
+ * (`COUNTED_ICON`); while its view is open, in the open icon's gold, so the
+ * two read as one.
  */
-const BADGE = `absolute -top-0.5 -right-0.5 ${COUNT} transition-colors group-aria-expanded:bg-secondary-400`;
+const BADGE = `absolute -top-0.5 -right-0.5 h-3.5 min-w-3.5 px-[3px] ${COUNT_FACE} transition-colors group-aria-expanded:bg-secondary-400`;
+
+/** The counted views' icons: 20px, a step under the strip's 22, so the bubble clears them. */
+const COUNTED_ICON = { ...STRIP_ICON, className: "size-5" };
 
 /** What the strip and the phone's top bar show of the host: initials and two counts. */
 export interface BarData {
@@ -39,7 +46,7 @@ interface BarView {
 export function countedViews(bar: BarData): BarView[] {
   return [
     /* The cart holds unsaved invitations, kept on the device: its count is read there (`CartCount`). */
-    { view: "cart", icon: "cart" },
+    { view: "cart", icon: "bag" },
     {
       view: "alerts",
       icon: "bell",
@@ -70,7 +77,7 @@ export function AccountButton({
       aria-controls={SIDE_PANEL_ID}
       aria-expanded={panel.open && panel.view === "account"}
       aria-label={t("account")}
-      className="grid size-btn place-items-center rounded-full bg-primary-800 pl-[0.06em] text-xs leading-none font-semibold tracking-[0.06em] text-neutral-100 transition-colors hover:bg-primary-900 aria-expanded:bg-secondary-400 aria-expanded:text-neutral-950"
+      className="grid size-btn place-items-center rounded-full bg-primary-800 pl-[0.06em] text-xs leading-none font-semibold tracking-[0.06em] text-neutral-125 transition-colors hover:bg-primary-900 aria-expanded:bg-secondary-400 aria-expanded:text-neutral-950"
     >
       {initials}
     </button>
@@ -114,7 +121,7 @@ export function BarActions({ panel, bar }: { panel: SidePanel; bar: BarData }) {
             data-tip={t(each.view)}
             className={`group icon-tip ${BAR_ICON}`}
           >
-            <Icon name={each.icon} {...STRIP_ICON} />
+            <Icon name={each.icon} {...COUNTED_ICON} />
             {/* None at 0: a bubble only when there is something new. */}
             {each.view === "cart" ? <CartCount className={BADGE} /> : null}
             {each.count?.value ? (

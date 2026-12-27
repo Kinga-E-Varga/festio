@@ -30,6 +30,7 @@ import { withAnswered } from "@/lib/questions";
 import { resolveQuestions } from "@/lib/suggested";
 import type { InvitationSaving } from "@/types/dashboard";
 import type { DraftEditing, TypeChoice } from "@/types/draft";
+import { useLeaveWarning } from "@/lib/leave-warning";
 import { TypePicker, useTemplateLeave } from "@/components/editor/TypePicker";
 import { type CarriedCard, useCarried } from "@/components/editor/carry";
 import { ownValues } from "@/lib/draft";
@@ -101,7 +102,7 @@ export function HostInvitationEditor({
   const tCreate = useTranslations("Create");
   const hostLocale = useLocale();
   const hostMessages = useMessages();
-  /* A switch of type brings this Card's unsaved work back, and the language and questions as they were. */
+  /* A switch of type brings this simple invitation's unsaved work back, and the language and questions as they were. */
   const { carry, mine, otherUnsaved, onSaved } = useCarried(
     saving?.eventId,
     switched,
@@ -169,16 +170,18 @@ export function HostInvitationEditor({
   const dirty =
     /* Opened on another template than the event's: the move is a change to save. */
     (saving !== undefined && template.id !== saving.templateId) ||
-    /* A Website a switch left unsaved: saved with this one. */
+    /* A modular invitation a switch left unsaved: saved with this one. */
     otherUnsaved ||
     language !== savedLanguage ||
     envelope !== savedEnvelope ||
     opening !== savedOpening ||
     JSON.stringify(questions) !== JSON.stringify(savedQuestions) ||
     Object.keys(values).some((id) => values[id] !== saved[id]);
+  /* On a draft the changes are already kept: leaving loses nothing. */
+  useLeaveWarning(dirty && !draft, t("leaveUnsaved"));
   /* A simple card has no photos of its own. */
   const card = { kind: "simple" as const, values, envelope, opening };
-  /* Another template picked in the Design tab: its editor, this Card's work kept for Save when the host changed it. */
+  /* Another template picked in the Design tab: its editor, this simple invitation's work kept for Save when the host changed it. */
   const leaveTo = useTemplateLeave(typeChoice, saving, () => ({
     kind: "simple",
     language,
@@ -366,8 +369,8 @@ export function HostInvitationEditor({
 }
 
 /**
- * Where a Card starts after a switch: its own unsaved words on the same
- * template; on another Card, the words its host changed, over this one's
+ * Where a simple invitation starts after a switch: its own unsaved words on the same
+ * template; on another simple template, the words its host changed, over this one's
  * start; else the start as given.
  */
 function carriedValues(

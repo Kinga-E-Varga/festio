@@ -74,7 +74,7 @@ test("a type opened again starts from its own work, else the kept one", () => {
   expect(ownCard(draft({ kept: undefined }), "modular")).toBeNull();
 });
 
-test("the kept Website's photos stay; others go", () => {
+test("the kept modular invitation's photos stay; others go", () => {
   const photos = { k1: new Blob(["a"]), k2: new Blob(["b"]) };
   const kept = { modular: { templateId: "olive-garden", card: SITE } };
   expect(Object.keys(keptPhotos(photos, kept))).toEqual(["k1"]);

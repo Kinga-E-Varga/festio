@@ -24,8 +24,8 @@ const PICTURE_WIDTH = 80;
 
 /**
  * One event in the cart, as the header's cart and Checkout list it: its
- * name, date and package (Checkout's `look`: its picture first, Card or
- * Website invitation, the package as text, Change back to Create under it; in
+ * name, date and package (on Checkout its `picture` first, the package
+ * as text, Change back to Create under it; in
  * the header's cart the words themselves open it), and Remove at the row's
  * foot, at the left,
  * and its price at the right.
@@ -33,14 +33,14 @@ const PICTURE_WIDTH = 80;
 export function CartRow({
   draft,
   pack,
-  look,
+  picture,
   note,
   onRemove,
 }: {
   draft: Draft;
   pack: PackageId;
-  /** Checkout's fuller row, as Create's In your cart: the picture, Card or Website invitation, the package as text. */
-  look?: { picture: ReactNode; kind: "simple" | "modular" };
+  /** Checkout's fuller row, as Create's In your cart: the picture, the package as text. */
+  picture?: ReactNode;
   /** Under the row: Checkout's word on the event that uses the free one. */
   note?: ReactNode;
   onRemove: () => void;
@@ -53,13 +53,11 @@ export function CartRow({
   return (
     <li className="flex flex-col items-start gap-2 py-3 first:pt-0 last:pb-0">
       <div className="flex w-full items-start gap-3">
-        {look ? (
-          <TemplatePicture width={PICTURE_WIDTH}>
-            {look.picture}
-          </TemplatePicture>
+        {picture ? (
+          <TemplatePicture width={PICTURE_WIDTH}>{picture}</TemplatePicture>
         ) : null}
         <Details
-          href={look ? undefined : flowFor(draft.id)}
+          href={picture ? undefined : flowFor(draft.id)}
           className="flex min-w-0 flex-1 flex-col items-start gap-1"
         >
           {/* One line, cut with "…"; the full name on hover. */}
@@ -70,11 +68,8 @@ export function CartRow({
             {draft.details.title}
           </span>
           <span className="muted-text">{formatDay(draft.date, language)}</span>
-          {look ? (
+          {picture ? (
             <>
-              <span className="muted-text">
-                {tCreate("invitationKind", { kind: look.kind })}
-              </span>
               <span className="muted-text">
                 {tPackages("tag", { name: tPackages(`${pack}.name`) })}
               </span>

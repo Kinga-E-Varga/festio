@@ -15,17 +15,18 @@ import {
   OptionTip,
   RollOut,
 } from "@/components/modular/design/RollOut";
-import { PACKAGES } from "@/lib/packages";
+import { usePackageLabel } from "@/components/create/PackagePrice";
+import { PACKAGE_IDS } from "@/lib/packages";
+import type { PackageId } from "@/types/dashboard";
 import type { CreateTemplate, TypeChoice } from "@/types/draft";
 import { MoreTemplates } from "./MoreTemplates";
 import { PickCard } from "./PickCard";
 
 type Kind = CreateTemplate["type"];
 
-/** The types in the order they are offered: cheapest first. */
-const KINDS: readonly Kind[] = ["simple", "modular"];
+/** The packages in the order they are offered: cheapest first. */
 
-/** Each template's picture, as the Website picker draws its covers, this wide. */
+/** Each template's picture, as the modular picker draws its covers, this wide. */
 const PICTURE_WIDTH = 100;
 const PICTURE_HEIGHT = Math.round(PICTURE_WIDTH * PREVIEW_SHAPE);
 const CARD_SIZE = {
@@ -34,12 +35,14 @@ const CARD_SIZE = {
 } as CSSProperties;
 
 /**
- * The Design tab's top on an event being made: its Type (Card or Website,
- * each with its price), then the templates of the type shown, as pictures,
- * the current one marked, and the gallery for the rest. Picking a type only
- * shows its templates; picking a template moves to it. On a made event the
- * same, without prices, with only what its package covers, and `upgrade`
- * under the Type when the Website isn't.
+ * The Design tab's top on an event being made: its Type, the package a
+ * template needs (Free, Standard or Signature, each with its price), then
+ * that package's templates as pictures, the current one marked, and the
+ * gallery for the rest. Picking a package only shows its templates; picking
+ * a template moves to it (to the other editor when it is built the other
+ * way, `simple` or `modular`). On a made event the same, without prices,
+ * with only what its package covers, and `upgrade` rolled out under its
+ * choices: the packages above it (`PackageUpgrades`).
  */
 export function TypePicker({
   choice,
@@ -54,32 +57,33 @@ export function TypePicker({
   onPick: (id: string, kind: Kind) => void;
 }) {
   const t = useTranslations("DesignTab");
-  const tGallery = useTranslations("Gallery");
   const tPackages = useTranslations("Packages");
+  const withPrice = usePackageLabel();
   const all = Object.values(choice.templates);
-  const own = choice.templates[current]?.type ?? "simple";
-  const [shown, setShown] = useState<Kind>(own);
-  const list = all.filter(({ type }) => type === shown);
+  const made = choice.owned !== undefined;
+  /*
+   * A made event that is paid for (`owned` past Free) costs the
+   * same on a Free template as on a Standard one: they are one choice there,
+   * Standard. A draft keeps Free apart for its price, a Free event for what
+   * it may use.
+   */
+  const paid = made && choice.owned !== "free";
+  const tierOf = (template: CreateTemplate): PackageId =>
+    paid && template.package === "free" ? "standard" : template.package;
+  const own = choice.templates[current]
+    ? tierOf(choice.templates[current])
+    : "free";
+  const [shown, setShown] = useState<PackageId>(own);
+  const list = all.filter((template) => tierOf(template) === shown);
   const currentName = choice.templates[current]?.name ?? "";
 
-  /* A type's price: one package, or its cheapest to its dearest. */
-  function priceOf(kind: Kind): string {
-    const prices = all
-      .filter(({ type }) => type === kind)
-      .map((template) => PACKAGES[template.package].price);
-    const low = Math.min(...prices);
-    const high = Math.max(...prices);
-    const price = (amount: number) => tPackages("price", { amount });
-    return low === high ? price(low) : `${price(low)} – ${price(high)}`;
-  }
-
-  /* On a made event the package is paid: the types alone. */
-  const label = (kind: Kind) =>
-    choice.upgrade !== undefined
-      ? tGallery(`types.${kind}`)
-      : `${tGallery(`types.${kind}`)} · ${priceOf(kind)}`;
-  /* Only the types with a template the host may pick. */
-  const kinds = KINDS.filter((kind) => all.some(({ type }) => type === kind));
+  /* On a made event the package is paid: the names alone. */
+  const name = (tier: PackageId) => tPackages(`${tier}.name`);
+  const label = (tier: PackageId) => (made ? name(tier) : withPrice(tier));
+  /* Only the packages with a template the host may pick. */
+  const tiers = PACKAGE_IDS.filter((tier) =>
+    all.some((template) => tierOf(template) === tier),
+  );
 
   return (
     <>
@@ -94,12 +98,12 @@ export function TypePicker({
           label={t("type")}
           icon="layers"
           name={label(shown)}
-          options={kinds.map((kind) => ({ value: kind, label: label(kind) }))}
+          options={tiers.map((tier) => ({ value: tier, label: label(tier) }))}
           value={shown}
           onPick={setShown}
-          rolls={kinds.length > 1}
+          rolls={tiers.length > 1 || Boolean(choice.upgrade)}
+          after={choice.upgrade}
         />
-        {choice.upgrade}
       </div>
       <div
         role="group"
@@ -118,7 +122,7 @@ export function TypePicker({
             <span className="min-w-0">
               {shown === own
                 ? currentName
-                : t("pickTemplate", { type: tGallery(`types.${shown}`) })}
+                : t("pickTemplate", { type: name(shown) })}
             </span>
           }
           lazy
@@ -130,7 +134,8 @@ export function TypePicker({
                 aria-pressed={template.id === current}
                 aria-label={template.name}
                 onClick={() => {
-                  if (template.id !== current) onPick(template.id, shown);
+                  if (template.id !== current)
+                    onPick(template.id, template.type);
                 }}
                 style={CARD_SIZE}
                 className={OPTION_CARD}

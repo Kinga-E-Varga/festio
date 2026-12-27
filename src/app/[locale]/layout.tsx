@@ -31,7 +31,12 @@ export default async function LocaleRootLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
 
   return (
-    <html lang={locale} className={`${appFontClassName} h-full antialiased`}>
+    /* `data-scroll-behavior`: a new page opens at its top at once, though the home page's Learn more glides (`globals.css`). */
+    <html
+      lang={locale}
+      data-scroll-behavior="smooth"
+      className={`${appFontClassName} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col text-sm">
         <NextIntlClientProvider>
           <ReactGrab />

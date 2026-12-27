@@ -281,17 +281,17 @@
     "price": "{amount, plural, =0 {Free} other {# RON}}",
     "free": {
       "name": "Free",
-      "blurb": "A card invitation from the free templates, with your own reply questions. No seating chart."
+      "blurb": "A Free invitation, with your own reply questions. No seating chart."
     },
     "standard": {
       "name": "Standard",
-      "blurb": "Any card template, with your own reply questions and a seating chart.",
-      "upsell": "Opens every card template and adds a seating chart. You pay the difference, and nothing you have written is lost."
+      "blurb": "Any Free or Standard invitation, with your own reply questions and a seating chart.",
+      "upsell": "Opens every Standard invitation and adds a seating chart. You pay the difference, and nothing you have written is lost."
     },
-    "custom": {
-      "name": "Custom",
-      "blurb": "Every template, card or website: your own sections, palette, fonts and images. Seating chart included.",
-      "upsell": "Unlocks website templates with your own sections, palette and fonts. You pay the difference, and nothing you have written is lost."
+    "signature": {
+      "name": "Signature",
+      "blurb": "Every invitation, Signature ones too: your own sections, palette, fonts and images. Seating chart included.",
+      "upsell": "Opens Signature invitations, with your own sections, palette and fonts. Seating chart included. You pay the difference, and nothing you have written is lost."
     }
   },
   "Occasions": {
@@ -445,7 +445,7 @@
     "deleteEventButton": "Delete event",
     "deleteEventKeep": "Keep the event",
     "eventDeleted": "Event deleted",
-    "deleteEventBody": "Deletes everything of this event from Festio: the invitation and its photos, every reply, the guest list and the seating chart. Your account and your other events stay as they are. Kept: payment records, the link's name and your free event for the year counted as used. This can't be undone.",
+    "deleteEventBody": "Deletes everything of this event from Festio: the invitation and its photos, every reply, the guest list and the seating chart. Your account and your other events stay as they are. Kept: payment records, the link's name and this year's Free invitation counted as used. This can't be undone.",
     "liveDataTitle": "Delete guest data",
     "liveDataBody": "Guest data can be deleted once the event has happened, or any time while it is frozen.",
     "editNote": "Edit note",
@@ -518,7 +518,7 @@
     "moreTemplates": "More templates",
     "type": "Type",
     "pickTemplate": "Pick a template: {type}",
-    "upgradeFor": "Upgrade · {price}"
+    "upgradeTo": "Upgrade to {name}"
   },
   "ContentTab": {
     "open": "Edit {section}",
@@ -741,6 +741,7 @@
     "settings": "Account settings · Festio",
     "gallery": "Invitations · Festio",
     "pricing": "Pricing · Festio",
+    "features": "Features · Festio",
     "create": "Create your event · Festio",
     "checkout": "Checkout · Festio"
   },
@@ -940,7 +941,7 @@
     "tooMany": "Too many saves in a short time. Please try again in a few minutes.",
     "activeEvents": "Freeze your upcoming events first, or wait until they have passed.",
     "unfinished": "We couldn't finish deleting your account. It will finish on its own within a day, or sign in again to finish it now.",
-    "freeUsed": "You've already used this year's free event.",
+    "freeUsed": "You've already used this year's Free invitation.",
     "paymentsSoon": "Paid invitations are coming soon.",
     "datePast": "The event's date has to be after today."
   },
@@ -980,7 +981,7 @@
   },
   "Gallery": {
     "title": "Choose your invitation",
-    "intro": "Pick a design, then make it your own: your words, your questions, and on a website, much more.",
+    "intro": "Pick a design, then make it your own: your words, your questions, and with Signature, much more.",
     "filters": "Filters",
     "clear": "Clear filters",
     "all": "All",
@@ -988,14 +989,9 @@
     "show": "Show {count, plural, =0 {none} one {# invitation} other {# invitations}}",
     "filter": {
       "kind": "Event",
-      "type": "Type",
-      "price": "Price",
+      "package": "Package",
       "color": "Colour",
       "style": "Style"
-    },
-    "types": {
-      "simple": "Card",
-      "modular": "Website"
     },
     "colors": {
       "red": "Red",
@@ -1023,7 +1019,6 @@
     "noStorage": "Drafts can't be kept in this browser, so finish in one go or use another browser.",
     "useTemplate": "Use this template",
     "back": "Back",
-    "backToGallery": "Back to invitations",
     "phoneView": "Mobile",
     "desktopView": "Desktop",
     "draftSaveFailed": "Your changes couldn't be kept on this device. Try again.",
@@ -1050,9 +1045,9 @@
     "templateGone": "This invitation is no longer available.",
     "includes": {
       "templates": {
-        "free": "A free Card invitation",
-        "standard": "Any Card invitation",
-        "custom": "Any invitation, Card or Website"
+        "free": "A Free invitation",
+        "standard": "Any Free or Standard invitation",
+        "signature": "Any invitation, Signature ones too"
       },
       "design": "Customise the sections, palette, fonts and photos",
       "questions": "Your own reply questions and guest list",
@@ -1064,7 +1059,7 @@
     "linkHint": "Guests open your invitation at this address. Anyone with the link can find it, so for privacy choose Protected later.",
     "guestsCount": "{count, plural, one {# guest} other {# guests}}",
     "total": "Total:",
-    "freeNote": "This uses your free event for {year}. Your next free one comes on {date}.",
+    "freeNote": "This uses your Free invitation for {year}. Your next one comes on {date}.",
     "controller": "Festio only processes each event's data for you, under the <link>DPA in the Terms</link>. What your guests tell you is theirs: use it to run that event and nothing else, never sell it or pass it to anyone who is not helping you host, and keep any copy you download to yourself.",
     "deletedTitle": "Guest data is deleted after the event",
     "deletedBody": "Every reply, the guest list and the seating chart are deleted automatically, {days} days after the event. Then the invitation closes to guests: it stays in your account, view only, until you delete it.",
@@ -1079,18 +1074,141 @@
     "inCart": "Your event is in your cart.",
     "goToCheckout": "Go to checkout",
     "createAnother": "Create another event",
-    "standardInstead": "You already have a Free event in your cart, so this one will be Standard: {price}, seating chart included.",
-    "standardFreeUsed": "You've already used this year's free event, so this one will be Standard: {price}, seating chart included. Your next free one comes on {date}.",
+    "standardInstead": "You already have a Free invitation in your cart, so this one comes with the Standard package: {price}, seating chart included.",
+    "standardFreeUsed": "You've already used this year's Free invitation, so this one comes with the Standard package: {price}, seating chart included. Your next Free one comes on {date}.",
     "checkoutTitle": "Checkout",
     "checkoutEmpty": "Your cart is empty. Events wait here once their details are done.",
     "checkoutSignIn": "Sign in to check out. Your cart stays as it is.",
     "payTotal": "Pay {price}",
     "languageHint": "What your guests read: the invitation's wording and the reply form.",
     "cartTotal": "Cart total ({count, plural, one {# event} other {# events}})",
-    "invitationKind": "{kind, select, simple {Card invitation} other {Website invitation}}",
-    "freeInCart": "Taken by another event in your cart. A free invitation here will be Standard: {price}.",
-    "freeUsed": "Already used this year. A free invitation here will be Standard: {price}. Your next free one comes on {date}.",
+    "freeInCart": "Taken by another event in your cart. A Free invitation here comes with the Standard package: {price}.",
+    "freeUsed": "Already used this year. A Free invitation here comes with the Standard package: {price}. Your next Free one comes on {date}.",
     "datePassedPick": "This event's date has passed. Pick a new one.",
     "startTitle": "Before you start"
+  },
+  "Landing": {
+    "start": "Create event",
+    "more": "Learn more",
+    "about": {
+      "titleStart": "From first\u00a0idea",
+      "titleEnd": "to\u00a0final guest\u00a0list",
+      "choose": {
+        "name": "Choose an invitation",
+        "text": "Pick a design you fill with your own words or, with Signature, a whole page with sections for the schedule, where to stay, the dress code and more. Browse templates by occasion, from birthdays to weddings."
+      },
+      "customise": {
+        "name": "Make it yours",
+        "text": "Customise your invitation: choose its language, write your own words, pick a palette and fonts, add your photos, choose the sections you need, and more."
+      },
+      "form": {
+        "name": "Set up the reply form",
+        "text": "Ask your guests what you need to know: choose from suggested questions or write your own, decide which must be answered, set when replies close, and more."
+      },
+      "send": {
+        "name": "Send it, online and on paper",
+        "text": "Your invitation gets its own web page, like anna.festio.eu, open to anyone with the link or, if you prefer, behind a password. Send the link however you like. For a card in hand, download it ready to print, with the link and a QR code already on it."
+      },
+      "replies": {
+        "name": "Watch the replies arrive",
+        "text": "No more chasing replies across chats and notes: every answer lands in one guest list, already counted. At a glance you know who's coming, how many children, and who needs a vegetarian plate. Grandma would rather phone you? Add her reply yourself, to the same list."
+      },
+      "seat": {
+        "name": "Plan the seating",
+        "text": "No more sticky notes on a floor plan: seat your guests straight from your guest list, everyone who said yes already there. Move anyone with a drag, and see at a glance which seats are still free."
+      },
+      "print": {
+        "name": "Print the seating plan",
+        "text": "Print it the way you like: the whole plan on one big sheet, the names for each table, or a name card for every guest."
+      },
+      "printed": {
+        "title": "Find your seat",
+        "table": "Table {n}"
+      },
+      "previous": "Previous step",
+      "next": "Next step",
+      "show": "Show step {n}"
+    },
+    "templates": {
+      "titleStart": "An invitation",
+      "titleEnd": "for every celebration",
+      "region": "Templates",
+      "previous": "Previous template",
+      "next": "Next template",
+      "show": "Show {name}",
+      "all": "See all templates"
+    },
+    "packages": {
+      "titleStart": "Find",
+      "titleEnd": "your fit",
+      "currency": "RON",
+      "designs": {
+        "free": "Access to Free invitation designs",
+        "standard": "Access to Standard invitation designs",
+        "signature": "Access to every invitation design"
+      },
+      "wording": "Customise the wording",
+      "wordingSignature": "Customise the wording and design",
+      "questions": "Your own reply questions",
+      "guests": "Guest list and replies",
+      "printable": "A printable invitation",
+      "seating": "Table and seating organiser",
+      "seatingPrint": "Printable table plan and place cards",
+      "browse": {
+        "free": "Browse Free invitations",
+        "standard": "Browse Standard invitations",
+        "signature": "Browse Signature invitations"
+      },
+      "table": {
+        "caption": "The packages compared",
+        "designs": {
+          "free": "Free invitation designs",
+          "standard": "Standard invitation designs",
+          "signature": "Signature invitation designs"
+        },
+        "design": "Customise the design",
+        "included": "Included",
+        "missing": "Not included",
+        "browse": "Browse {name}"
+      },
+      "note": "Each price is per event, paid once, and <b>one Free invitation a year</b> is on us. Start small and <b>upgrade any time</b>: you pay only the difference."
+    },
+    "getStarted": {
+      "titleStart": "Shall we",
+      "titleEnd": "begin?"
+    },
+    "features": {
+      "title": "Features",
+      "invite": {
+        "name": "Invitations online and on paper",
+        "text": "Your invitation, online at a link of its own. And the same invitation, ready to print."
+      },
+      "questions": {
+        "name": "A reply form of your own",
+        "text": "Ask what the day needs to know: who eats what, how old the children are, or anything else. Guests answer with no account, for the whole family at once.",
+        "for": "For {name}"
+      },
+      "replies": {
+        "name": "Keep track of your guests",
+        "text": "Every reply lands in your guest list. Add the ones who rang you, fix any answer, see who hasn't replied yet. A summary counts it all for you as the replies come in."
+      },
+      "summary": {
+        "sentence": "<n>{coming}</n> coming, <n>{children}</n> of them children. <n>{meatless}</n> don't eat meat."
+      },
+      "seating": {
+        "name": "Seating plan",
+        "text": "Put everyone at a table, then print the plan and hand it over.",
+        "plan": "Seating plan"
+      },
+      "more": {
+        "name": "The small things",
+        "text": "What makes it easy for everyone, you and your guests.",
+        "hidden": "Hidden, public, or behind a password",
+        "deleted": "Guest data deleted after the event",
+        "matched": "Names matched to your guest list",
+        "freeze": "Freeze it, or move the date",
+        "languages": "English, Romanian and Hungarian"
+      }
+    }
   }
 }

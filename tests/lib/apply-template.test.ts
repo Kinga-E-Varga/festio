@@ -47,7 +47,7 @@ const T: SectionDefinition = {
 
 const BASE = {
   kind: "modular" as const,
-  package: "custom" as const,
+  package: "signature" as const,
   eventTypes: [],
   styles: ["minimal"] as const,
 };

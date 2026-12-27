@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { TOP_BAR } from "@/components/dashboard/styles";
 import { Link } from "@/i18n/navigation";
+import { useLeaveFestio } from "@/lib/history";
 import {
   BACK_LINK,
   PHONE_BUTTONS,
@@ -19,7 +20,7 @@ type View = keyof typeof PREVIEW_FRAME;
 
 interface TemplateScreenProps {
   name: string;
-  /** The gallery, with the filters the host came with. */
+  /** Where back goes when the page before isn't Festio's (a pasted link): the gallery, with the filters the host came with. */
   back: string;
   /** The invitation alone (`?frame`), drawn in the iframe. */
   frame: string;
@@ -42,6 +43,8 @@ export function TemplateScreen({
 }: TemplateScreenProps) {
   const t = useTranslations("Create");
   const [view, setView] = useState<View>("desktop");
+  /* Back to the page the host came from (home, the gallery, an editor). */
+  const leave = useLeaveFestio(back);
 
   return (
     <div className="flex h-dvh flex-col">
@@ -49,12 +52,14 @@ export function TemplateScreen({
         <div className={TOP_BAR}>
           <Link
             href={back}
-            aria-label={t("backToGallery")}
-            title={t("backToGallery")}
+            onClick={(event) => {
+              event.preventDefault();
+              leave();
+            }}
             className={BACK_LINK}
           >
             <Icon name="arrowLeft" className="size-5" strokeWidth={1.75} />
-            <span className="max-lg:hidden">{t("back")}</span>
+            <span>{t("back")}</span>
           </Link>
 
           {/* The name alone in the middle of the bar. */}

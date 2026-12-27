@@ -16,7 +16,7 @@ export interface CarriedCard {
   card: UnsavedCard;
   /** Its photos not saved yet, by the `blob:` URL its values hold. */
   photos: ReadonlyMap<string, Blob>;
-  /** A Card's words its host changed from the template's samples: what goes to another Card. */
+  /** A simple invitation's words its host changed from the template's samples: what goes to another simple template. */
   own?: Record<string, string>;
 }
 

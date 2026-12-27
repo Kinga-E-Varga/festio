@@ -107,7 +107,7 @@ export default async function TemplateEditPage({
   );
 }
 
-/** Every Card template's sample words in each language: a draft moving from one keeps only what its host changed. */
+/** Every simple template's sample words in each language: a draft moving from one keeps only what its host changed. */
 function cardSamples() {
   return Object.fromEntries(
     simpleTemplates().map(({ template }) => [

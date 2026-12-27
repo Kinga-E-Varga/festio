@@ -177,14 +177,33 @@ export function ActionRow({
     <div className={ROW}>
       <h3 className="muted-text">{title}</h3>
       <div className="min-w-0">
-        {value ? (
-          <b className="block font-medium text-neutral-950">{value}</b>
-        ) : null}
-        <p className={value ? "mt-0.5 hint-text" : "hint-text"}>{children}</p>
-        {action ? <div className="mt-3">{action}</div> : null}
+        <ActionBody value={value} action={action}>
+          {children}
+        </ActionBody>
         {below}
       </div>
     </div>
+  );
+}
+
+/** What an action row holds beside its title: its value, what it does, its button. Several under one title: the package's upgrades. */
+export function ActionBody({
+  value,
+  children,
+  action,
+}: {
+  value?: ReactNode;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <>
+      {value ? (
+        <b className="block font-medium text-neutral-950">{value}</b>
+      ) : null}
+      <p className={value ? "mt-0.5 hint-text" : "hint-text"}>{children}</p>
+      {action ? <div className="mt-3">{action}</div> : null}
+    </>
   );
 }
 

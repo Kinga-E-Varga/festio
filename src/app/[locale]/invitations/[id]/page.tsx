@@ -12,11 +12,11 @@ import {
 } from "@/components/invitation/KeepsakeView";
 import { getLocale } from "next-intl/server";
 import { templateFacts } from "@/components/create/template-facts";
-import { WebsiteUpgrade } from "@/components/editor/WebsiteUpgrade";
+import { PackageUpgrades } from "@/components/editor/PackageUpgrades";
 import { ownValues } from "@/lib/draft";
 import { cardValues, fallbackValues, invitationValues } from "@/lib/invitation";
 import type { Language } from "@/lib/language";
-import { packageCovers, WEBSITE_PACKAGE } from "@/lib/packages";
+import { packageCovers } from "@/lib/packages";
 import type { InvitationDoc } from "@/db/schemas/invitation";
 import type { InvitationTemplate } from "@/types/invitation";
 import type { ModularState, ModularTemplate } from "@/types/modular";
@@ -129,7 +129,7 @@ export default async function HostInvitationPage({
     package: event.package,
     templateId: saved.id,
   };
-  /* The Design tab's Type: the templates its package covers; a Card not covering a Website shows its upgrade. */
+  /* The Design tab's Type: the templates its package covers; a simple invitation whose package doesn't cover Signature shows the packages above it. */
   const facts = templateFacts(locale as Language);
   const typeChoice = {
     templates: Object.fromEntries(
@@ -138,11 +138,12 @@ export default async function HostInvitationPage({
       ),
     ),
     pictures: facts.pictures,
+    owned: event.package,
     upgrade:
       template.kind === "simple" &&
-      !packageCovers(event.package, WEBSITE_PACKAGE) &&
+      !packageCovers(event.package, "signature") &&
       !saving.frozen ? (
-        <WebsiteUpgrade saving={saving} />
+        <PackageUpgrades saving={saving} />
       ) : null,
   };
 
@@ -154,7 +155,7 @@ export default async function HostInvitationPage({
     let initial: ModularState;
     if (from?.template.kind === "modular") {
       initial = modularStart(from.template, from.card, library, language);
-      /* Moved to another Website: the host's own values go with it. */
+      /* Moved to another modular template: the host's own values go with it. */
       if (template.id !== from.template.id) {
         initial = applyTemplate(
           initial,
@@ -165,7 +166,7 @@ export default async function HostInvitationPage({
         );
       }
     } else {
-      /* A Website never made: its own samples; the envelope switch carries. */
+      /* A modular invitation never made: its own samples; the envelope switch carries. */
       initial = {
         ...initialState(template, library, language),
         envelope: stored?.envelope ?? true,
@@ -187,7 +188,7 @@ export default async function HostInvitationPage({
     );
   }
 
-  /* Moved from another Card: only the words its host changed go with it. A Card never made: this one's samples. */
+  /* Moved from another simple template: only the words its host changed go with it. A simple invitation never made: this one's samples. */
   const own =
     from?.card.kind === "simple" && from.template.kind === "simple"
       ? template.id === from.template.id
@@ -221,7 +222,7 @@ export default async function HostInvitationPage({
 
 /**
  * The card an editor of `kind` starts from, with its template: the saved
- * one when it is of that kind, else the other type a Custom event keeps
+ * one when it is of that kind, else the other type a Signature event keeps
  * (`kept`), else none.
  */
 type AnyTemplate = InvitationTemplate | ModularTemplate;

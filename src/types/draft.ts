@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { StoredQuestion } from "@/db/schemas/event";
 import type { UnsavedCard } from "@/components/invitation/useInvitationSave";
 import type { Language } from "@/lib/language";
+import type { TemplateType } from "@/lib/gallery";
 import type { EventKind, PackageId } from "@/types/dashboard";
 
 export type CreateStep = "invitation" | "details" | "checkout";
@@ -27,7 +28,7 @@ export interface Draft {
   /** Key to shrunk photo. */
   photos: Record<string, Blob>;
   /**
-   * The work on the other type (Card or Website), kept while the host tries
+   * The work on the other type (simple or modular), kept while the host tries
    * this one, so switching back loses nothing. Never sent: Checkout saves
    * `card` alone.
    */
@@ -80,14 +81,16 @@ export interface DraftFailure {
 export interface CreateTemplate {
   id: string;
   name: string;
-  /** Card (`simple`) or Website (`modular`). */
-  type: "simple" | "modular";
+  /** How it is built: a fixed design (`simple`) or sections (`modular`). */
+  type: TemplateType;
   package: PackageId;
   eventTypes: readonly EventKind[];
 }
 
 /** The Design tab's Type: the templates the host may pick (every one on a draft, those its package covers on a made event), and the way to one of the other type. */
 export interface TypeChoice {
+  /** A made event's own package; none on a draft. */
+  owned?: PackageId;
   templates: Record<string, CreateTemplate>;
   /** Each template's small picture, drawn on the server. */
   pictures: Record<string, ReactNode>;
@@ -96,6 +99,6 @@ export interface TypeChoice {
    * goes on there; absent on a made event, whose editor opens it unsaved.
    */
   onLeave?: (templateId: string) => void;
-  /** On a made event: no prices (its package is paid), and the Website's upgrade below the Type when it isn't covered. */
+  /** On a made event: no prices (its package is paid), and Signature's upgrade below the Type when it isn't covered. */
   upgrade?: ReactNode;
 }

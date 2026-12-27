@@ -16,7 +16,7 @@ export function LanguageSwitcher() {
 
   return (
     <LanguageDropdown
-      buttonClassName="flex cursor-pointer items-center gap-1.5 rounded-ui bg-primary-900 px-2.5 py-1 text-[11px] font-semibold tracking-[0.06em] text-neutral-100 transition-colors hover:bg-primary-800"
+      buttonClassName="flex cursor-pointer items-center gap-1.5 rounded-ui bg-primary-900 px-2.5 py-1 text-[11px] font-semibold tracking-[0.06em] text-neutral-125 transition-colors hover:bg-primary-800"
       menuClassName="right-0 w-48"
       face={(open, locale) => (
         <>

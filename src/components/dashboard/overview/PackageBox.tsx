@@ -3,7 +3,7 @@ import { BoxHead } from "@/components/dashboard/BoxHead";
 import { LINK_TEXT, PAGE_BOX } from "@/components/dashboard/styles";
 import { Link } from "@/i18n/navigation";
 import { eventPath, eventStatus } from "@/lib/event";
-import { nextPackage } from "@/lib/packages";
+import { higherPackages } from "@/lib/packages";
 import { usePackageLine } from "@/components/dashboard/usePackageLine";
 import type { DashboardEvent } from "@/types/dashboard";
 
@@ -17,9 +17,11 @@ export function PackageBox({ event }: { event: DashboardEvent }) {
   const tEvent = useTranslations("Event");
   const tPackages = useTranslations("Packages");
   const status = eventStatus(event);
-  const upgradable = status !== "past" && status !== "frozen";
   const packageLine = usePackageLine();
-  const next = upgradable ? nextPackage(event.package) : undefined;
+  const upgradable =
+    status !== "past" &&
+    status !== "frozen" &&
+    higherPackages(event.package).length > 0;
 
   return (
     <section className={`@container ${PAGE_BOX}`}>
@@ -27,7 +29,7 @@ export function PackageBox({ event }: { event: DashboardEvent }) {
       <div className="meta-text leading-[1.5]">
         <p>
           <span className="strong-text">{packageLine(event.package)}</span>
-          {next ? (
+          {upgradable ? (
             <>
               {" · "}
               <Link

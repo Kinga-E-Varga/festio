@@ -12,7 +12,7 @@ import {
 import { TemplatePicture } from "@/components/gallery/TemplatePicture";
 import { Icon } from "@/components/icons";
 import { Link } from "@/i18n/navigation";
-import { PACKAGES } from "@/lib/packages";
+import { PACKAGE_IDS, PACKAGES } from "@/lib/packages";
 import type { PackageId } from "@/types/dashboard";
 import type { CreateTemplate, Draft } from "@/types/draft";
 import { editorFor, galleryFor } from "./links";
@@ -38,16 +38,13 @@ function pictureWidth(lines: number): number {
   return Math.round((WORDS_HEIGHT + lines * LINE_HEIGHT) / PREVIEW_SHAPE);
 }
 
-/** The packages, cheapest first: step 2 shows each before a template is picked. */
-const PACKAGE_IDS: readonly PackageId[] = ["free", "standard", "custom"];
-
 /** What only some packages give: the templates, then the design, then the seating chart. */
 function useOwnLines(): (id: PackageId) => string[] {
   const t = useTranslations("Create.includes");
   return (id) =>
     [
       t(`templates.${id}`),
-      id === "custom" ? t("design") : null,
+      id === "signature" ? t("design") : null,
       PACKAGES[id].seating ? t("seating") : null,
     ].filter((line) => line !== null);
 }
@@ -135,19 +132,12 @@ export function TemplateSummary({
   pack: PackageId;
 }) {
   const t = useTranslations("Create");
-  const tGallery = useTranslations("Gallery");
   const includes = useIncludes(pack);
 
   return (
     <div className={SUMMARY_GRID}>
       <div className="flex min-w-0 flex-col gap-2 sm:col-start-2">
-        <p className="name-text">
-          {template.name}
-          <span className="font-normal muted-text">
-            {" "}
-            · {tGallery(`types.${template.type}`)}
-          </span>
-        </p>
+        <p className="name-text">{template.name}</p>
         <PackagePrice pack={pack} />
       </div>
       <div className="sm:col-start-1 sm:row-span-2 sm:row-start-1">

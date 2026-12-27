@@ -102,7 +102,7 @@ export function applyTemplate(
 }
 
 /**
- * A Website's words when its language changes: each value still the
+ * A modular invitation's words when its language changes: each value still the
  * template's sample (or `DEFAULTS`) in `from` takes it in `to`, a list
  * whole; the host's own values and the whole look stay.
  */

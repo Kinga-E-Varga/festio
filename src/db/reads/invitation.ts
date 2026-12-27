@@ -50,7 +50,7 @@ export const loadShownInvitation = cache(
     const kept = shownInvitations.get(key);
     if (kept !== undefined) return kept;
     const stored = await loadInvitation(event);
-    /* The other type a Custom event keeps is the host's editor's alone. */
+    /* The other type a Signature event keeps is the host's editor's alone. */
     const shown = stored && { ...stored, kept: undefined };
     shownInvitations.set(key, shown);
     return shown;

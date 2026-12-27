@@ -7,14 +7,14 @@ import type {
   SectionDefinition,
 } from "@/types/modular";
 
-/* A Card's fields: two phrases in every language, one plain sample. */
+/* A simple invitation's fields: two phrases in every language, one plain sample. */
 const FIELDS = [
   { id: "line", fallback: { en: "Join us", ro: "Vino", hu: "Gyere" } },
   { id: "note", fallback: { en: "Dress up", ro: "Elegant", hu: "Elegáns" } },
   { id: "names", fallback: "Ana & Bo" },
 ];
 
-test("a Card's untouched words take the new language", () => {
+test("a simple invitation's untouched words take the new language", () => {
   const values = {
     date: "2030-06-15",
     line: "Join us",
@@ -29,7 +29,7 @@ test("a Card's untouched words take the new language", () => {
   });
 });
 
-test("a Card's own words stay, an emptied one too", () => {
+test("a simple invitation's own words stay, an emptied one too", () => {
   const values = {
     date: "2030-06-15",
     line: "Our party",
@@ -39,7 +39,7 @@ test("a Card's own words stay, an emptied one too", () => {
   expect(switchCardLanguage(FIELDS, values, "en", "ro")).toEqual(values);
 });
 
-/* One Website section: a heading, a note and a list of places, with samples in two languages. */
+/* One modular section: a heading, a note and a list of places, with samples in two languages. */
 const LABEL = { en: "x", ro: "x", hu: "x" };
 const S: SectionDefinition = {
   id: "s",
@@ -63,7 +63,7 @@ const S: SectionDefinition = {
 };
 const TEMPLATE: ModularTemplate = {
   kind: "modular",
-  package: "custom",
+  package: "signature",
   eventTypes: [],
   styles: ["minimal"],
   id: "tpl",
@@ -87,7 +87,7 @@ const LIBRARY: ModularLibrary = {
   templates: [TEMPLATE],
 };
 
-test("a Website's untouched samples take the new language, a list whole", () => {
+test("a modular invitation's untouched samples take the new language, a list whole", () => {
   const state = initialState(TEMPLATE, LIBRARY, "en");
   const next = switchModularLanguage(state, TEMPLATE, LIBRARY, "en", "ro");
   expect(next.values.s).toEqual({
@@ -97,7 +97,7 @@ test("a Website's untouched samples take the new language, a list whole", () => 
   });
 });
 
-test("a Website's own words and look stay", () => {
+test("a modular invitation's own words and look stay", () => {
   const start = initialState(TEMPLATE, LIBRARY, "en");
   const state = {
     ...start,

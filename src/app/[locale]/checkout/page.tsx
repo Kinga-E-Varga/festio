@@ -32,10 +32,7 @@ export default async function CheckoutPage() {
 
   return (
     <>
-      <LandingHeader
-        bar={summary?.bar ?? null}
-        notices={summary?.notices ?? []}
-      />
+      <LandingHeader bar={summary?.bar ?? null} />
       <main className={`flex-1 py-10 ${PAGE_GUTTER}`}>
         <div className={`flex flex-col gap-6 ${CONTENT_WIDTH.form}`}>
           <h1 className="text-center page-title">{t("checkoutTitle")}</h1>

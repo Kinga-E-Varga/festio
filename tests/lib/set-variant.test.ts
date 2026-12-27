@@ -249,7 +249,7 @@ function startOn(variant: string): ModularState {
     kind: "modular",
     id: "t",
     name: "t",
-    package: "custom",
+    package: "signature",
     eventTypes: [],
     styles: ["minimal"],
     palette: "p",

@@ -30,12 +30,6 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   /* One person, drawn like one of the guests: signing in. */
-  user: (
-    <>
-      <circle cx="12" cy="8.25" r="3.75" />
-      <path d="M5.25 20a6.75 6.75 0 0 1 13.5 0" />
-    </>
-  ),
   seating: (
     <>
       <path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7z" />
@@ -116,19 +110,6 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M6.25 14.25h3.5" />
     </>
   ),
-  tag: (
-    <>
-      <path d="M3.75 12.6V4.75a1 1 0 0 1 1-1h7.85l7.65 7.65a1.5 1.5 0 0 1 0 2.1l-6.75 6.75a1.5 1.5 0 0 1-2.1 0z" />
-      <circle cx="8.25" cy="8.25" r="1.25" />
-    </>
-  ),
-  chat: (
-    <>
-      <path d="M3.75 6.25A2.25 2.25 0 0 1 6 4h12a2.25 2.25 0 0 1 2.25 2.25v8.5A2.25 2.25 0 0 1 18 17h-8l-4.25 3.5V17a2 2 0 0 1-2-2z" />
-      <path d="M8 9.25h8" />
-      <path d="M8 12.5h5" />
-    </>
-  ),
   shield: (
     <>
       <path d="M12 3.25 19 5.6v5.65c0 4.3-2.85 7.5-7 9.5-4.15-2-7-5.2-7-9.5V5.6z" />
@@ -141,11 +122,11 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M12 3.25v2.5M12 18.25v2.5M4.75 12h2.5M16.75 12h2.5M6.9 6.9l1.75 1.75M15.35 15.35l1.75 1.75M17.1 6.9l-1.75 1.75M8.65 15.35 6.9 17.1" />
     </>
   ),
-  cart: (
+  /* A shopping bag: the cart, everywhere. */
+  bag: (
     <>
-      <path d="M2.75 4h2.4l2.4 10.75h10.2l1.9-7.5H6.1" />
-      <circle cx="9.25" cy="19" r="1.5" />
-      <circle cx="17.5" cy="19" r="1.5" />
+      <path d="M5.25 8.25h13.5l-.9 12H6.15z" />
+      <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" />
     </>
   ),
   bell: (

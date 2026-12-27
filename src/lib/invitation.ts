@@ -164,7 +164,7 @@ export function invitationValues(
 }
 
 /**
- * A Card's words when its language changes: each one still the template's
+ * A simple invitation's words when its language changes: each one still the template's
  * sample in `from` takes its sample in `to`; the host's own words (an
  * emptied one too) and the date stay.
  */

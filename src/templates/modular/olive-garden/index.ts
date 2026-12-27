@@ -10,7 +10,7 @@ export const template: ModularTemplate = {
   kind: "modular",
   id: "olive-garden",
   name: "Olive Garden",
-  package: "custom",
+  package: "signature",
   eventTypes: ["wedding", "engagement"],
   styles: ["botanical", "rustic"],
   palette: "linen",

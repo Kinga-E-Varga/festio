@@ -6,7 +6,7 @@ Invitation + RSVP + event hub. One coherent product, not a bundle of tools.
 
 ## Stack
 
-Next.js/React, TypeScript, Tailwind. SSR pages with dynamic components. Firebase for hosting/auth; API routes + Cloud Functions for backend. Firestore, region `europe-west` (hard requirement). Fonts via `next/font/google` (self-hosted at build time, no runtime Google request).
+Next.js/React, TypeScript, Tailwind. SSR pages with dynamic components. Firebase App Hosting and Auth; API routes + Cloud Functions for backend. Firestore, region `europe-west` (hard requirement). Fonts via `next/font/google` (self-hosted at build time, no runtime Google request).
 
 Host-uploaded images go to **Firebase Storage** (same `europe-west` region); Firestore documents hold only the resulting path/URL, never image bytes. Uploaded images stay with the kept invitation once the event closes (see GDPR); ones it no longer shows go then, the rest with Delete event or the account. From the close they are served to the event's signed-in host alone.
 
@@ -14,21 +14,21 @@ For forms use React Hook Form.
 
 ## Packages
 
-Each event has one package. It only ever goes up (Free → Standard → Custom); paid events can never be downgraded; no partial refunds. An upgrade costs the difference between the two packages' prices (Free → Custom 200 RON, Standard → Custom 100 RON), wherever it is offered.
+Package names are tiers (Free, Standard, Signature), the same English words in every language, and they name the invitations too (see Public names below); Bespoke (later, not in the first release) is made-to-order design work quoted per job on top of a Signature event, not a fourth package (`context/features/pending/bespoke.md`). The ids are `free`, `standard`, `signature`. Each event has one package; each account gets one Free invitation a year (the code keeps `freeEventAt`; hosts read "Free invitation", never "free event"). It only ever goes up (Free → Standard → Signature); paid events can never be downgraded; no partial refunds. An upgrade costs the difference between the two packages' prices (Free → Signature 200 RON, Standard → Signature 100 RON), wherever it is offered.
 
-| Package  | Price   | Templates                        | Seating chart |
-| -------- | ------- | -------------------------------- | ------------- |
-| Free     | Free    | Free simple templates only       | No            |
-| Standard | 100 RON | All simple templates             | Yes           |
-| Custom   | 200 RON | All templates, simple or modular | Yes           |
+| Package   | Price   | Templates                        | Seating chart |
+| --------- | ------- | -------------------------------- | ------------- |
+| Free      | Free    | Free simple templates only       | No            |
+| Standard  | 100 RON | All simple templates             | Yes           |
+| Signature | 200 RON | All templates, simple or modular | Yes           |
 
 ## Invitation kinds
 
-**Public names:** guests and hosts see **Card** (simple) and **Website** (modular); RO Card / Site, HU Kártya / Weboldal. `simple` and `modular` stay in the code and these docs.
+**Public names (2026-12-21):** an invitation is named by its tier, the package it needs: a Free, Standard or Signature invitation; no separate kind names (no Card / Website, on the pages or in the code). `simple` and `modular` stay in the code and these docs: they say how a template is built, not what hosts see. Free and Standard invitations are simple templates (a fixed design, the host's words); Signature ones are modular (the host's own sections, their styles, palette, fonts, photos).
 
-**Simple:** fixed template, host edits text and the reply form. Free or Standard templates; Custom can use them too.
+**Simple:** fixed template, host edits text and the reply form. Free or Standard templates; Signature can use them too.
 
-**Modular:** host adds/removes/edits sections. Also gets template customization (palette, fonts, images). Custom only.
+**Modular:** host adds/removes/edits sections. Also gets template customization (palette, fonts, images). Signature only.
 
 - Base sections, always present: header, hero/cover, location, RSVP, footer. Date & time is on by default and can be switched off, as every cover shows the date.
 - **Every cover shows the event's words itself**: the names (or two plain lines), their second line and, as the style draws them, a small line, a highlight and a details line, all the Cover's own fields. There is no separate Title section.
@@ -39,7 +39,7 @@ Each event has one package. It only ever goes up (Free → Standard → Custom);
 
 ## Host flow
 
-Pick invitation → add event details → add reply questions → (modular) customize design → (modular) add optional sections → save, then sign in/up and pay → share → configure & download printable → track RSVPs → (paid) seating chart.
+Date and language → pick invitation → event details → edit invitation (reply questions; modular: design, optional sections) → checkout: sign in/up and pay → share → configure & download printable → track RSVPs → (paid) seating chart.
 
 ## RSVP
 
@@ -51,7 +51,7 @@ Pick invitation → add event details → add reply questions → (modular) cust
 - **The invitation's language** is set in the invitation editor only (its Language tab), saved with the invitation; the site's language to start with. Changing it swaps the template's untouched sample words and the suggested questions; the host's own words stay. The event's date is asked once, when a new event's editor first opens.
 - All non-core questions are attend-only conditionals (shown only when attending).
 - **No conditional question logic in v1** — explicit non-goal.
-- RSVP form auto-closes 24h before the event date.
+- The RSVP form closes at the start of the day before the event, or at the host's own close time.
 
 ### Answer storage rules (decided)
 
@@ -91,7 +91,7 @@ Full spec in `context/features/print.md`.
 
 ## Seating chart (paid)
 
-Standard and Custom only. Not built yet.
+Standard and Signature only. Not built yet.
 
 ## Security
 
@@ -118,7 +118,7 @@ Standard and Custom only. Not built yet.
 Structure is fixed by invitation type; design varies per template.
 
 1. **One file per template.** Adding a template = adding a single file. No registration step, no edits elsewhere. It then appears in the app automatically.
-2. **All dynamic data lives in that file:** identity and display name, the package it needs (simple templates: Free or Standard; modular: Custom), recommended event types, palette, fonts, background, recommended print size, the editable fields (labels, input types, defaults, limits), for modular templates the palette, font pair and sections they start from (the sections themselves live in the shared library), and the design itself.
+2. **All dynamic data lives in that file:** identity and display name, the package it needs (simple templates: Free or Standard; modular: Signature), recommended event types, palette, fonts, background, recommended print size, the editable fields (labels, input types, defaults, limits), for modular templates the palette, font pair and sections they start from (the sections themselves live in the shared library), and the design itself.
 3. **Single-place edits.** Changing a colour, font, default, or field must never mean editing the same value in two places.
 4. **Never break existing events.** A template edit must not destroy content hosts already entered. Changes that can't be applied safely must not be applied to events already using the template.
 
@@ -144,7 +144,7 @@ Conditional RSVP logic, PDF export, add-to-calendar / guest reminders, photo gal
 
 ## Unsettled — ask, don't assume
 
-- **Firestore schema and document shapes.** No canonical schema exists. Before adding collections, fields, or changing document shape, read the existing code and ask rather than assume. The answer-storage rules under RSVP are decided and hold regardless of final layout.
+- **Firestore schema and document shapes.** The Zod schemas in `src/db/schemas/` are the current shapes. Before adding collections, fields, or changing a shape, ask rather than assume. The answer-storage rules under RSVP are decided and hold regardless of final layout.
 - Which slots exist in the modular print layout and what content can fill each.
 - Which field input types templates need (text, long text, date, time, image, ...).
 - How a guest holding only a printed invitation reaches the online RSVP form (printed URL / QR / host shares separately).

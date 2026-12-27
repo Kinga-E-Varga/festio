@@ -13,7 +13,7 @@ import { Link } from "@/i18n/navigation";
 import { formatDay } from "@/lib/event";
 import type { Language } from "@/lib/language";
 import type { PackageId } from "@/types/dashboard";
-import type { CreateTemplate, Draft } from "@/types/draft";
+import type { Draft } from "@/types/draft";
 import { PACKAGES } from "@/lib/packages";
 import { CartTotal } from "./CartRow";
 import { STEP_ACTIONS, STEP_FORM } from "./styles";
@@ -23,7 +23,7 @@ const PICTURE_WIDTH = 64;
 
 /**
  * Step 4: the details are done, so the event is in the cart, as a shop says
- * so: the event (its picture, name and date, Card or Website and package, its
+ * so: the event (its picture, name and date, its package, its
  * price at the right, over the cart total's; the cart's rule: one Free event
  * a checkout), why it is Standard on a free
  * template (`notice`), the cart's count and total when more is in it, then
@@ -31,14 +31,12 @@ const PICTURE_WIDTH = 64;
  */
 export function InCartStep({
   draft,
-  template,
   picture,
   pack,
   notice,
   cart,
 }: {
   draft: Draft;
-  template: CreateTemplate;
   picture: ReactNode;
   pack: PackageId;
   notice: string | null;
@@ -69,9 +67,6 @@ export function InCartStep({
             {draft.details.title}
           </p>
           <p className="muted-text">{formatDay(draft.date, language)}</p>
-          <p className="muted-text">
-            {t("invitationKind", { kind: template.type })}
-          </p>
           <p className="muted-text">
             {tPackages("tag", { name: tPackages(`${pack}.name`) })}
           </p>

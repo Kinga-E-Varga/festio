@@ -26,7 +26,7 @@ const OLIVE: GalleryEntry = {
   id: "olive-garden",
   name: "Olive Garden",
   type: "modular",
-  package: "custom",
+  package: "signature",
   eventTypes: ["wedding"],
   styles: ["botanical", "rustic"],
   colors: ["green", "brown"],
@@ -41,15 +41,15 @@ const params = (query: string) => new URLSearchParams(query);
 
 describe("parseFilters", () => {
   test("reads the filters from the address", () => {
-    expect(parseFilters(params("kind=wedding&type=modular"))).toEqual({
+    expect(parseFilters(params("kind=wedding&package=signature"))).toEqual({
       kind: "wedding",
-      type: "modular",
+      package: "signature",
     });
   });
 
   test("drops values it doesn't know", () => {
     expect(
-      parseFilters(params("kind=graduation&price=cheap&color=green")),
+      parseFilters(params("kind=graduation&package=cheap&color=green")),
     ).toEqual({ color: "green" });
   });
 
@@ -88,10 +88,9 @@ describe("matchesFilters", () => {
     expect(matchesFilters(OLIVE, { kind: "birthday" })).toBe(false);
   });
 
-  test("type and price", () => {
-    expect(matchesFilters(OLIVE, { type: "simple" })).toBe(false);
-    expect(matchesFilters(OLIVE, { price: "custom" })).toBe(true);
-    expect(matchesFilters(OLIVE, { price: "free" })).toBe(false);
+  test("package", () => {
+    expect(matchesFilters(OLIVE, { package: "signature" })).toBe(true);
+    expect(matchesFilters(OLIVE, { package: "free" })).toBe(false);
   });
 
   test("colour and style", () => {
@@ -114,7 +113,7 @@ describe("matchesFilters", () => {
       color: "green",
     } as const;
     expect(matchesFilters(OLIVE, filters)).toBe(true);
-    expect(matchesFilters(OLIVE, { ...filters, type: "simple" })).toBe(false);
+    expect(matchesFilters(OLIVE, { ...filters, package: "free" })).toBe(false);
   });
 });
 

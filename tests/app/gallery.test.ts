@@ -27,12 +27,14 @@ const cardsIn = (body: string) =>
   IDS.filter((id) => body.includes(`href="/templates/${id}"`));
 
 test("a filter leaves only its cards", async () => {
-  const { body } = await page("/templates?type=simple");
+  const { body } = await page("/templates?package=free");
   expect(cardsIn(body)).toEqual(["wolf-dance"]);
 });
 
 test("a filter value it doesn't know is ignored: every card still shows", async () => {
-  const { status, body } = await page("/templates?kind=graduation&price=cheap");
+  const { status, body } = await page(
+    "/templates?kind=graduation&package=cheap",
+  );
   expect(status).toBe(200);
   expect(cardsIn(body)).toEqual(IDS);
 });

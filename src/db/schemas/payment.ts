@@ -9,7 +9,7 @@ export const paymentSchema = z.object({
   hostId: idSchema,
   eventId: idSchema,
   /** Upgrades pay the difference: one product per step. */
-  product: z.enum(["freeToStandard", "freeToCustom", "standardToCustom"]),
+  product: z.enum(["freeToStandard", "freeToSignature", "standardToSignature"]),
   /** In the currency's smallest unit (bani, cents). */
   amount: z.number().int().nonnegative(),
   /** ISO 4217, e.g. `RON`. */

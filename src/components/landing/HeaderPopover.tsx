@@ -6,7 +6,7 @@ import { MENU_SURFACE } from "@/components/dashboard/styles";
 
 /**
  * One of the landing bar's icons and what it opens: a box floating under
- * it, like the strip's language menu, holding what the dashboard's side
+ * it, the dashboard's light menu box, holding what the dashboard's side
  * panel shows for it under the same title. A press outside or Escape
  * closes it.
  */
@@ -33,7 +33,12 @@ export function HeaderPopover({
   useDismiss(open, rootRef, close);
 
   return (
-    /* Below `sm` the box hangs from the whole bar (`TOP_BAR`), not its icon: the icon sits too far in for 320px to fit. */
+    /*
+     * The box's top is `--spacing-menu-drop` under its icon, like the dashboard's menus. Below `sm` it is placed
+     * in the bar (`TOP_BAR`), under the 32px icons' row, its right edge the bar's side room, the last icon's edge:
+     * the cart's icon sits too far in for the box to fit 320px hanging from it. From `sm` it hangs from its own
+     * icon, right edges in line.
+     */
     <div ref={rootRef} className="sm:relative">
       <button
         type="button"
@@ -55,7 +60,7 @@ export function HeaderPopover({
         onClick={(event) => {
           if ((event.target as HTMLElement).closest("a")) close();
         }}
-        className={`absolute inset-x-4 top-full z-10 mt-2 text-neutral-800 sm:inset-x-auto sm:right-0 sm:w-80 ${MENU_SURFACE}`}
+        className={`absolute top-[calc(50%+1rem+var(--spacing-menu-drop))] right-4 z-10 w-72 max-w-[calc(100vw-2rem)] text-neutral-800 sm:top-[calc(100%+var(--spacing-menu-drop))] sm:right-0 sm:w-max sm:max-w-96 sm:min-w-72 ${MENU_SURFACE}`}
       >
         {/* The gaps above and below the list are the title's and the box's, outside the scroll, so the list scrolls under neither. */}
         <h2 className="px-[18px] pt-4 pb-3 card-title">{title}</h2>

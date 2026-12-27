@@ -117,7 +117,7 @@ interface ModularEditorProps {
   moreTemplates?: string;
   /** On a draft: a template picked in the Design tab, so the draft moves to it too. */
   onTemplate?: (id: string) => void;
-  /** The Design tab's Type, and the way to a Card. */
+  /** The Design tab's Type, and the way to a simple invitation. */
   typeChoice?: TypeChoice;
   /** On a made event: opened by a switch of template, so it takes up what the switch carried. */
   switched?: boolean;
@@ -152,7 +152,7 @@ export function ModularEditor({
   const tCreate = useTranslations("Create");
   const router = useRouter();
   const [editing, setEditing] = useEditing();
-  /* A switch of type brings this Website's unsaved work back (photos too), and the language and questions as they were. */
+  /* A switch of type brings this modular invitation's unsaved work back (photos too), and the language and questions as they were. */
   const { carry, mine, otherUnsaved, onSaved } = useCarried(
     saving?.eventId,
     switched,
@@ -249,7 +249,7 @@ export function ModularEditor({
     () =>
       /* Another template than the event's: the move is a change to save. */
       (saving !== undefined && template !== saving.templateId) ||
-      /* A Card a switch left unsaved: saved with this one. */
+      /* A simple invitation a switch left unsaved: saved with this one. */
       otherUnsaved ||
       language !== savedLanguage ||
       date !== initialBasics.date ||
@@ -271,7 +271,7 @@ export function ModularEditor({
   );
   /* On a draft the changes are already kept: leaving loses nothing. */
   useLeaveWarning(dirty && !draft, t("leaveUnsaved"));
-  /* A Card picked in the Design tab: its editor, this Website's work kept for Save when the host changed it. */
+  /* A simple template picked in the Design tab: its editor, this modular invitation's work kept for Save when the host changed it. */
   const leaveTo = useTemplateLeave(typeChoice, saving, () => ({
     kind: "modular",
     language,
@@ -640,7 +640,7 @@ export function ModularEditor({
 }
 
 /**
- * Where a Website starts after a switch: its own unsaved work (photos as
+ * Where a modular invitation starts after a switch: its own unsaved work (photos as
  * fresh URLs), moved to this template if another was picked; else the
  * start as given.
  */

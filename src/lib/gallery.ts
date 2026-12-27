@@ -1,4 +1,4 @@
-import { PACKAGES } from "@/lib/packages";
+import { PACKAGE_IDS } from "@/lib/packages";
 import type { EventKind, PackageId } from "@/types/dashboard";
 
 /**
@@ -65,11 +65,8 @@ export type Tags<T> = readonly [T] | readonly [T, T];
 /** A template's styles: one to three, checked by TypeScript. */
 export type StyleTags = Tags<Style> | readonly [Style, Style, Style];
 
-export const TEMPLATE_TYPES = ["simple", "modular"] as const;
-export type TemplateType = (typeof TEMPLATE_TYPES)[number];
-
-/** Every package, in its own order (`PACKAGES`). */
-const PRICES = Object.keys(PACKAGES) as PackageId[];
+/** How a template is built: a fixed design (Free, Standard) or sections (Signature). */
+export type TemplateType = "simple" | "modular";
 
 /** What the gallery knows of a template: enough to filter and label its card. */
 export interface GalleryEntry {
@@ -88,8 +85,7 @@ export interface GalleryEntry {
 
 export interface GalleryFilters {
   kind?: GalleryKind;
-  type?: TemplateType;
-  price?: PackageId;
+  package?: PackageId;
   color?: ColorChoice;
   style?: Style;
 }
@@ -99,8 +95,7 @@ export type FilterKey = keyof GalleryFilters;
 /** Each filter's options, in the order the address and the bar list them. */
 export const FILTER_OPTIONS = {
   kind: GALLERY_KINDS,
-  type: TEMPLATE_TYPES,
-  price: PRICES,
+  package: PACKAGE_IDS,
   color: Object.keys(COLOR_CHOICES) as ColorChoice[],
   style: STYLES,
 } as const satisfies {
@@ -126,11 +121,10 @@ export function matchesFilters(
   entry: GalleryEntry,
   filters: GalleryFilters,
 ): boolean {
-  const { kind, type, price, color, style } = filters;
+  const { kind, color, style } = filters;
   return (
     (!kind || entry.eventTypes.includes(kind)) &&
-    (!type || entry.type === type) &&
-    (!price || entry.package === price) &&
+    (!filters.package || entry.package === filters.package) &&
     (!color ||
       (color === "dark" ? entry.dark : entry.colors.includes(color))) &&
     (!style || entry.styles.includes(style))

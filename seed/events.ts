@@ -139,7 +139,7 @@ export const SEED_EVENTS: SeedEvent[] = [
       password: "andrei26",
       expectedGuests: 110,
       preloaded: true,
-      package: "custom",
+      package: "signature",
       templateId: "wolf-dance",
       questions: SUGGESTED_QUESTIONS,
     },
@@ -212,7 +212,7 @@ export const SEED_EVENTS: SeedEvent[] = [
       visibility: "public",
       expectedGuests: 8,
       preloaded: true,
-      package: "custom",
+      package: "signature",
       questions: anaVlad.questions,
     },
     replies: anaVlad.replies,
@@ -230,12 +230,32 @@ export const SEED_EVENTS: SeedEvent[] = [
       expectedGuests: 60,
       preloaded: false,
       package: "free",
+      templateId: "wolf-dance",
+    },
+    /* A Free event on the free card, saved once: the editor on a simple invitation. */
+    invitation: {
+      kind: "simple",
+      values: {
+        rsvpMessage: "Let us know if you can make it.",
+        title1: "Join us to celebrate",
+        title2: "a 50th birthday",
+        name1: "Ion",
+        name2: "Popescu",
+        dateFormat: DEFAULT_DATE_FORMAT,
+        text1: "Dinner | 19:00",
+        text2: "Restaurant Cetate, Cluj-Napoca",
+        text3: "Party | 21:00",
+        text4: "The garden terrace",
+      },
+      envelope: true,
+      opening: "slide",
+      version: 0,
     },
     replies: [],
     guestList: [],
   },
   {
-    /* A Custom event on a modular template, still Hidden: not shared yet. */
+    /* A Signature event on a modular template, still Hidden: not shared yet. */
     id: "revelion",
     event: {
       ...shared,
@@ -246,7 +266,7 @@ export const SEED_EVENTS: SeedEvent[] = [
       visibility: "hidden",
       expectedGuests: 80,
       preloaded: false,
-      package: "custom",
+      package: "signature",
       templateId: "olive-garden",
     },
     /*

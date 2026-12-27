@@ -66,7 +66,7 @@ export function drawingOf(id: string): Drawing {
  *
  * The ground is the caller's: unset, the filled shape is invisible and the
  * lines alone show, which is what the Content tab's picker wants (no
- * palette there). The Card covers set it in `card.ts`.
+ * palette there). The card covers set it in `card.ts`.
  */
 export const DRAWING =
   "relative aspect-[var(--drawing-w)/var(--drawing-h)] shrink-0 before:absolute before:-inset-x-[calc(5/var(--drawing-w)*100%)] before:-inset-y-[calc(5/var(--drawing-h)*100%)] before:bg-[color:var(--drawing-ground,transparent)] before:[mask-image:var(--drawing-fill)] before:mask-contain before:mask-center before:mask-no-repeat after:absolute after:-inset-x-[calc(5/var(--drawing-w)*100%)] after:-inset-y-[calc(5/var(--drawing-h)*100%)] after:bg-current after:[mask-image:var(--drawing)] after:mask-contain after:mask-center after:mask-no-repeat";

@@ -109,7 +109,7 @@ export function ownValues(
 
 /**
  * The other type's work once `next` is written: the card being left, when
- * `next` is of the other type (Card or Website), joins what was kept.
+ * `next` is of the other type (simple or modular), joins what was kept.
  */
 export function withKept(
   current: Pick<Draft, "card" | "templateId" | "kept">,

@@ -83,7 +83,7 @@ function seating(seed: SeedEvent): SeatingDoc | undefined {
 
 const PRODUCTS = {
   standard: { product: "freeToStandard", amount: 10000 },
-  custom: { product: "freeToCustom", amount: 20000 },
+  signature: { product: "freeToSignature", amount: 20000 },
 } as const;
 
 function payment(seed: SeedEvent): PaymentDoc | undefined {

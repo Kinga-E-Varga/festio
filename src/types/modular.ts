@@ -124,7 +124,7 @@ export type ScalarFieldType =
   | "drawing";
 
 /**
- * A drawing hosts pick for a cover (the Card covers' illustration): one
+ * A drawing hosts pick for a cover (the card covers' illustration): one
  * file in `src/modular/drawings/`, built from its Inkscape source in
  * `art/drawings/` by `.claude/skills/cover/svg.py`.
  */
@@ -486,7 +486,7 @@ export interface ModularTemplate {
   kind: "modular";
   id: string;
   name: string;
-  package: "custom";
+  package: "signature";
   eventTypes: EventKind[];
   /** The gallery's Style filter: how it starts out. Its colours are its palette's. */
   styles: StyleTags;

@@ -52,7 +52,7 @@ interface Draft {
 const CHIPS = suggestedIdSchema.options;
 
 /**
- * The reply form's questions in both editors (the Card's Reply form card, the Website's RSVP card): what every reply asks, the form's questions
+ * The reply form's questions in both editors (a simple invitation's Reply form card, a modular one's RSVP card): what every reply asks, the form's questions
  * (ours and the host's own, dragged into order, edited inline, archived ones
  * apart), chips to add or bring back ours, and a blank question. Changes go into the
  * editor's state; Save keeps them with the invitation.

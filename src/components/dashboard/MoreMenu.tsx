@@ -56,8 +56,11 @@ export function MoreMenu({ panel, bar }: { panel: SidePanel; bar: BarData }) {
         <Icon name="more" {...STRIP_ICON} />
       </button>
 
+      {/* Its top `--spacing-menu-drop` under the button, like the landing bar's cart and account boxes. */}
       {open ? (
-        <div className={`${MENU_BOX} top-full right-0 mt-1 w-60`}>
+        <div
+          className={`${MENU_BOX} top-[calc(100%+var(--spacing-menu-drop))] right-0 w-60`}
+        >
           <ul>
             {countedViews(bar).map((each) => (
               <li key={each.view}>

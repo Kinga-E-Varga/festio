@@ -281,17 +281,17 @@
     "price": "{amount, plural, =0 {Ingyenes} other {# RON}}",
     "free": {
       "name": "Ingyenes",
-      "blurb": "Kártya meghívó az ingyenes sablonokból, saját kérdésekkel a válaszűrlapon. Ültetési rend nélkül."
+      "blurb": "Egy Free meghívó, saját kérdésekkel a válaszűrlapon. Ültetési rend nélkül."
     },
     "standard": {
       "name": "Standard",
-      "blurb": "Bármelyik kártyasablon, saját kérdésekkel a válaszűrlapon és ültetési renddel.",
-      "upsell": "Minden kártyasablont elérhetővé tesz, és ültetési rendet ad hozzá. Csak a különbözetet fizeted, és semmi sem vész el abból, amit megírtál."
+      "blurb": "Bármelyik Free vagy Standard meghívó, saját kérdésekkel a válaszűrlapon és ültetési renddel.",
+      "upsell": "Minden Standard meghívót elérhetővé tesz, és ültetési rendet ad hozzá. Csak a különbözetet fizeted, és semmi sem vész el abból, amit megírtál."
     },
-    "custom": {
-      "name": "Egyedi",
-      "blurb": "Minden sablon, kártya vagy weboldal: saját szakaszok, színek, betűtípusok és képek. Tartalmaz ültetési rendet.",
-      "upsell": "Elérhetővé teszi a weboldal-sablonokat saját szakaszokkal, színekkel és betűtípusokkal. Csak a különbözetet fizeted, és semmi sem vész el abból, amit megírtál."
+    "signature": {
+      "name": "Signature",
+      "blurb": "Minden meghívó, a Signature meghívók is: saját szakaszok, színek, betűtípusok és képek. Tartalmaz ültetési rendet.",
+      "upsell": "Elérhetővé teszi a Signature meghívókat saját szakaszokkal, színekkel és betűtípusokkal. Az ültetési rend is benne van. Csak a különbözetet fizeted, és semmi sem vész el abból, amit megírtál."
     }
   },
   "Occasions": {
@@ -445,7 +445,7 @@
     "deleteEventButton": "Esemény törlése",
     "deleteEventKeep": "Esemény megtartása",
     "eventDeleted": "Esemény törölve",
-    "deleteEventBody": "Mindent töröl a Festióból, ami ehhez az eseményhez tartozik: a meghívót és a képeit, minden választ, a vendéglistát és az ülésrendet. A fiókod és a többi eseményed változatlan marad. Megmarad: a fizetési adatok, a link neve és az idei ingyenes esemény felhasználtként. Nem vonható vissza.",
+    "deleteEventBody": "Mindent töröl a Festióból, ami ehhez az eseményhez tartozik: a meghívót és a képeit, minden választ, a vendéglistát és az ülésrendet. A fiókod és a többi eseményed változatlan marad. Megmarad: a fizetési adatok, a link neve és az idei Free meghívó felhasználtként. Nem vonható vissza.",
     "liveDataTitle": "Vendégadatok törlése",
     "liveDataBody": "A vendégadatok az esemény lezajlása után, vagy befagyasztva bármikor törölhetők.",
     "editNote": "Üzenet szerkesztése",
@@ -518,7 +518,7 @@
     "moreTemplates": "További sablonok",
     "type": "Típus",
     "pickTemplate": "Válassz sablont: {type}",
-    "upgradeFor": "Csomagváltás · {price}"
+    "upgradeTo": "Váltás erre: {name}"
   },
   "ContentTab": {
     "open": "{section} szerkesztése",
@@ -741,6 +741,7 @@
     "settings": "Fiókbeállítások · Festio",
     "gallery": "Meghívók · Festio",
     "pricing": "Árak · Festio",
+    "features": "Funkciók · Festio",
     "create": "Esemény létrehozása · Festio",
     "checkout": "Fizetés · Festio"
   },
@@ -940,7 +941,7 @@
     "tooMany": "Túl sok mentés rövid idő alatt. Kérjük, próbáld újra néhány perc múlva.",
     "activeEvents": "Először fagyaszd be a közelgő eseményeidet, vagy várd meg, amíg lezajlanak.",
     "unfinished": "Nem sikerült befejeznünk a fiókod törlését. Egy napon belül magától befejeződik, vagy jelentkezz be újra, hogy most fejeződjön be.",
-    "freeUsed": "Az idei ingyenes eseményedet már felhasználtad.",
+    "freeUsed": "Az idei Free meghívódat már felhasználtad.",
     "paymentsSoon": "A fizetős meghívók hamarosan érkeznek.",
     "datePast": "Az esemény dátumának a mai napnál későbbinek kell lennie."
   },
@@ -980,7 +981,7 @@
   },
   "Gallery": {
     "title": "Válaszd ki a meghívódat",
-    "intro": "Válassz egy dizájnt, és tedd a sajátoddá: a te szavaid, a te kérdéseid, weboldalnál pedig még sok minden más.",
+    "intro": "Válassz egy dizájnt, és tedd a sajátoddá: a te szavaid, a te kérdéseid, Signature-rel pedig még sok minden más.",
     "filters": "Szűrők",
     "clear": "Szűrők törlése",
     "all": "Mind",
@@ -988,14 +989,9 @@
     "show": "{count, plural, =0 {Nincs találat} other {# meghívó mutatása}}",
     "filter": {
       "kind": "Esemény",
-      "type": "Típus",
-      "price": "Ár",
+      "package": "Csomag",
       "color": "Szín",
       "style": "Stílus"
-    },
-    "types": {
-      "simple": "Kártya",
-      "modular": "Weboldal"
     },
     "colors": {
       "red": "Piros",
@@ -1023,7 +1019,6 @@
     "noStorage": "Ebben a böngészőben nem lehet piszkozatot megőrizni, ezért fejezd be egy menetben, vagy használj másik böngészőt.",
     "useTemplate": "Ezt a sablont választom",
     "back": "Vissza",
-    "backToGallery": "Vissza a meghívókhoz",
     "phoneView": "Mobil",
     "desktopView": "Asztali",
     "draftSaveFailed": "A módosításaidat nem sikerült megőrizni ezen az eszközön. Próbáld újra.",
@@ -1050,9 +1045,9 @@
     "templateGone": "Ez a meghívó már nem érhető el.",
     "includes": {
       "templates": {
-        "free": "Egy ingyenes kártya meghívó",
-        "standard": "Bármelyik kártya meghívó",
-        "custom": "Bármelyik meghívó, kártya vagy weboldal"
+        "free": "Egy Free meghívó",
+        "standard": "Bármelyik Free vagy Standard meghívó",
+        "signature": "Bármelyik meghívó, a Signature meghívók is"
       },
       "design": "Szakaszok, színpaletta, betűtípusok és fotók testreszabása",
       "questions": "Saját kérdések a válaszűrlapon és vendéglista",
@@ -1064,7 +1059,7 @@
     "linkHint": "A vendégek ezen a címen nyitják meg a meghívót. Bárki megtalálhatja, akinél ott a link, ezért ha fontos a titoktartás, később válaszd a Védett beállítást.",
     "guestsCount": "{count} vendég",
     "total": "Összesen:",
-    "freeNote": "Ezzel felhasználod a {year}. évi ingyenes eseményedet. A következő ingyenes ekkortól jár: {date}.",
+    "freeNote": "Ezzel felhasználod a {year}. évi Free meghívódat. A következő ekkortól jár: {date}.",
     "controller": "A Festio csak a te megbízásodból kezeli az egyes események adatait, a <link>Feltételekben szereplő DPA</link> szerint. Amit a vendégeid elmondanak, az az övék: csak az adott esemény szervezésére használd, soha ne add el, és ne add tovább senkinek, aki nem segít a rendezésben, a letöltött másolatokat pedig tartsd meg magadnak.",
     "deletedTitle": "A vendégadatok az esemény után törlődnek",
     "deletedBody": "Minden válasz, a vendéglista és az ülésrend automatikusan törlődik, {days} nappal az esemény után. Ekkor a meghívó a vendégek elől bezárul: a fiókodban marad, csak megtekintésre, amíg nem törlöd.",
@@ -1079,18 +1074,141 @@
     "inCart": "Az eseményed a kosárban van.",
     "goToCheckout": "Tovább a fizetéshez",
     "createAnother": "Új esemény létrehozása",
-    "standardInstead": "Már van egy Free esemény a kosaradban, ezért ez Standard lesz: {price}, ültetési renddel.",
-    "standardFreeUsed": "Az idei ingyenes eseményedet már felhasználtad, ezért ez Standard lesz: {price}, ültetési renddel. A következő ingyenes ekkortól jár: {date}.",
+    "standardInstead": "Már van egy Free meghívó a kosaradban, ezért ehhez Standard csomag jár: {price}, ültetési renddel.",
+    "standardFreeUsed": "Az idei Free meghívódat már felhasználtad, ezért ehhez Standard csomag jár: {price}, ültetési renddel. A következő Free meghívó ekkortól jár: {date}.",
     "checkoutTitle": "Fizetés",
     "checkoutEmpty": "A kosarad üres. Az események akkor kerülnek ide, ha megadtad a részleteiket.",
     "checkoutSignIn": "Jelentkezz be a fizetéshez. A kosarad megmarad.",
     "payTotal": "Fizetés: {price}",
     "languageHint": "Amit a vendégeid olvasnak: a meghívó szövegei és a válaszűrlap.",
     "cartTotal": "A kosár összesen ({count} esemény)",
-    "invitationKind": "{kind, select, simple {Kártya meghívó} other {Weboldal meghívó}}",
-    "freeInCart": "Már egy másik esemény használja a kosárban. Egy ingyenes meghívó itt Standard lesz: {price}.",
-    "freeUsed": "Idén már felhasználtad. Egy ingyenes meghívó itt Standard lesz: {price}. A következő ingyenes: {date}.",
+    "freeInCart": "Már egy másik esemény használja a kosárban. Egy Free meghívóhoz itt Standard csomag jár: {price}.",
+    "freeUsed": "Idén már felhasználtad. Egy Free meghívóhoz itt Standard csomag jár: {price}. A következő Free meghívó: {date}.",
     "datePassedPick": "Az esemény dátuma elmúlt. Válassz újat.",
     "startTitle": "Mielőtt elkezded"
+  },
+  "Landing": {
+    "start": "Új esemény",
+    "more": "Tudj meg többet",
+    "about": {
+      "titleStart": "Az első ötlettől",
+      "titleEnd": "a végleges vendéglistáig",
+      "choose": {
+        "name": "Válassz meghívót",
+        "text": "Válassz egy dizájnt, amelyet a saját szavaiddal töltesz meg, vagy Signature-rel egy egész oldalt, részekkel a programhoz, a szálláshoz, a dress code-hoz és még sok máshoz. Böngészd a sablonokat alkalom szerint, a születésnapoktól az esküvőkig."
+      },
+      "customise": {
+        "name": "Tedd a sajátoddá",
+        "text": "Szabd személyre a meghívódat: válaszd ki a nyelvét, írd meg a saját szavaiddal, válassz színpalettát és betűtípust, tölts fel fotókat, válaszd ki a szükséges részeket, és még sok mást."
+      },
+      "form": {
+        "name": "Állítsd össze a válaszűrlapot",
+        "text": "Kérdezd meg a vendégeidtől, amit tudnod kell: válassz a javasolt kérdések közül, vagy írd meg a sajátjaidat, döntsd el, melyik kötelező, állítsd be, mikor zárul a válaszadás, és még sok mást."
+      },
+      "send": {
+        "name": "Küldd el online és papíron",
+        "text": "A meghívód saját weboldalt kap, például anna.festio.eu, amelyet bárki megnyithat, akinél ott a link, vagy ha szeretnéd, jelszó védi. Küldd el a linket, ahogy szeretnéd. Ha kézbe adnád, töltsd le nyomtatásra készen, rajta a linkkel és egy QR-kóddal."
+      },
+      "replies": {
+        "name": "Kövesd a válaszokat",
+        "text": "Nem kell többé a válaszok után futnod chatekben és jegyzetekben: minden válasz egyetlen vendéglistába érkezik, már összeszámolva. Egy pillantással látod, ki jön, hány gyerek lesz, és kinek kell vegetáriánus tányér. A nagymama inkább felhív? Add hozzá te a válaszát, ugyanabba a listába."
+      },
+      "seat": {
+        "name": "Tervezd meg az ültetést",
+        "text": "Nem kell többé cetliket ragasztgatni az alaprajzra: ültesd le a vendégeidet egyenesen a vendéglistádból, ahol már ott van mindenki, aki igent mondott. Bárkit áthúzhatsz máshová, és egy pillantással látod, mely helyek szabadok még."
+      },
+      "print": {
+        "name": "Nyomtasd ki az ültetési rendet",
+        "text": "Nyomtasd ki, ahogy szeretnéd: az egész ültetési rendet egy nagy lapon, asztalonként a neveket, vagy minden vendégnek külön névkártyát."
+      },
+      "printed": {
+        "title": "Keresd meg a helyed",
+        "table": "{n}. asztal"
+      },
+      "previous": "Előző lépés",
+      "next": "Következő lépés",
+      "show": "{n}. lépés mutatása"
+    },
+    "templates": {
+      "titleStart": "Meghívó",
+      "titleEnd": "minden ünnepre",
+      "region": "Sablonok",
+      "previous": "Előző sablon",
+      "next": "Következő sablon",
+      "show": "{name} mutatása",
+      "all": "Összes sablon"
+    },
+    "packages": {
+      "titleStart": "Találd meg",
+      "titleEnd": "a hozzád illőt",
+      "currency": "RON",
+      "designs": {
+        "free": "Hozzáférés a Free meghívótervekhez",
+        "standard": "Hozzáférés a Standard meghívótervekhez",
+        "signature": "Hozzáférés minden meghívótervhez"
+      },
+      "wording": "A szöveg testreszabása",
+      "wordingSignature": "A szöveg és a dizájn testreszabása",
+      "questions": "Saját kérdések a válaszűrlapon",
+      "guests": "Vendéglista és válaszok",
+      "printable": "Nyomtatható meghívó",
+      "seating": "Asztal- és ülésrend-szervező",
+      "seatingPrint": "Nyomtatható ültetési rend és ültetőkártyák",
+      "browse": {
+        "free": "Free meghívók böngészése",
+        "standard": "Standard meghívók böngészése",
+        "signature": "Signature meghívók böngészése"
+      },
+      "table": {
+        "caption": "A csomagok összehasonlítása",
+        "designs": {
+          "free": "Free meghívótervek",
+          "standard": "Standard meghívótervek",
+          "signature": "Signature meghívótervek"
+        },
+        "design": "A dizájn testreszabása",
+        "included": "Benne van",
+        "missing": "Nincs benne",
+        "browse": "{name} böngészése"
+      },
+      "note": "Minden ár eseményenként értendő, egyszeri fizetéssel, és <b>évente egy Free meghívó</b> tőlünk van. Kezdd kicsiben, és <b>válts bármikor</b>: csak a különbözetet fizeted."
+    },
+    "getStarted": {
+      "titleStart": "Akkor",
+      "titleEnd": "kezdhetjük?"
+    },
+    "features": {
+      "title": "Funkciók",
+      "invite": {
+        "name": "Meghívók online és papíron",
+        "text": "A meghívód online, saját linken. És ugyanaz a meghívó, nyomtatásra készen."
+      },
+      "questions": {
+        "name": "Saját válaszűrlapod",
+        "text": "Kérdezd meg, amit tudnod kell: ki mit eszik, hány évesek a gyerekek, vagy bármi mást. A vendégek fiók nélkül válaszolnak, egyszerre az egész családért.",
+        "for": "{name} számára"
+      },
+      "replies": {
+        "name": "Tartsd számon a vendégeidet",
+        "text": "Minden válasz a vendéglistádba érkezik. Add hozzá azokat, akik felhívtak, javíts bármilyen választ, és lásd, ki nem válaszolt még. Az összesítő mindent megszámol helyetted, ahogy jönnek a válaszok."
+      },
+      "summary": {
+        "sentence": "<n>{coming}</n> vendég jön, közülük <n>{children}</n> gyerek. <n>{meatless}</n> nem eszik húst."
+      },
+      "seating": {
+        "name": "Ültetési rend",
+        "text": "Ültess mindenkit asztalhoz, aztán nyomtasd ki a rendet, és add át.",
+        "plan": "Ültetési rend"
+      },
+      "more": {
+        "name": "Az apróságok",
+        "text": "Ami mindenkinek könnyebbé teszi, neked és a vendégeidnek is.",
+        "hidden": "Rejtett, nyilvános vagy jelszóval védett",
+        "deleted": "A vendégek adatai törlődnek az esemény után",
+        "matched": "A nevek összevetve a vendéglistáddal",
+        "freeze": "Befagyaszthatod, vagy áthelyezheted a dátumot",
+        "languages": "Angol, román és magyar"
+      }
+    }
   }
 }
