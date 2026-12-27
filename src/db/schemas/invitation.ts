@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { idSchema, versionSchema } from "@/db/schemas/common";
+import { idSchema, languageSchema, versionSchema } from "@/db/schemas/common";
 
 /**
  * `events/{eventId}/invitation/content` — the invitation's look and text, on
@@ -54,6 +54,8 @@ const modularCardSchema = z.object({
  */
 export const keptSchema = z.object({
   templateId: idSchema,
+  /** The language its words were written in; an older one has none: the event's stands in. */
+  language: languageSchema.optional(),
   card: z.discriminatedUnion("kind", [simpleCardSchema, modularCardSchema]),
 });
 

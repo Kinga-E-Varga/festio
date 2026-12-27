@@ -3,7 +3,7 @@ import { writePhoto } from "@/db/writes/photos";
 import { SaveRefused, type SaveError } from "@/db/writes/save";
 import { PHOTO_MAX_MB } from "@/lib/config";
 import { MB } from "@/lib/photos";
-import { loadTemplate } from "@/templates";
+import { packageCovers } from "@/lib/packages";
 
 const STATUS: Partial<Record<SaveError, number>> = {
   invalid: 400,
@@ -46,10 +46,8 @@ export async function POST(req: Request) {
       host,
       event,
       { bytes: Buffer.from(await photo.arrayBuffer()), type: photo.type },
-      async (e) =>
-        e.templateId
-          ? (await loadTemplate(e.templateId))?.template.kind === "modular"
-          : false,
+      /* The package, not the saved template: photos go up before the save that moves a simple invitation to a modular one. */
+      (e) => packageCovers(e.package, "signature"),
       name,
     );
     return Response.json({ path });

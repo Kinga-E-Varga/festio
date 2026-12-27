@@ -518,6 +518,11 @@
     "moreTemplates": "Mai multe șabloane",
     "type": "Tip",
     "pickTemplate": "Alege un șablon: {type}",
+    "startedFrom": "Pornit de la {name}",
+    "startAgainTitle": "Începi din nou de la {name}?",
+    "startAgainBody": "Culorile, fonturile, secțiunile și stilurile lor sunt înlocuite cu cele ale șablonului. Textele și fotografiile tale rămân.",
+    "startAgainKeep": "Păstrează designul meu",
+    "startAgain": "Începe din nou",
     "upgradeTo": "Treci la {name}"
   },
   "ContentTab": {
@@ -1071,6 +1076,7 @@
     "paySoonBody": "Invitațiile plătite nu sunt disponibile încă. Evenimentele rămân în coș în acest browser, ca să revii la ele.",
     "close": "Închide",
     "draftGone": "Această ciornă nu mai este în acest browser. Poți începe una nouă mai jos.",
+    "draftGoneOther": "Această ciornă nu mai este în acest browser. Mai jos este evenimentul pe care nu l-ai terminat încă.",
     "inCart": "Evenimentul tău este în coș.",
     "goToCheckout": "Mergi la finalizare",
     "createAnother": "Creează alt eveniment",

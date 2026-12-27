@@ -518,6 +518,11 @@
     "moreTemplates": "More templates",
     "type": "Type",
     "pickTemplate": "Pick a template: {type}",
+    "startedFrom": "Started from {name}",
+    "startAgainTitle": "Start again from {name}?",
+    "startAgainBody": "Your colours, fonts, sections and their styles are replaced by this template's. Your own words and photos stay.",
+    "startAgainKeep": "Keep my design",
+    "startAgain": "Start again",
     "upgradeTo": "Upgrade to {name}"
   },
   "ContentTab": {
@@ -1071,6 +1076,7 @@
     "paySoonBody": "Paid invitations aren't open yet. Your events stay in your cart in this browser, so you can come back to them.",
     "close": "Close",
     "draftGone": "This draft isn't in this browser any more. You can start a new one below.",
+    "draftGoneOther": "This draft isn't in this browser any more. Below is the event you haven't finished yet.",
     "inCart": "Your event is in your cart.",
     "goToCheckout": "Go to checkout",
     "createAnother": "Create another event",

@@ -23,7 +23,7 @@ interface ModularEditPanelProps {
   library: ModularLibrary;
   state: ModularState;
   basics: InvitationBasics;
-  /** The template the Design tab shows as current. */
+  /** The template the invitation started from. */
   templateId: string;
   /** The invitation's language. */
   language: Language;

@@ -36,8 +36,8 @@ function isPhoto(bytes: Buffer, type: string): boolean {
 /**
  * Stores one photo under the event and returns its path. The type and size
  * are checked first, then that the event is the host's and not past (unless
- * frozen), that `modular` says
- * it takes photos, and that its folder isn't full. `name` (a UUID: a draft
+ * frozen), that `takesPhotos`
+ * says it does, and that its folder isn't full. `name` (a UUID: a draft
  * photo's own key) makes a resend harmless: a retry whose first answer was
  * lost gets the photo already stored back, not a second copy.
  */
@@ -45,7 +45,7 @@ export async function writePhoto(
   hostId: string,
   eventId: string,
   photo: { bytes: Buffer; type: string },
-  modular: (event: EventDoc) => Promise<boolean>,
+  takesPhotos: (event: EventDoc) => boolean,
   name?: string,
   now: Date = new Date(),
 ): Promise<string> {
@@ -58,7 +58,7 @@ export async function writePhoto(
   }
   const event = await readOwnEvent(hostId, eventId);
   refusePast(event, now);
-  if (!(await modular(event))) throw new SaveRefused("notAllowed");
+  if (!takesPhotos(event)) throw new SaveRefused("notAllowed");
   const bucket = storage.bucket();
   const path = photoFolder(eventId) + (name ?? randomUUID());
   if (name !== undefined && (await bucket.file(path).exists())[0]) return path;

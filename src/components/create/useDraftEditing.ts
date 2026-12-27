@@ -216,7 +216,11 @@ export function useDraftEditing(
         writing.current.then(async () => {
           try {
             const current = await getDraft(draftId, { inWrite: true });
-            if (!current) return false;
+            /* Removed in another tab: `/create` says so. */
+            if (!current) {
+              router.replace(flowFor(draftId));
+              return false;
+            }
             await putDraft({ ...current, date, language });
             return true;
           } catch (error) {
@@ -236,7 +240,7 @@ export function useDraftEditing(
         );
       }
     },
-    [draftId],
+    [draftId, router],
   );
 
   /** Another type's template picked: what is waiting is written, then on to its editor. */

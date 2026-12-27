@@ -47,6 +47,7 @@ const SEED: [string, Record<string, unknown>][] = [
   ["slugs/maria", { eventId: "e1" }],
   ["payments/p1", { hostId: "hostA" }],
   ["rateLimits/k1", { count: 1 }],
+  ["templateCounts/olive-garden", { deleted: 1 }],
 ];
 
 /** Clears both emulators, then writes the seed (Firestore and the one old photo). */

@@ -29,7 +29,7 @@ export interface CreateStart {
 }
 
 /** Why there is no draft to show. */
-export type CreateNotice = "noStorage" | "draftGone";
+export type CreateNotice = "noStorage" | "draftGone" | "draftGoneOther";
 
 /** A refusal at Checkout that reopened an earlier step: its words, shown there. */
 export interface StepError {
@@ -51,7 +51,7 @@ function markAddress(id: string) {
 /**
  * Create's draft, read and written in the browser: loaded from `?draft=`,
  * else the one unfinished event (`openDraft`; older unfinished ones are
- * removed), else a new one, kept at once (one gone from `?draft=` too). The
+ * removed), else a new one, kept at once (the same for one gone from `?draft=`). The
  * step Change reopened, and each step's save. `presetId` is the template picked (`?template=`, when it
  * names one): the unfinished event goes on in the editor with it, or a new
  * one starts with it. Events in the cart are opened from there.
@@ -105,8 +105,11 @@ export function useCreateDraft(start: CreateStart, presetId?: string) {
             setDraft(found);
             return;
           }
-          setNotice("draftGone");
-          show(await fresh());
+          /* Gone: the unfinished event there is, never a newer empty one that would push it out. */
+          const { open } = openDraft(await listDrafts());
+          if (!live) return;
+          setNotice(open ? "draftGoneOther" : "draftGone");
+          show(open ?? (await fresh()));
         })
       : listDrafts().then(async (all) => {
           const { open, stale } = openDraft(all);

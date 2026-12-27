@@ -13,6 +13,8 @@ type Kind = UnsavedCard["kind"];
 /** One type's card as the host left it at a switch, unsaved. */
 export interface CarriedCard {
   templateId: string;
+  /** The language its words are in: the other editor may change the invitation's since. */
+  language: Language;
   card: UnsavedCard;
   /** Its photos not saved yet, by the `blob:` URL its values hold. */
   photos: ReadonlyMap<string, Blob>;
@@ -25,6 +27,8 @@ export interface Carried {
   language: Language;
   questions: StoredQuestion[];
   cards: Partial<Record<Kind, CarriedCard>>;
+  /** A template was picked for the next editor; else the host came by Back, to the work as it was left. */
+  picked?: true;
 }
 
 /*
@@ -37,7 +41,7 @@ const carried = new Map<string, Carried>();
 export function carryAway(
   eventId: string,
   kind: Kind,
-  next: { language: Language; questions: StoredQuestion[] },
+  next: Omit<Carried, "cards">,
   card: CarriedCard | null,
 ): void {
   const cards = { ...carried.get(eventId)?.cards };
@@ -46,15 +50,7 @@ export function carryAway(
   carried.set(eventId, { ...next, cards });
 }
 
-/** What an editor opened by a switch takes up; nothing when it was opened afresh. */
-export function carriedFor(
-  eventId: string | undefined,
-  switched: boolean,
-): Carried | undefined {
-  return eventId && switched ? carried.get(eventId) : undefined;
-}
-
-/** Saved, or the editor opened afresh: nothing is carried any more. */
+/** Saved, or the invitation's page left: nothing is carried any more. */
 export function forgetCarried(eventId: string): void {
   carried.delete(eventId);
 }
@@ -104,6 +100,7 @@ export async function keptToSend(
   }
   return {
     templateId: other.templateId,
+    language: other.language,
     card: {
       ...other.card,
       values: replacePhotos(other.card.values, swap),
@@ -112,29 +109,35 @@ export async function keptToSend(
 }
 
 /** Whether a switch left the other type changed and unsaved. */
-export function otherCarried(eventId: string | undefined, kind: Kind): boolean {
+function otherCarried(eventId: string | undefined, kind: Kind): boolean {
   if (!eventId) return false;
   const cards = carried.get(eventId)?.cards;
   return Boolean(cards?.[kind === "simple" ? "modular" : "simple"]);
 }
 
 /**
- * An editor's share of a switch: what it was opened with (`carry`, read
+ * An editor's share of a switch: what the other one handed on (`carry`, read
  * once), and whether the other type waits unsaved (`otherUnsaved`, off
- * once saved). Opened afresh, anything left from an earlier switch goes.
+ * once saved). Reached by a pick or by the browser's Back alike. The picked
+ * template goes from the address at once, so a reload opens the invitation
+ * as saved; leaving the page drops what is carried.
  */
-export function useCarried(
-  eventId: string | undefined,
-  switched: boolean,
-  kind: Kind,
-) {
-  const [carry] = useState(() => carriedFor(eventId, switched));
-  const [otherUnsaved, setOtherUnsaved] = useState(
-    () => switched && otherCarried(eventId, kind),
+export function useCarried(eventId: string | undefined, kind: Kind) {
+  const [carry] = useState(() => (eventId ? carried.get(eventId) : undefined));
+  const [otherUnsaved, setOtherUnsaved] = useState(() =>
+    otherCarried(eventId, kind),
   );
   useEffect(() => {
-    if (eventId && !switched) forgetCarried(eventId);
-  }, [eventId, switched]);
+    if (!eventId) return;
+    const page = window.location.pathname;
+    if (window.location.search) window.history.replaceState(null, "", page);
+    return () => {
+      /* After the address has moved on: still this page after a switch, another one once left. */
+      window.setTimeout(() => {
+        if (window.location.pathname !== page) forgetCarried(eventId);
+      });
+    };
+  }, [eventId]);
   return {
     carry,
     mine: carry?.cards[kind],

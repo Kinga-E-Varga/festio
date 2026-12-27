@@ -2,7 +2,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { KeepsakeInvitation } from "@/components/invitation/KeepsakeInvitation";
-import { BAR_LINK, TOP_BAR } from "@/components/dashboard/styles";
+import { BACK_LINK, TOP_BAR } from "@/components/dashboard/styles";
 import { Icon } from "@/components/icons";
 import { loadMessages } from "@/i18n/messages";
 import { Link } from "@/i18n/navigation";
@@ -47,11 +47,8 @@ export async function KeepsakeView({
   return (
     <div className="flex h-dvh flex-col">
       <header className={`${TOP_BAR} bg-primary-900`}>
-        <Link
-          href={eventPath(eventId)}
-          className={`${BAR_LINK} gap-1.5 rounded-full text-secondary-400 hover:text-neutral-100`}
-        >
-          <Icon name="arrowLeft" className="size-4" strokeWidth={2} />
+        <Link href={eventPath(eventId)} className={BACK_LINK}>
+          <Icon name="arrowLeft" className="size-5" strokeWidth={1.75} />
           {t("backToEvent")}
         </Link>
         <span className="min-w-0 truncate row-face">{title}</span>

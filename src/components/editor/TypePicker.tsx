@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import type { InvitationSaving } from "@/types/dashboard";
 import type { StoredQuestion } from "@/db/schemas/event";
@@ -37,8 +37,8 @@ const CARD_SIZE = {
 /**
  * The Design tab's top on an event being made: its Type, the package a
  * template needs (Free, Standard or Signature, each with its price), then
- * that package's templates as pictures, the current one marked, and the
- * gallery for the rest. Picking a package only shows its templates; picking
+ * that package's templates as pictures, the current one marked (a Signature
+ * invitation's instead says which it started from), and the gallery for the rest. Picking a package only shows its templates; picking
  * a template moves to it (to the other editor when it is built the other
  * way, `simple` or `modular`). On a made event the same, without prices,
  * with only what its package covers, and `upgrade` rolled out under its
@@ -75,7 +75,13 @@ export function TypePicker({
     : "free";
   const [shown, setShown] = useState<PackageId>(own);
   const list = all.filter((template) => tierOf(template) === shown);
-  const currentName = choice.templates[current]?.name ?? "";
+  /* A Signature invitation only started from its template: it says so, and none is the current one. */
+  const started = choice.templates[current]?.type === "modular";
+  const templateName = choice.templates[current]?.name ?? "";
+  const currentName =
+    started && templateName
+      ? t("startedFrom", { name: templateName })
+      : templateName;
 
   /* On a made event the package is paid: the names alone. */
   const name = (tier: PackageId) => tPackages(`${tier}.name`);
@@ -131,10 +137,10 @@ export function TypePicker({
             <OptionTip key={template.id} tip={template.name}>
               <button
                 type="button"
-                aria-pressed={template.id === current}
+                aria-pressed={started ? undefined : template.id === current}
                 aria-label={template.name}
                 onClick={() => {
-                  if (template.id !== current)
+                  if (started || template.id !== current)
                     onPick(template.id, template.type);
                 }}
                 style={CARD_SIZE}
@@ -177,14 +183,29 @@ export function useTemplateLeave(
   leaving: () => Leaving,
 ): (templateId: string) => void {
   const router = useRouter();
+  const eventId = choice?.onLeave ? undefined : saving?.eventId;
+  const latest = useRef(leaving);
+  useEffect(() => {
+    latest.current = leaving;
+  });
+  /* The browser's Back between the two editors hands the work on too; before the router draws the other one. */
+  useEffect(() => {
+    if (!eventId) return;
+    const back = () => {
+      const { kind, card, language, questions } = latest.current();
+      carryAway(eventId, kind, { language, questions }, card);
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [eventId]);
   return (templateId) => {
     if (choice?.onLeave) {
       choice.onLeave(templateId);
       return;
     }
-    if (!saving) return;
+    if (!eventId) return;
     const { kind, language, questions, card } = leaving();
-    carryAway(saving.eventId, kind, { language, questions }, card);
-    router.push(`/invitations/${saving.eventId}?template=${templateId}`);
+    carryAway(eventId, kind, { language, questions, picked: true }, card);
+    router.push(`/invitations/${eventId}?template=${templateId}`);
   };
 }

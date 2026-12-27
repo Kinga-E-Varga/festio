@@ -90,6 +90,9 @@ export async function finishDraft(
     saveInvitation(eventId, {
       card: { ...(current.card ?? card), version: 0 },
       questions: current.questions?.map(inputOf),
+      /* The event may be from an earlier try: the host can have changed these since. */
+      language: current.language,
+      templateId,
     }),
   );
   /*

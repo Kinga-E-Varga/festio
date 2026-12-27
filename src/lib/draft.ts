@@ -112,13 +112,13 @@ export function ownValues(
  * `next` is of the other type (simple or modular), joins what was kept.
  */
 export function withKept(
-  current: Pick<Draft, "card" | "templateId" | "kept">,
+  current: Pick<Draft, "card" | "templateId" | "kept" | "language">,
   next: UnsavedCard,
 ): KeptCards | undefined {
-  const { card, templateId } = current;
+  const { card, templateId, language } = current;
   const kept: KeptCards = { ...current.kept };
   if (card && templateId && card.kind !== next.kind) {
-    kept[card.kind] = { templateId, card };
+    kept[card.kind] = { templateId, card, language };
   }
   /* The type being written is the draft's own card now, not a kept one. */
   delete kept[next.kind];
@@ -127,11 +127,12 @@ export function withKept(
 
 /** The work a type's editor starts from: the draft's own card when it is of that type, else the kept one. */
 export function ownCard(
-  draft: Pick<Draft, "card" | "templateId" | "kept">,
+  draft: Pick<Draft, "card" | "templateId" | "kept" | "language">,
   kind: UnsavedCard["kind"],
 ): KeptCard | null {
   if (draft.card?.kind === kind && draft.templateId) {
-    return { templateId: draft.templateId, card: draft.card };
+    const { templateId, card, language } = draft;
+    return { templateId, card, language };
   }
   return draft.kept?.[kind] ?? null;
 }

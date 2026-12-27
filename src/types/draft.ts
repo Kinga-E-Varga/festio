@@ -48,6 +48,8 @@ export interface Draft {
 /** A type's card as the host left it, and the template it was on. */
 export interface KeptCard {
   templateId: string;
+  /** The language its words were written in; older drafts have none: the draft's stands in. */
+  language?: Language;
   card: UnsavedCard;
 }
 

@@ -1,6 +1,11 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useGuestMessages } from "@/components/invitation/useGuestMessages";
+import {
+  type AbstractIntlMessages,
+  NextIntlClientProvider,
+  useTranslations,
+} from "next-intl";
 import {
   useCallback,
   useDeferredValue,
@@ -32,6 +37,7 @@ import { withAnswered } from "@/lib/questions";
 import { resolveQuestions } from "@/lib/suggested";
 import {
   applyTemplate,
+  lookChanged,
   resolveDesign,
   sameState,
   switchModularLanguage,
@@ -55,6 +61,7 @@ import { designCardId } from "./design/SectionsList";
 import { FinalizeButton } from "./finalize/FinalizeButton";
 import { uploadSamplePhoto } from "./finalize/sample-photo";
 import { PhotosContext, type Photos } from "./content/photos";
+import { StartAgainDialog } from "./design/StartAgainDialog";
 import { ModularEditPanel } from "./ModularEditPanel";
 import { ModularInvitation } from "./ModularInvitation";
 import { SignedOut } from "./upload-photos";
@@ -119,8 +126,8 @@ interface ModularEditorProps {
   onTemplate?: (id: string) => void;
   /** The Design tab's Type, and the way to a simple invitation. */
   typeChoice?: TypeChoice;
-  /** On a made event: opened by a switch of template, so it takes up what the switch carried. */
-  switched?: boolean;
+  /** Each language's guest namespaces: the preview speaks the invitation's. */
+  guestCatalogs?: Partial<Record<Language, AbstractIntlMessages>>;
 }
 
 /**
@@ -138,6 +145,7 @@ export function ModularEditor({
   templateId,
   basics: initialBasics,
   language: initialLanguage,
+  guestCatalogs,
   saving,
   questions: initialQuestions,
   draft,
@@ -146,7 +154,6 @@ export function ModularEditor({
   moreTemplates,
   onTemplate,
   typeChoice,
-  switched = false,
 }: ModularEditorProps) {
   const t = useTranslations("HostEditor");
   const tCreate = useTranslations("Create");
@@ -155,15 +162,19 @@ export function ModularEditor({
   /* A switch of type brings this modular invitation's unsaved work back (photos too), and the language and questions as they were. */
   const { carry, mine, otherUnsaved, onSaved } = useCarried(
     saving?.eventId,
-    switched,
     "modular",
+  );
+  /* Back to this type without a pick: on the template it was left on. */
+  const [startTemplate] = useState(
+    () => (carry && !carry.picked && mine?.templateId) || templateId,
   );
   const [start] = useState(() =>
     carriedState(
       mine,
-      templateId,
+      startTemplate,
       initial,
       library,
+      initialLanguage,
       carry?.language ?? initialLanguage,
     ),
   );
@@ -191,8 +202,12 @@ export function ModularEditor({
       ),
     [questions, language],
   );
-  /* Not stored: only which template the Design tab shows as current. */
-  const [template, setTemplate] = useState(templateId);
+  /* The template it started from, saved with the invitation. */
+  const [template, setTemplate] = useState(startTemplate);
+  /* A template picked over a look the host changed: asked about first. */
+  const [askedTemplate, setAskedTemplate] = useState<string | null>(null);
+  /* The guest page's catalog, in the invitation's language. */
+  const guestMessages = useGuestMessages(language, guestCatalogs);
   const views = useTabViews(language);
   const [tab, setTab] = useState<PanelTabId>("design");
   /* The Content tab's one open section. */
@@ -276,10 +291,11 @@ export function ModularEditor({
     kind: "modular",
     language,
     questions,
-    card: sameState(state, initial)
+    card: sameState(state, saved)
       ? null
       : {
           templateId: template,
+          language,
           card: { kind: "modular", ...state },
           photos: tries.tries,
         },
@@ -438,7 +454,15 @@ export function ModularEditor({
     setLanguage(next);
   }
 
+  /** A template picked, the one it started from too: starts again from its look; asks first when the host changed theirs. */
   function pickTemplate(id: string) {
+    const from = library.templates.find((each) => each.id === template);
+    if (lookChanged(state, from, library)) setAskedTemplate(id);
+    else startFrom(id);
+  }
+
+  function startFrom(id: string) {
+    setAskedTemplate(null);
     const picked = library.templates.find((candidate) => candidate.id === id);
     if (!picked) return;
     // The template it came from tells the host's own text from its samples.
@@ -572,15 +596,21 @@ export function ModularEditor({
             >
               {/* A state id that names nothing leaves the ground empty rather than failing the page. */}
               {design ? (
-                <ModularInvitation
-                  design={design}
-                  basics={basics}
-                  language={language}
-                  framed
-                  edit={edit}
-                  onRsvp={testReply}
-                  questions={asked}
-                />
+                /* The guest page's words in the invitation's language, not the host's. */
+                <NextIntlClientProvider
+                  locale={language}
+                  messages={guestMessages}
+                >
+                  <ModularInvitation
+                    design={design}
+                    basics={basics}
+                    language={language}
+                    framed
+                    edit={edit}
+                    onRsvp={testReply}
+                    questions={asked}
+                  />
+                </NextIntlClientProvider>
               ) : null}
             </div>
             <ModularEditPanel
@@ -625,6 +655,16 @@ export function ModularEditor({
           </div>
         </EditorFrame>
         {dialog}
+        {askedTemplate ? (
+          <StartAgainDialog
+            name={
+              library.templates.find(({ id }) => id === askedTemplate)?.name ??
+              ""
+            }
+            onKeep={() => setAskedTemplate(null)}
+            onStart={() => startFrom(askedTemplate)}
+          />
+        ) : null}
         {/* A template's preview, in development: save it as a draft for the `template` skill. */}
         {saving || draft ? null : (
           <FinalizeButton
@@ -649,11 +689,20 @@ function carriedState(
   templateId: string,
   initial: ModularState,
   library: ModularLibrary,
+  /** The language `initial` is in. */
+  from: Language,
+  /** The invitation's language as the other editor left it. */
   language: Language,
 ): { state: ModularState; photos?: Map<string, Blob> } {
-  if (mine?.card.kind !== "modular") return { state: initial };
+  const find = (id: string) =>
+    library.templates.find((candidate) => candidate.id === id);
+  const to = find(templateId);
+  const fresh = to
+    ? switchModularLanguage(initial, to, library, from, language)
+    : initial;
+  if (mine?.card.kind !== "modular") return { state: fresh };
   const { card, photos } = restoreCard(mine);
-  if (card.kind !== "modular") return { state: initial };
+  if (card.kind !== "modular") return { state: fresh };
   const { palette, fontPair, pattern, corners, envelope, sections, values } =
     card;
   let state: ModularState = {
@@ -665,18 +714,13 @@ function carriedState(
     sections,
     values,
   };
+  const own = find(mine.templateId);
+  if (own) {
+    state = switchModularLanguage(state, own, library, mine.language, language);
+  }
   if (mine.templateId !== templateId) {
-    const find = (id: string) =>
-      library.templates.find((candidate) => candidate.id === id);
-    const to = find(templateId);
     if (to) {
-      state = applyTemplate(
-        state,
-        find(mine.templateId),
-        to,
-        library,
-        language,
-      );
+      state = applyTemplate(state, own, to, library, language);
     }
   }
   return { state, photos };

@@ -1,5 +1,6 @@
 "use client";
 
+import { useGuestMessages } from "@/components/invitation/useGuestMessages";
 import {
   type AbstractIntlMessages,
   NextIntlClientProvider,
@@ -73,8 +74,6 @@ interface HostInvitationEditorProps {
   draft?: DraftEditing;
   /** The Design tab's Type, and the way to another template. */
   typeChoice?: TypeChoice;
-  /** On a made event: opened by a switch of template, so it takes up what the switch carried. */
-  switched?: boolean;
 }
 
 /**
@@ -96,7 +95,6 @@ export function HostInvitationEditor({
   questions: initialQuestions,
   draft,
   typeChoice,
-  switched = false,
 }: HostInvitationEditorProps) {
   const t = useTranslations("HostEditor");
   const tCreate = useTranslations("Create");
@@ -105,11 +103,16 @@ export function HostInvitationEditor({
   /* A switch of type brings this simple invitation's unsaved work back, and the language and questions as they were. */
   const { carry, mine, otherUnsaved, onSaved } = useCarried(
     saving?.eventId,
-    switched,
     "simple",
   );
   const [values, setValues] = useState(() =>
-    carriedValues(mine, template.id, initial),
+    carriedValues(
+      mine,
+      template,
+      initial,
+      initialLanguage,
+      carry?.language ?? initialLanguage,
+    ),
   );
   const [language, setLanguage] = useState(carry?.language ?? initialLanguage);
   const [savedLanguage, setSavedLanguage] = useState(initialLanguage);
@@ -141,9 +144,8 @@ export function HostInvitationEditor({
   const toast = useToast();
   const showToast = toast.show;
   const views = useTabViews(language);
-  /* The guest page's catalog, when the invitation's language isn't the host's. */
-  const guestMessages =
-    language === hostLocale ? undefined : guestCatalogs?.[language];
+  /* The guest page's catalog, in the invitation's language. */
+  const guestMessages = useGuestMessages(language, guestCatalogs);
   const { save, sending, dialog } = useInvitationSave(
     saving,
     toast,
@@ -190,13 +192,14 @@ export function HostInvitationEditor({
       JSON.stringify(card) ===
       JSON.stringify({
         kind: "simple",
-        values: initial,
-        envelope: initialEnvelope,
-        opening: initialOpening,
+        values: saved,
+        envelope: savedEnvelope,
+        opening: savedOpening,
       })
         ? null
         : {
             templateId: template.id,
+            language,
             card,
             photos: new Map(),
             own: ownValues(values, fallbackValues(template, language)),
@@ -355,13 +358,10 @@ export function HostInvitationEditor({
         }
         toast={toast}
       >
-        {guestMessages ? (
-          <NextIntlClientProvider locale={language} messages={guestMessages}>
-            {invitation}
-          </NextIntlClientProvider>
-        ) : (
-          invitation
-        )}
+        {/* Always there, so a change of language never restarts the preview. */}
+        <NextIntlClientProvider locale={language} messages={guestMessages}>
+          {invitation}
+        </NextIntlClientProvider>
       </EditorFrame>
       {dialog}
     </DraftDateContext>
@@ -375,10 +375,16 @@ export function HostInvitationEditor({
  */
 function carriedValues(
   mine: CarriedCard | undefined,
-  templateId: string,
+  template: InvitationTemplate,
   initial: TemplateValues,
+  /** The language `initial` is in. */
+  from: Language,
+  /** The invitation's language as the other editor left it. */
+  to: Language,
 ): TemplateValues {
-  if (mine?.card.kind !== "simple") return initial;
-  if (mine.templateId === templateId) return mine.card.values;
-  return { ...initial, ...mine.own };
+  const { fields } = template;
+  if (mine?.card.kind === "simple" && mine.templateId === template.id) {
+    return switchCardLanguage(fields, mine.card.values, mine.language, to);
+  }
+  return { ...switchCardLanguage(fields, initial, from, to), ...mine?.own };
 }

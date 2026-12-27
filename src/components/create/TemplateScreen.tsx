@@ -3,11 +3,10 @@
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
-import { TOP_BAR } from "@/components/dashboard/styles";
+import { BACK_LINK, TOP_BAR } from "@/components/dashboard/styles";
 import { Link } from "@/i18n/navigation";
 import { useLeaveFestio } from "@/lib/history";
 import {
-  BACK_LINK,
   PHONE_BUTTONS,
   PHONE_ISLAND,
   PREVIEW_FRAME,

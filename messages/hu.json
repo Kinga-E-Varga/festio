@@ -518,6 +518,11 @@
     "moreTemplates": "További sablonok",
     "type": "Típus",
     "pickTemplate": "Válassz sablont: {type}",
+    "startedFrom": "Kiindulópont: {name}",
+    "startAgainTitle": "Újrakezded innen: {name}?",
+    "startAgainBody": "A színeket, a betűtípusokat, a szakaszokat és a stílusukat a sabloné váltja fel. A saját szövegeid és fotóid megmaradnak.",
+    "startAgainKeep": "Megtartom a sajátomat",
+    "startAgain": "Újrakezdem",
     "upgradeTo": "Váltás erre: {name}"
   },
   "ContentTab": {
@@ -1071,6 +1076,7 @@
     "paySoonBody": "A fizetős meghívók még nem érhetők el. Az eseményeid ebben a böngészőben a kosárban maradnak, így visszatérhetsz hozzájuk.",
     "close": "Bezárás",
     "draftGone": "Ez a piszkozat már nincs ebben a böngészőben. Lent kezdhetsz egy újat.",
+    "draftGoneOther": "Ez a piszkozat már nincs ebben a böngészőben. Lent az az esemény látható, amelyet még nem fejeztél be.",
     "inCart": "Az eseményed a kosárban van.",
     "goToCheckout": "Tovább a fizetéshez",
     "createAnother": "Új esemény létrehozása",

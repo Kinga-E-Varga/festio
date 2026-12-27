@@ -102,6 +102,34 @@ export function applyTemplate(
 }
 
 /**
+ * Whether the host changed the look since `from`, the template it started
+ * from: what picking a template replaces, so not the words or the envelope.
+ * Without `from` there is nothing to compare with: it counts as changed.
+ */
+export function lookChanged(
+  state: ModularState,
+  from: ModularTemplate | undefined,
+  library: ModularLibrary,
+): boolean {
+  if (!from) return true;
+  const look = ({
+    palette,
+    fontPair,
+    pattern,
+    corners,
+    sections,
+  }: ModularState) =>
+    JSON.stringify([
+      palette,
+      fontPair,
+      pattern,
+      corners,
+      sections.map(({ section, variant, on }) => [section, variant, on]),
+    ]);
+  return look(state) !== look(initialState(from, library, "en"));
+}
+
+/**
  * A modular invitation's words when its language changes: each value still the
  * template's sample (or `DEFAULTS`) in `from` takes it in `to`, a list
  * whole; the host's own values and the whole look stay.

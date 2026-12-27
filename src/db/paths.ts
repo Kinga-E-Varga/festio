@@ -17,6 +17,8 @@ export const paths = {
   guestList: (eventId: string) => `events/${eventId}/guestList/names`,
   seating: (eventId: string) => `events/${eventId}/seating/chart`,
   slug: (slug: string) => `slugs/${slug}`,
+  /** How many deleted events were on a template. */
+  templateCount: (templateId: string) => `templateCounts/${templateId}`,
   payments: "payments",
   rateLimit: (key: string) => `rateLimits/${key}`,
   /** A scheduled job's status card, e.g. `jobs/cleanup`. */

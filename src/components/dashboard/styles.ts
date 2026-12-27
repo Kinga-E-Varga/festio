@@ -245,9 +245,12 @@ export const BANNER_TITLE = "mb-[3px] block item-face leading-[1.5]";
 /** The cart's list (the header's cart, Checkout): a thin line between its events (`CartRow`). */
 export const CART_LIST = "flex flex-col divide-y divide-neutral-200";
 
-/** A word in the dark top bar that is a link: Invitations, Dashboard. Its colour, weight and corners are the caller's. */
-export const BAR_LINK =
-  "inline-flex h-8 items-center px-3 row-face transition-colors";
+/**
+ * The dark bar's back link (the template page, a kept invitation): the bar's gold arrow and its words, at every
+ * width, in the header links' capitals (`bar-caps`), one rounded link.
+ */
+export const BACK_LINK =
+  "inline-flex h-8 items-center gap-1.5 rounded-full bar-caps text-secondary-400 transition-colors hover:text-neutral-125 pr-3.5 pl-1.5";
 
 /**
  * The dark bar across the top: the landing page's (and the gallery's,

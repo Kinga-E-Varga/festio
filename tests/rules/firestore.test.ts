@@ -111,8 +111,13 @@ describe("Firestore rules", () => {
     await assertFails(getDocs(collection(hostA(), "events/e1/replies")));
   });
 
-  it("F13 slugs, payments and rate limits are closed", async () => {
-    const paths = ["slugs/maria", "payments/p1", "rateLimits/k1"];
+  it("F13 slugs, payments, rate limits and template counts are closed", async () => {
+    const paths = [
+      "slugs/maria",
+      "payments/p1",
+      "rateLimits/k1",
+      "templateCounts/olive-garden",
+    ];
     for (const path of paths) {
       await assertFails(getDoc(doc(hostA(), path)));
       await assertFails(getDoc(doc(out(), path)));

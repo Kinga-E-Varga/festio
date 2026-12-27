@@ -68,6 +68,7 @@ export default async function TemplateEditPage({
           {...templateFacts(language)}
           templateId={template.id}
           library={library}
+          guestCatalogs={await loadGuestCatalogs()}
         />
       );
     }
@@ -78,6 +79,7 @@ export default async function TemplateEditPage({
         templateId={template.id}
         basics={DEFAULT_BASICS}
         language={language}
+        guestCatalogs={await loadGuestCatalogs()}
         /* A preview starts with what a new event asks; what the host adds stays in memory. */
         questions={DEFAULT_QUESTIONS}
       />

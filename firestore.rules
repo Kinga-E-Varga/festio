@@ -2,7 +2,8 @@ rules_version = '2';
 
 // Browsers only ever read, and only their own host's data; every write goes
 // through the server (the Admin SDK skips these rules). Anything not named
-// below is closed: `payments`, `slugs`, `rateLimits` and the rest.
+// below is closed: `payments`, `slugs`, `rateLimits`, `templateCounts`
+// and the rest.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {

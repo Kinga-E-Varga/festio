@@ -37,7 +37,9 @@ function draft(overrides: Partial<Draft> = {}): Draft {
 
 test("moving to the other type keeps the work of the one left", () => {
   const kept = withKept(draft(), SITE);
-  expect(kept).toEqual({ simple: { templateId: "wolf-dance", card: CARD } });
+  expect(kept).toEqual({
+    simple: { templateId: "wolf-dance", card: CARD, language: "en" },
+  });
 });
 
 test("staying on the same type keeps nothing new", () => {
@@ -53,7 +55,7 @@ test("returning to a kept type takes it out of the kept ones", () => {
     kept: { simple: { templateId: "wolf-dance", card: CARD } },
   });
   expect(withKept(onSite, CARD)).toEqual({
-    modular: { templateId: "olive-garden", card: SITE },
+    modular: { templateId: "olive-garden", card: SITE, language: "en" },
   });
 });
 
@@ -66,6 +68,7 @@ test("a type opened again starts from its own work, else the kept one", () => {
   expect(ownCard(onSite, "modular")).toEqual({
     templateId: "olive-garden",
     card: SITE,
+    language: "en",
   });
   expect(ownCard(onSite, "simple")).toEqual({
     templateId: "wolf-dance",
@@ -79,4 +82,17 @@ test("the kept modular invitation's photos stay; others go", () => {
   const kept = { modular: { templateId: "olive-garden", card: SITE } };
   expect(Object.keys(keptPhotos(photos, kept))).toEqual(["k1"]);
   expect(keptPhotos(photos, undefined)).toEqual({});
+});
+
+test("a kept card remembers the language it was left in, through a later change", () => {
+  const left = withKept(draft({ language: "hu" }), SITE);
+  expect(left?.simple?.language).toBe("hu");
+  const later = draft({
+    language: "ro",
+    templateId: "olive-garden",
+    card: SITE,
+    kept: left,
+  });
+  expect(ownCard(later, "simple")?.language).toBe("hu");
+  expect(ownCard(later, "modular")?.language).toBe("ro");
 });

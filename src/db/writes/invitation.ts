@@ -75,7 +75,7 @@ export async function writeInvitation(
     expectVersion(stored, input.version);
 
     const version = (stored?.version ?? 0) + 1;
-    const kept = sentKept ?? keptOf(stored, event.templateId, input);
+    const kept = sentKept ?? keptOf(stored, event, input);
     const merged = questions
       ? mergeQuestions(event.questions, questions)
       : { questions: event.questions, kept: [] };
@@ -105,12 +105,12 @@ export async function writeInvitation(
 
 /**
  * What the saved card keeps of the other type: on a switch, the card it
- * replaces (with the template it was on); else what it kept already. Never
+ * replaces (with the template and the language it was on); else what it kept already. Never
  * what the editor sent.
  */
 function keptOf(
   stored: InvitationDoc | null,
-  templateId: string | undefined,
+  { templateId, language }: EventDoc,
   next: InvitationDoc,
 ): KeptInvitation | undefined {
   if (!stored) return undefined;
@@ -118,7 +118,7 @@ function keptOf(
   if (!templateId) return undefined;
   /* Parsed to the kept shape: its version and its own kept one left out. */
   /* A card that doesn't fit the kept shape is left behind, never a failed save. */
-  return keptSchema.safeParse({ templateId, card: stored }).data;
+  return keptSchema.safeParse({ templateId, language, card: stored }).data;
 }
 
 function withoutKept(card: InvitationDoc): InvitationDoc {

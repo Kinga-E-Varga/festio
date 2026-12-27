@@ -1,11 +1,9 @@
 # Invitation editor fixes
 
-**Status:** next, right after the landing page. Decided 2026-12-27, item by item. One branch, all of
-it: nothing here is split off or left for later.
+**Status:** done 2026-12-27, all of it.
 
 Found by a code review of "the invitation's language and type in the editor" (on `develop`, not
-live). Read in the code, not yet reproduced: each fix starts with a test, or a try in the
-browser, that shows the bug.
+live).
 
 ## Bugs
 
@@ -15,7 +13,7 @@ browser, that shows the bug.
    `ModularEditor`, `startingCard` in `invitations/[id]/page.tsx`).
    Fix: each kept or carried card remembers the language it was written in, and its samples are
    switched (`switchCardLanguage`, `switchModularLanguage`) when it is taken up again.
-   **Needs a new field** on what is stored (`keptSchema`, `KeptCard`): ask before adding it.
+   The field is `language`, optional (`keptSchema`, `KeptCard`).
 2. **Signature preview half translated.** `ModularEditor` never wraps its preview in the chosen
    language's catalog, so the reply form's labels, the countdown and the envelope stay in the
    host's language. Fix: pass `guestCatalogs` and wrap it, as the simple editor does.
@@ -70,7 +68,7 @@ To know which templates are liked, and maybe show the most popular ones.
 - A deleted event or account takes its name with it, so a deletion adds one to a plain counter for
   that template. The counter holds the template's id and a number, nothing else: no host, event or
   date.
-- **Needs a new place in the database:** ask about its shape before adding it.
+- It is `templateCounts/{templateId}`: `{ deleted: number }`.
 - Only stored for now; showing the numbers comes later (`context/features/pending/admin-page.md`).
 - The privacy policy should say that the choice of template is used for statistics (to be checked
   with the Terms).

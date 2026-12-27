@@ -11,7 +11,7 @@ import { isPhotoPath, photoFolder } from "@/lib/photos";
 import { createEvent, NOW, refusedWith, TEST_HOST } from "../helpers/events";
 import { photoBytes, upload, uploaded } from "../helpers/uploads";
 
-const MODULAR = () => Promise.resolve(true);
+const TAKES = () => true;
 const MB = 1048576;
 /** Past the clean-up's grace period. */
 const LATER = new Date(Date.now() + 11 * 60_000);
@@ -52,7 +52,7 @@ test("P1 a WebP is saved under the event and its path returned", async () => {
     TEST_HOST,
     id,
     { bytes: photoBytes("webp"), type: "image/webp" },
-    MODULAR,
+    TAKES,
   );
   expect(isPhotoPath(path)).toBe(true);
   expect(path.startsWith(`events/${id}/`)).toBe(true);
@@ -68,7 +68,7 @@ test("P2 a JPEG is saved", async () => {
     TEST_HOST,
     id,
     { bytes: photoBytes("jpeg"), type: "image/jpeg" },
-    MODULAR,
+    TAKES,
   );
   const [meta] = await storage.bucket().file(path).getMetadata();
   expect(meta.contentType).toBe("image/jpeg");
@@ -77,7 +77,7 @@ test("P2 a JPEG is saved", async () => {
 test("P3 other types, and bytes that don't match, are refused", async () => {
   const { id } = await createEvent();
   const save = (bytes: Buffer, type: string) =>
-    refusedWith(writePhoto(TEST_HOST, id, { bytes, type }, MODULAR));
+    refusedWith(writePhoto(TEST_HOST, id, { bytes, type }, TAKES));
   expect(await save(photoBytes("png"), "image/png")).toBe("invalid");
   expect(await save(photoBytes("jpeg"), "image/webp")).toBe("invalid");
   expect(await filesIn(id)).toEqual([]);
@@ -91,7 +91,7 @@ test("P4 at most 4 MB, inclusive", async () => {
         TEST_HOST,
         id,
         { bytes: photoBytes("webp", size), type: "image/webp" },
-        MODULAR,
+        TAKES,
       ),
     );
   expect(await save(4 * MB)).toBe("ok");
@@ -101,22 +101,20 @@ test("P4 at most 4 MB, inclusive", async () => {
 test("P5 another host's event and a missing one are not found", async () => {
   const other = await createEvent({ hostId: "someone-else" });
   const photo = { bytes: photoBytes("webp"), type: "image/webp" };
+  expect(await refusedWith(writePhoto(TEST_HOST, other.id, photo, TAKES))).toBe(
+    "notFound",
+  );
   expect(
-    await refusedWith(writePhoto(TEST_HOST, other.id, photo, MODULAR)),
-  ).toBe("notFound");
-  expect(
-    await refusedWith(writePhoto(TEST_HOST, "missing-event", photo, MODULAR)),
+    await refusedWith(writePhoto(TEST_HOST, "missing-event", photo, TAKES)),
   ).toBe("notFound");
 });
 
-test("P6 an event that isn't modular is refused", async () => {
+test("P6 an event that takes no photos is refused", async () => {
   const { id } = await createEvent();
   const photo = { bytes: photoBytes("webp"), type: "image/webp" };
-  expect(
-    await refusedWith(
-      writePhoto(TEST_HOST, id, photo, () => Promise.resolve(false)),
-    ),
-  ).toBe("notAllowed");
+  expect(await refusedWith(writePhoto(TEST_HOST, id, photo, () => false))).toBe(
+    "notAllowed",
+  );
 });
 
 test("P7 the folder holds at most 30 photos", async () => {
@@ -125,10 +123,8 @@ test("P7 the folder holds at most 30 photos", async () => {
   const photo = { bytes: photoBytes("webp"), type: "image/webp" };
   await Promise.all(Array.from({ length: 30 }, () => upload(pathIn(other.id))));
   await Promise.all(Array.from({ length: 29 }, () => upload(pathIn(id))));
-  expect(await refusedWith(writePhoto(TEST_HOST, id, photo, MODULAR))).toBe(
-    "ok",
-  );
-  expect(await refusedWith(writePhoto(TEST_HOST, id, photo, MODULAR))).toBe(
+  expect(await refusedWith(writePhoto(TEST_HOST, id, photo, TAKES))).toBe("ok");
+  expect(await refusedWith(writePhoto(TEST_HOST, id, photo, TAKES))).toBe(
     "photosFull",
   );
 });
@@ -137,8 +133,8 @@ test("P8 a photo sent again under its name is stored once, the same path back", 
   const { id } = await createEvent();
   const photo = { bytes: photoBytes("webp"), type: "image/webp" };
   const name = randomUUID();
-  const first = await writePhoto(TEST_HOST, id, photo, MODULAR, name);
-  const again = await writePhoto(TEST_HOST, id, photo, MODULAR, name);
+  const first = await writePhoto(TEST_HOST, id, photo, TAKES, name);
+  const again = await writePhoto(TEST_HOST, id, photo, TAKES, name);
   expect(first).toBe(photoFolder(id) + name);
   expect(again).toBe(first);
   expect(await filesIn(id)).toEqual([first]);
@@ -149,8 +145,8 @@ test("P9 a resend is answered even when the folder is full", async () => {
   const photo = { bytes: photoBytes("webp"), type: "image/webp" };
   const name = randomUUID();
   await Promise.all(Array.from({ length: 29 }, () => upload(pathIn(id))));
-  const first = await writePhoto(TEST_HOST, id, photo, MODULAR, name);
-  expect(await writePhoto(TEST_HOST, id, photo, MODULAR, name)).toBe(first);
+  const first = await writePhoto(TEST_HOST, id, photo, TAKES, name);
+  expect(await writePhoto(TEST_HOST, id, photo, TAKES, name)).toBe(first);
 });
 
 test("P10 a name that isn't an id is refused", async () => {
@@ -158,7 +154,7 @@ test("P10 a name that isn't an id is refused", async () => {
   const photo = { bytes: photoBytes("webp"), type: "image/webp" };
   for (const name of ["../x", "a/b", "photo", ""]) {
     expect(
-      await refusedWith(writePhoto(TEST_HOST, id, photo, MODULAR, name)),
+      await refusedWith(writePhoto(TEST_HOST, id, photo, TAKES, name)),
     ).toBe("invalid");
   }
 });
@@ -242,7 +238,7 @@ test("loadPhoto returns the bytes and type of a saved photo", async () => {
     TEST_HOST,
     eventId,
     { bytes, type: "image/webp" },
-    MODULAR,
+    TAKES,
   );
   const found = await loadPhoto(path);
   expect(found?.type).toBe("image/webp");
@@ -268,7 +264,7 @@ test("a past event takes no photo, unless frozen", async () => {
   const past = await createEvent({ date: "2029-01-09" });
   expect(
     await refusedWith(
-      writePhoto(TEST_HOST, past.id, photo, MODULAR, undefined, NOW),
+      writePhoto(TEST_HOST, past.id, photo, TAKES, undefined, NOW),
     ),
   ).toBe("notAllowed");
   expect(await filesIn(past.id)).toEqual([]);
@@ -278,7 +274,7 @@ test("a past event takes no photo, unless frozen", async () => {
   });
   expect(
     await refusedWith(
-      writePhoto(TEST_HOST, frozen.id, photo, MODULAR, undefined, NOW),
+      writePhoto(TEST_HOST, frozen.id, photo, TAKES, undefined, NOW),
     ),
   ).toBe("ok");
 });

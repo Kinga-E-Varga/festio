@@ -242,9 +242,37 @@ export async function deleteOwnEventData(
 }
 
 /**
+ * All under an event's card, then the card itself, counted for its template
+ * in the same transaction: stopped halfway and run again, it counts once.
+ */
+async function deleteCard(eventId: string): Promise<void> {
+  const ref = db.doc(paths.event(eventId));
+  const under = await ref.listCollections();
+  await Promise.all(under.map((part) => db.recursiveDelete(part)));
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return;
+    /* Read plainly, as a card that fails its schema goes too. */
+    const templateId: unknown = snap.get("templateId");
+    if (
+      typeof templateId === "string" &&
+      templateId &&
+      !templateId.includes("/")
+    ) {
+      tx.set(
+        db.doc(paths.templateCount(templateId)),
+        { deleted: FieldValue.increment(1) },
+        { merge: true },
+      );
+    }
+    tx.delete(ref);
+  });
+}
+
+/**
  * Everything of one event, card last: closed first while the card is whole
- * (its guest data deleted, its link blocked), then its photos, the card with all under
- * it, and the photos once more for an upload that landed in between. Safe to
+ * (its guest data deleted, its link blocked), then its photos, all under the card and
+ * the card (`deleteCard`), and the photos once more for an upload that landed in between. Safe to
  * run again. No host check: the caller (`deleteOwnEvent`, the account's
  * deletion) has made it. A card that can't be read is the caller's to judge.
  */
@@ -255,7 +283,7 @@ export async function deleteWholeEvent(
 ): Promise<void> {
   if (doc && !doc.closedAt) await closeEvent(eventId, now, "host");
   await deleteUploads(eventId);
-  await db.recursiveDelete(db.doc(paths.event(eventId)));
+  await deleteCard(eventId);
   await deleteUploads(eventId);
 }
 

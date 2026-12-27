@@ -151,3 +151,24 @@ test("a kept card of the card's own type, or with another event's photo, is refu
     ),
   ).toBe("invalid");
 });
+
+test("a kept card is stored with the language it was written in, whatever the event moves to", async () => {
+  const { id } = await createEvent({
+    templateId: "wolf-dance",
+    language: "en",
+  });
+  await writeInvitation(TEST_HOST, id, card);
+  await writeInvitation(TEST_HOST, id, website, {
+    templateId: "olive-garden",
+    language: "hu",
+  });
+  expect((await stored(id))?.kept?.language).toBe("en");
+  await writeInvitation(
+    TEST_HOST,
+    id,
+    async () => ({ ...(await website()), version: 2 }),
+    { language: "ro" },
+  );
+  expect((await stored(id))?.kept?.language).toBe("en");
+  expect(await language(id)).toBe("ro");
+});

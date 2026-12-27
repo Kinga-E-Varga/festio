@@ -17,7 +17,7 @@ import { OPTION_CARD, OptionTip, RollOut } from "./RollOut";
 const PICTURE_WIDTH = 100;
 const PICTURE_HEIGHT = Math.round(PICTURE_WIDTH * PREVIEW_SHAPE);
 
-/** The card's height and its shrink on hover or when picked, so its ring fits its own room (`OPTION_CARD`). */
+/** The card's height and its shrink on hover, so its ring fits its own room (`OPTION_CARD`). */
 const CARD_SIZE = {
   "--card-h": `${PICTURE_HEIGHT}px`,
   "--card-shrink": String(PICTURE_HEIGHT / (PICTURE_HEIGHT + 12)),
@@ -48,7 +48,8 @@ export function TemplatePicker({
 }: TemplatePickerProps) {
   const t = useTranslations("DesignTab");
   const { templates } = library;
-  const name = templates.find(({ id }) => id === current)?.name ?? "";
+  const from = templates.find(({ id }) => id === current)?.name;
+  const name = from ? t("startedFrom", { name: from }) : "";
 
   return (
     <div
@@ -75,7 +76,6 @@ export function TemplatePicker({
             <OptionTip key={template.id} tip={template.name}>
               <button
                 type="button"
-                aria-pressed={template.id === current}
                 aria-label={template.name}
                 onClick={() => onPick(template.id)}
                 style={CARD_SIZE}

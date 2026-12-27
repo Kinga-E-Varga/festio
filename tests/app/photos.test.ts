@@ -71,6 +71,24 @@ test("an upload names one event, never a path", async () => {
   }
 });
 
+test("a Signature event still saved on a simple template takes a photo, a Free one doesn't", async () => {
+  const upload = async (eventId: string) =>
+    fetch(`${APP_URL}/api/photos`, {
+      method: "POST",
+      headers: { Cookie: await hostCookie(SEED_HOST) },
+      body: form(eventId),
+    });
+  expect(EVENT.event.templateId).toBe("wolf-dance");
+  const signature = await upload(EVENT.id);
+  expect(await signature.json()).toEqual({
+    path: expect.stringMatching(/^events\/maria-andrei\/[0-9a-f-]{36}$/),
+  });
+  expect(signature.status).toBe(200);
+  const free = await upload("aniversare-50");
+  expect(free.status).toBe(403);
+  expect(await free.json()).toEqual({ error: "notAllowed" });
+});
+
 test("a stored photo is served with its type, cached for a day", async () => {
   const uuid = randomUUID();
   await storage

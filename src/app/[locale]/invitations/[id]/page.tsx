@@ -14,7 +14,12 @@ import { getLocale } from "next-intl/server";
 import { templateFacts } from "@/components/create/template-facts";
 import { PackageUpgrades } from "@/components/editor/PackageUpgrades";
 import { ownValues } from "@/lib/draft";
-import { cardValues, fallbackValues, invitationValues } from "@/lib/invitation";
+import {
+  cardValues,
+  fallbackValues,
+  invitationValues,
+  switchCardLanguage,
+} from "@/lib/invitation";
 import type { Language } from "@/lib/language";
 import { packageCovers } from "@/lib/packages";
 import type { InvitationDoc } from "@/db/schemas/invitation";
@@ -26,6 +31,7 @@ import {
   guestDesign,
   initialState,
   resolveDesign,
+  switchModularLanguage,
 } from "@/modular/state";
 import type { DashboardEvent } from "@/types/dashboard";
 import { loadLibrary } from "@/modular";
@@ -148,13 +154,19 @@ export default async function HostInvitationPage({
   };
 
   /* Where the editor starts: the saved card of this type, or the one it keeps of it. */
-  const from = await startingCard(saved, stored, template.kind);
+  const from = await startingCard(saved, stored, template.kind, language);
 
   if (template.kind === "modular") {
     const library = loadLibrary();
     let initial: ModularState;
     if (from?.template.kind === "modular") {
-      initial = modularStart(from.template, from.card, library, language);
+      initial = switchModularLanguage(
+        modularStart(from.template, from.card, library, from.language),
+        from.template,
+        library,
+        from.language,
+        language,
+      );
       /* Moved to another modular template: the host's own values go with it. */
       if (template.id !== from.template.id) {
         initial = applyTemplate(
@@ -174,16 +186,17 @@ export default async function HostInvitationPage({
     }
     return (
       <ModularEditor
-        key={template.id}
+        /* One editor for every modular template: a save that moves to another never restarts it. */
+        key="modular"
         library={library}
         initial={initial}
         templateId={template.id}
         basics={{ date: event.date }}
         language={language}
+        guestCatalogs={await loadGuestCatalogs()}
         saving={saving}
         questions={event.questions}
         typeChoice={typeChoice}
-        switched={wanted !== null}
       />
     );
   }
@@ -191,15 +204,21 @@ export default async function HostInvitationPage({
   /* Moved from another simple template: only the words its host changed go with it. A simple invitation never made: this one's samples. */
   const own =
     from?.card.kind === "simple" && from.template.kind === "simple"
-      ? template.id === from.template.id
-        ? from.card
-        : {
-            ...from.card,
-            values: ownValues(
-              from.card.values,
-              fallbackValues(from.template, language),
-            ),
-          }
+      ? {
+          ...from.card,
+          values:
+            template.id === from.template.id
+              ? switchCardLanguage(
+                  from.template.fields,
+                  from.card.values,
+                  from.language,
+                  language,
+                )
+              : ownValues(
+                  from.card.values,
+                  fallbackValues(from.template, from.language),
+                ),
+        }
       : null;
 
   return (
@@ -215,7 +234,6 @@ export default async function HostInvitationPage({
       saving={saving}
       questions={event.questions}
       typeChoice={typeChoice}
-      switched={wanted !== null}
     />
   );
 }
@@ -223,7 +241,7 @@ export default async function HostInvitationPage({
 /**
  * The card an editor of `kind` starts from, with its template: the saved
  * one when it is of that kind, else the other type a Signature event keeps
- * (`kept`), else none.
+ * (`kept`), else none; and the language its words are in.
  */
 type AnyTemplate = InvitationTemplate | ModularTemplate;
 
@@ -231,14 +249,20 @@ async function startingCard(
   saved: AnyTemplate,
   stored: InvitationDoc | null,
   kind: AnyTemplate["kind"],
-): Promise<{ template: AnyTemplate; card: InvitationDoc } | null> {
-  if (stored?.kind === kind) return { template: saved, card: stored };
+  language: Language,
+): Promise<{
+  template: AnyTemplate;
+  card: InvitationDoc;
+  language: Language;
+} | null> {
+  if (stored?.kind === kind) return { template: saved, card: stored, language };
   const kept = stored?.kept;
   if (kept?.card.kind !== kind) return null;
   const loaded = await loadTemplate(kept.templateId);
   if (loaded?.template.kind !== kind) return null;
   return {
     template: loaded.template,
+    language: kept.language ?? language,
     card: { ...kept.card, version: stored?.version ?? 0 },
   };
 }

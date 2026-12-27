@@ -8,12 +8,6 @@ import { BAR_ICON_BUTTON } from "@/components/dashboard/styles";
 export const BAR_BUTTON = `${BUTTON} rounded-full! border-secondary-400 bg-secondary-400 text-neutral-950 hover:border-neutral-125 hover:bg-neutral-125`;
 
 /**
- * The template page's back: the bar's gold arrow and the word Back, at every
- * width, in the header links' capitals (`bar-caps`), one rounded link.
- */
-export const BACK_LINK = `inline-flex h-8 items-center gap-1.5 rounded-full bar-caps text-secondary-400 transition-colors hover:text-neutral-125 pr-3.5 pl-1.5`;
-
-/**
  * The template's name, alone in the middle of the bar. From `md` up, and
  * kept short enough never to reach the back arrow or the switch and Use
  * this template on the right.

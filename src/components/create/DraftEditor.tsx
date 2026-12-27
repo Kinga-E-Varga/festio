@@ -6,13 +6,17 @@ import { Dialog } from "@/components/dashboard/Dialog";
 import { HostInvitationEditor } from "@/components/invitation/HostInvitationEditor";
 import { ModularEditor } from "@/components/modular/ModularEditor";
 import { ownCard, ownValues } from "@/lib/draft";
-import { invitationValues } from "@/lib/invitation";
+import { invitationValues, switchCardLanguage } from "@/lib/invitation";
 import type { Language } from "@/lib/language";
 import { DEFAULT_QUESTIONS } from "@/lib/suggested";
-import { applyTemplate, initialState } from "@/modular/state";
+import {
+  applyTemplate,
+  initialState,
+  switchModularLanguage,
+} from "@/modular/state";
 import type { InvitationDoc } from "@/db/schemas/invitation";
 import type { InvitationTemplate } from "@/types/invitation";
-import type { CreateTemplate, Draft } from "@/types/draft";
+import type { CreateTemplate, KeptCard } from "@/types/draft";
 import type { ModularLibrary, ModularState } from "@/types/modular";
 import { galleryFor } from "./links";
 import { useDraftEditing } from "./useDraftEditing";
@@ -24,13 +28,13 @@ type DraftEditorProps = {
   /** Every template's facts and small picture, for the Design tab's Type. */
   templates: Record<string, CreateTemplate>;
   pictures: Record<string, ReactNode>;
+  /** Each language's guest namespaces: the preview speaks the draft's. */
+  guestCatalogs: Record<Language, AbstractIntlMessages>;
 } & (
   | { kind: "modular"; templateId: string; library: ModularLibrary }
   | {
       kind: "simple";
       template: InvitationTemplate;
-      /** Each language's guest namespaces: the reply panel speaks the draft's. */
-      guestCatalogs: Record<Language, AbstractIntlMessages>;
       /** Every simple template's sample words by id, then language. */
       samples: Record<
         string,
@@ -96,8 +100,10 @@ export function DraftEditor(props: DraftEditorProps) {
             template,
             { date, language },
             simpleCard(
-              own?.card ?? null,
-              from ? props.samples[from]?.[language] : null,
+              own,
+              template,
+              from ? props.samples[from]?.[own?.language ?? language] : null,
+              language,
             ),
           )}
           initialEnvelope={(own?.card ?? card)?.envelope}
@@ -133,8 +139,12 @@ export function DraftEditor(props: DraftEditorProps) {
       sections,
       values,
     };
+    const before = library.templates.find(({ id }) => id === own.templateId);
+    if (before) {
+      const was = own.language ?? language;
+      initial = switchModularLanguage(initial, before, library, was, language);
+    }
     if (from && template) {
-      const before = library.templates.find(({ id }) => id === from);
       initial = applyTemplate(initial, before, template, library, language);
     }
   } else if (template) {
@@ -153,6 +163,7 @@ export function DraftEditor(props: DraftEditorProps) {
         templateId={templateId}
         basics={{ date }}
         language={language}
+        guestCatalogs={props.guestCatalogs}
         questions={questions}
         draft={editing}
         backTo={galleryFor(draft)}
@@ -171,13 +182,24 @@ export function DraftEditor(props: DraftEditorProps) {
  * A simple card as the editor starts from it. Made on another simple template
  * (`samples` are that template's), only the words its host changed go on;
  * matching fields carry them, the rest are this template's samples.
+ * Made on this one, its untouched samples follow the draft's `language`.
  */
 function simpleCard(
-  card: Draft["card"],
+  own: KeptCard | null,
+  template: InvitationTemplate,
   samples: Record<string, string> | null | undefined,
+  language: Language,
 ): InvitationDoc | null {
-  if (card?.kind !== "simple") return null;
-  const values = samples ? ownValues(card.values, samples) : card.values;
+  if (own?.card.kind !== "simple") return null;
+  const { card } = own;
+  const values = samples
+    ? ownValues(card.values, samples)
+    : switchCardLanguage(
+        template.fields,
+        card.values,
+        own.language ?? language,
+        language,
+      );
   return { ...card, values, version: 0 };
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { applyTemplate, initialState } from "@/modular/state";
+import { applyTemplate, initialState, lookChanged } from "@/modular/state";
 import type {
   ModularLibrary,
   ModularState,
@@ -200,4 +200,26 @@ test("without the template it started from, every value counts as the host's", (
     places: [{ name: "From place" }],
   });
   expect(next.values.t).toEqual({ heading: "From t" });
+});
+
+test("the look counts as changed by a colour, a style or a section, never by words or the envelope", () => {
+  const fresh = initialState(FROM, LIBRARY, "en");
+  const changed = (state: ModularState) => lookChanged(state, FROM, LIBRARY);
+  expect(changed(fresh)).toBe(false);
+  expect(
+    changed({ ...fresh, envelope: false, values: { s: { heading: "Mine" } } }),
+  ).toBe(false);
+  expect(changed({ ...fresh, palette: "p9" })).toBe(true);
+  expect(changed({ ...fresh, fontPair: "f9" })).toBe(true);
+  expect(changed({ ...fresh, pattern: "x9" })).toBe(true);
+  expect(changed({ ...fresh, corners: "c9" })).toBe(true);
+  const [first, ...rest] = fresh.sections;
+  expect(
+    changed({ ...fresh, sections: [{ ...first, variant: "b" }, ...rest] }),
+  ).toBe(true);
+  expect(
+    changed({ ...fresh, sections: [{ ...first, on: !first.on }, ...rest] }),
+  ).toBe(true);
+  /* The template is gone: nothing to compare with, so the host is asked. */
+  expect(lookChanged(fresh, undefined, LIBRARY)).toBe(true);
 });
