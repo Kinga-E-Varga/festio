@@ -9,10 +9,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useLeaveFestio } from "@/lib/history";
 import type { IconName } from "@/types/dashboard";
 
-/**
- * The editor's main action. The editors save; the print page has nothing to
- * save, so it exports.
- */
+/** The editor's main action. The editors save; the print page exports, with a quiet Save beside it while the event takes saves. */
 export type EditorAction =
   | {
       kind: "save";
@@ -22,7 +19,11 @@ export type EditorAction =
       /** In place of "Save": a draft's Continue. */
       label?: string;
     }
-  | { kind: "export"; onExport: () => void };
+  | {
+      kind: "export";
+      onExport: () => void;
+      save?: { dirty: boolean; onSave: () => void };
+    };
 
 /** One of the side panel's views, as a button on the strip. */
 export interface StripView<Id extends string = string> {
@@ -61,7 +62,7 @@ interface StripButtonProps extends ComponentProps<"button"> {
   text?: string;
 }
 
-/** A strip button: its icon in its circle over its label. The panel's views, and the preview's Finalize. */
+/** A strip button: its icon in its circle over its label. The panel's views, print's Save, and the preview's Finalize. */
 export function StripButton({
   icon,
   label,
@@ -98,12 +99,12 @@ interface EditorStripProps<Id extends string> {
 /**
  * The editor's strip down the right edge, built like the dashboard's
  * right-hand strip but labelled, as hosts meet it rarely: Save (faded while
- * there is nothing to save) or Export on top, then the panel's views (each
+ * there is nothing to save) or Export on top (print's Save under it), then the panel's views (each
  * opens the panel on it, the open one closes it), one column with one gap,
  * and Quit at the foot under a short rule, its icon alone, as the
  * dashboard strip's Quit dashboard. Where the panel covers the
  * page (below `--breakpoint-invite`) it turns into a bar across the top, the
- * panel opening under it: Quit at the left, the views, Save at the right. Not along the bottom, where the simple
+ * panel opening under it: Quit at the left edge, Save at the right, always in the same place, the views spread evenly between. Not along the bottom, where the simple
  * invitation's own reply bar sits. Festio's own chrome, never the
  * invitation's. Level with the side panel (z-50) and after it, so Quit's tip
  * lies over the open panel, not under it.
@@ -129,7 +130,8 @@ function EditorStrip<Id extends string>({
 
   return (
     <div className="relative z-50 flex shrink-0 items-center border-neutral-300 bg-neutral-125 font-sans max-invite:order-first max-invite:h-topbar max-invite:justify-between max-invite:border-b max-invite:px-2 invite:h-full invite:w-strip invite:flex-col invite:border-l invite:pt-chrome-top invite:pb-chrome-top">
-      <div className="flex items-center max-invite:flex-1 max-invite:justify-evenly invite:flex-col invite:gap-5">
+      {/* No box of its own in the top bar: its buttons and Quit spread as one row. */}
+      <div className="contents invite:flex invite:flex-col invite:items-center invite:gap-5">
         {views.map((each) => {
           const current = open && view === each.id;
           return (
@@ -144,6 +146,15 @@ function EditorStrip<Id extends string>({
             />
           );
         })}
+        {action.kind === "export" && action.save ? (
+          <StripButton
+            icon="check"
+            label={t("save")}
+            disabled={!action.save.dirty}
+            onClick={action.save.onSave}
+            className="disabled:pointer-events-none disabled:opacity-40 invite:-order-1"
+          />
+        ) : null}
         <button
           type="button"
           disabled={save && !action.dirty}

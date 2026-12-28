@@ -3,8 +3,8 @@
 Moves `main` up to `develop` and pushes it. `main` is what's deployed, so this deploys.
 Running this action is the user's permission to push `main`. Never run it on your own.
 
-1. Check: on `develop`, nothing uncommitted except the close-out edit (the history line and
-   the reset `context/current-feature.md`), and `develop` is pushed (`git status` shows it up
+1. Check: on `develop`, nothing uncommitted except what the Commits rules leave for the next
+   feature's commit, and `develop` is pushed (`git status` shows it up
    to date with `origin/develop`). If not, stop and say what's off.
 2. Show what's going out: `git log --oneline main..develop`. If it's empty, say there's
    nothing to release and stop.

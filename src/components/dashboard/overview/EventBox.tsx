@@ -80,16 +80,13 @@ function CornerLink({
 
 /**
  * Edit (View on a past or kept invitation) and Print on the Overview's invitation
- * picture, which places them on its corner. Print only for a card: a website
- * has no printable page.
+ * picture, which places them on its corner.
  */
 export function PreviewActions({
   event,
-  printable,
   keepsake = false,
 }: {
   event: DashboardEvent;
-  printable: boolean;
   /** A past or closed event's invitation: view only. */
   keepsake?: boolean;
 }) {
@@ -114,13 +111,11 @@ export function PreviewActions({
           label={t("editInvitation")}
         />
       )}
-      {printable ? (
-        <CornerLink
-          page={eventPage(event, "print")}
-          icon="printer"
-          label={t("printInvitation")}
-        />
-      ) : null}
+      <CornerLink
+        page={eventPage(event, "print")}
+        icon="printer"
+        label={t("printInvitation")}
+      />
     </div>
   );
 }

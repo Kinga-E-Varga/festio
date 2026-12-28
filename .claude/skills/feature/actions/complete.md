@@ -35,7 +35,7 @@ the Commits rules in `.claude/skills/feature/rules.md`.
    If any fails, stop and fix it before going on. In `context/current-feature.md` set **Status: Completed** — that line only, nothing
    else in the file. Delete `.superpowers/` if it exists. If the change moved a route, a
    top-level `src/` directory, a file in `src/lib/`, or a component between folders, update
-   `context/repo-map.md` (or the matching `context/map/` file). Then stage all changes and
+   its `context/map/` file. Then stage all changes and
    commit.
 3. Switch to develop and merge the feature branch (no push yet). If develop hasn't moved
    since the branch was cut, `git merge --ff-only` will just work. If it has, rebase the

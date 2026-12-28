@@ -142,11 +142,25 @@ export function scheduleDay(iso: string, language: Language): string {
   if (!isRealDate(date)) return "";
   const locale = LANGUAGE_LOCALE[language];
   const name = date.toLocaleDateString(locale, { weekday: "long" });
-  const short = date.toLocaleDateString(locale, {
-    day: "numeric",
-    month: "short",
-  });
-  return `${name.charAt(0).toLocaleUpperCase(locale)}${name.slice(1)} · ${short}`;
+  return `${name.charAt(0).toLocaleUpperCase(locale)}${name.slice(1)} · ${shortDay(iso, language)}`;
+}
+
+/** "18 Sept", in the invitation's language; empty for no real date. */
+export function shortDay(iso: string, language: Language): string {
+  const date = day(iso);
+  return isRealDate(date)
+    ? date.toLocaleDateString(LANGUAGE_LOCALE[language], {
+        day: "numeric",
+        month: "short",
+      })
+    : "";
+}
+
+/** A date in numbers, "2027-09-18" as 18, 09 and 2027: Hungarian writes the year, then the month, first. */
+export function dateParts(iso: string, language: Language) {
+  const [year = "", month = "", day = ""] = iso.split("-");
+  const yearFirst = language === "hu";
+  return { year, dayMonth: yearFirst ? [month, day] : [day, month], yearFirst };
 }
 
 /** "18 September 2027", in the invitation's language. */

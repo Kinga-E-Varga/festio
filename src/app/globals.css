@@ -544,6 +544,16 @@
 }
 
 /*
+ * A print cover's text size, in millimetres of the page (`.strip-cover`),
+ * less when `FitWords` has to shrink the host's words.
+ */
+@utility text-mm-* {
+  font-size: calc(
+    --value([number]) * var(--spacing) * var(--line-fit, 1) * var(--fit, 1)
+  );
+}
+
+/*
  * The small caps label: section headings in the nav and footer, stat and
  * tally names, panel titles, field labels. Spacing stays with each use.
  */
@@ -1755,6 +1765,179 @@
 
   .fold-page.fold-flap[data-open="true"] {
     transform: rotateY(-180deg);
+  }
+
+  /*
+   * A Signature printable: one strip of four A6 landscape pages, folded back
+   * and forth. The stage scrolls, as the strip opened out is taller than a
+   * screen; `100cqw` in it is the room beside the panel.
+   */
+  .strip-stage {
+    container-type: size;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    min-inline-size: 0;
+    overflow-y: auto;
+    padding-block: 40px;
+  }
+
+  /* The strip and its caption, one button over both; in the middle while there is room. */
+  .strip-stack {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    margin-block: auto;
+  }
+
+  /*
+   * The strip, as tall as what shows of it: one page shut, four open, less
+   * what their tilt takes (`--tilt`). The vanishing point is its middle: any
+   * higher and the last page would look squashed. The cover lies flat. A container: its pages' sizes hang off its width.
+   */
+  .strip {
+    --page-w: min(560px, 100cqw - 40px);
+    --page-h: round(var(--page-w) * 105 / 148, 1px);
+    /* Opened out, how far each page after the cover leans, away and back in turn: a concertina, not a flat sheet. */
+    --tilt: 11deg;
+    container-type: inline-size;
+    position: relative;
+    flex: none;
+    inline-size: var(--page-w);
+    block-size: var(--page-h);
+    perspective: 1600px;
+    filter: drop-shadow(0 2px 6px #2f281f80);
+    transition: block-size 1100ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .strip[data-open="true"] {
+    block-size: calc(var(--page-h) * 3.85);
+  }
+
+  /*
+   * A page, each inside the one before and hinged on that one's foot. Shut,
+   * every fold turns the other way, so they stack behind the cover; a degree
+   * short of flat keeps them from meeting it. (Turned over, a page's own
+   * "behind" is the other way too.)
+   */
+  .strip-page {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    block-size: 100%;
+    transform-origin: top;
+    transform-style: preserve-3d;
+    transition: transform 1100ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  /* Its height off the strip's width: in here `100cqw` is the strip, not the stage, so `--page-h` would come out short. */
+  .strip > .strip-page {
+    inset-block-start: 0;
+    block-size: round(100cqw * 105 / 148, 1px);
+  }
+
+  .strip[data-open="true"] .strip-page[data-fold="back"] {
+    transform: rotateX(calc(var(--tilt) * -1));
+  }
+
+  /* Hinged on a page that leans the other way: twice as far, to lean as much. */
+  .strip[data-open="true"] .strip-page[data-fold="front"] {
+    transform: rotateX(calc(var(--tilt) * 2));
+  }
+
+  .strip[data-open="true"]
+    .strip-page[data-fold="front"]
+    > .strip-page[data-fold="back"] {
+    transform: rotateX(calc(var(--tilt) * -2));
+  }
+
+  .strip[data-open="false"] .strip-page[data-fold="back"] {
+    transform: rotateX(-179deg);
+  }
+
+  .strip[data-open="false"] .strip-page[data-fold="front"] {
+    transform: rotateX(179deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .strip,
+    .strip-page {
+      transition: none;
+    }
+  }
+
+  /*
+   * A printed page. Its text is all in `em` off this size, 37 to its width,
+   * shrunk by `--paper-scale` when it holds a lot (`usePaperFits`).
+   */
+  .strip-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    backface-visibility: hidden;
+    background-color: var(--paper);
+    color: var(--paper-ink);
+    font-family: var(--font-primary);
+    font-size: calc(100cqw / 37 * var(--paper-scale, 1));
+    overflow-wrap: anywhere;
+  }
+
+  /* The strip's other side: nothing is printed on it. */
+  .strip-face[data-side="blank"] {
+    background-color: #ffffff;
+    transform: rotateX(180deg);
+  }
+
+  /* The folds, a soft shade either side of each. */
+  .strip-page > .strip-page > .strip-face[data-side="print"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgb(60 50 30 / 0.07),
+      rgb(60 50 30 / 0.03) 3%,
+      transparent 9%
+    );
+  }
+
+  /* The pages that lean away catch a little less light. */
+  .strip-page[data-fold="back"] > .strip-face[data-side="print"]::after {
+    background-color: rgb(60 50 30 / 0.05);
+  }
+
+  /*
+   * The cover, in millimetres of the printed page: one step of Tailwind's
+   * spacing is 1 mm in it (`w-74` is half the page), and `text-mm-[…]` sets
+   * its lettering. `100cqw` is the page's width, the strip's.
+   */
+  .strip-cover {
+    --spacing: calc(100cqw / 148);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /* Every page once, unseen, at one size: what `usePaperFits` measures. */
+  .strip-measure {
+    container-type: inline-size;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 592px;
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  .strip-measure > .strip-face {
+    position: relative;
+    block-size: 420px;
   }
 
   /* The printed card's faces (`.leaf`) on the print page. */

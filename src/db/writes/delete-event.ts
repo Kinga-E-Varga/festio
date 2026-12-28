@@ -83,6 +83,7 @@ export function leftoverEvent(
     templateId: doc.templateId,
     questions: doc.questions,
     ...(doc.print && { print: doc.print }),
+    ...(doc.concertina && { concertina: doc.concertina }),
     counts: EMPTY_COUNTS,
     summary: EMPTY_SUMMARY,
     frozen: null,

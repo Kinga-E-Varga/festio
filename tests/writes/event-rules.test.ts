@@ -7,6 +7,7 @@ import {
   writeEventSettings,
   writeFreeze,
   writeFreezeMessage,
+  writeConcertina,
   writePrintSettings,
   writeReopen,
 } from "@/db/writes/event";
@@ -27,6 +28,7 @@ import {
   storedEvent,
   TEST_HOST,
 } from "../helpers/events";
+import type { ConcertinaSettings } from "@/types/print";
 
 /*
  * Past and frozen are the saves' own rules, on the event's clock. NOW is
@@ -48,6 +50,22 @@ const PRINT = {
   headline: "Hi",
   note: "Reply",
 } as const;
+
+const CONCERTINA: ConcertinaSettings = {
+  tinted: true,
+  second: "text",
+  third: "location",
+  last: "reply",
+  text: "Join us",
+  times: [{ place: "Party\nHall", time: "18:00", date: "2027-06-04" }],
+  noteTexts: [{ title: "Books", body: "" }],
+  noteColors: true,
+  hiddenEvents: ["2027-06-05\n15:00\nCake"],
+  scheduleTitle: "The day",
+  locationTitle: "Where",
+  contactTitle: "Call us",
+  replyTitle: "Coming?",
+};
 
 const FROZEN = {
   frozen: {
@@ -402,6 +420,10 @@ describe("a past event is read only", () => {
       await refusedWith(writePrintSettings(TEST_HOST, id, PRINT, NOW)),
     ).toBe("notAllowed");
     expect((await storedEvent(id)).print).toBeUndefined();
+    expect(
+      await refusedWith(writeConcertina(TEST_HOST, id, CONCERTINA, NOW)),
+    ).toBe("notAllowed");
+    expect((await storedEvent(id)).concertina).toBeUndefined();
   });
 
   test("frozen, its settings, invitation and print still save", async () => {
@@ -420,5 +442,12 @@ describe("a past event is read only", () => {
     expect(
       await refusedWith(writePrintSettings(TEST_HOST, id, PRINT, NOW)),
     ).toBe("ok");
+    expect(
+      await refusedWith(writeConcertina(TEST_HOST, id, CONCERTINA, NOW)),
+    ).toBe("ok");
+    /* Each printable keeps its own settings. */
+    const saved = await storedEvent(id);
+    expect(saved.concertina).toEqual(CONCERTINA);
+    expect(saved.print).toEqual(PRINT);
   });
 });

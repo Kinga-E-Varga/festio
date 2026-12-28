@@ -6,6 +6,7 @@ import { freshSignIn } from "@/db/reads/session";
 import { dateSchema } from "@/db/schemas/common";
 import {
   eventSettingsSchema,
+  concertinaSchema,
   printSettingsSchema,
   type EventSettings,
 } from "@/db/schemas/event";
@@ -14,6 +15,7 @@ import {
   writeFreeze,
   writeFreezeMessage,
   writeEventSettings,
+  writeConcertina,
   writePrintSettings,
   writeReopen,
 } from "@/db/writes/event";
@@ -21,7 +23,7 @@ import { syncEmailVerified } from "@/db/writes/user";
 import { SaveRefused, type SaveError } from "@/db/writes/save";
 import { hostSave } from "@/actions/host-save";
 import type { ActionResult } from "@/types/actions";
-import type { PrintSettings } from "@/types/print";
+import type { ConcertinaSettings, PrintSettings } from "@/types/print";
 
 /** The browser's fresh sign-in, proof it's the host before a step that can't be undone. */
 const idTokenSchema = z.string().min(1);
@@ -54,6 +56,19 @@ export async function savePrintSettings(
     printSettingsSchema,
     print,
     (hostId, data) => writePrintSettings(hostId, eventId, data, new Date()),
+    { refresh: false },
+  );
+}
+
+/** The same for a Signature printable. */
+export async function saveConcertina(
+  eventId: string,
+  concertina: ConcertinaSettings,
+): Promise<ActionResult<undefined, SaveError>> {
+  return hostSave(
+    concertinaSchema,
+    concertina,
+    (hostId, data) => writeConcertina(hostId, eventId, data, new Date()),
     { refresh: false },
   );
 }

@@ -2,6 +2,8 @@
 
 The regression, page and cost tests in `tests/`. Part of `context/repo-map.md`.
 
+Vitest on its own emulator: `lib/` (plain functions), `writes/` (the saves), `app/` (`npm run test:app`), `cost/` (`npm run cost`), `helpers/`.
+
 Vitest, run with `npm test`. It starts its own Firestore and Storage emulators (`firebase.test.json`, their own ports and `demo-…-test` project), so it never touches the dev emulators or their seed. Its Auth emulator runs too (the account deletions make real logins); `setup/global.ts` empties it with Firestore. `vitest.config.mts` sets the test env, including the server's clock (`TZ`, New York, never an event's zone). Vitest 4, not 5: 5 needs `@types/node` 22 or later, the project is on 20.
 
 - `setup/global.ts` — refuses anything but the test emulator, then empties it once (Firestore and Auth).

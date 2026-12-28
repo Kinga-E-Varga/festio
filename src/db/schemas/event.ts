@@ -1,5 +1,14 @@
 import { z } from "zod";
 import {
+  CONCERTINA_EVENT_MAX,
+  CONCERTINA_EVENTS_MAX,
+  CONCERTINA_NOTE_BODY_MAX,
+  CONCERTINA_NOTE_TITLE_MAX,
+  CONCERTINA_NOTES_MAX,
+  CONCERTINA_PLACE_MAX,
+  CONCERTINA_TEXT_MAX,
+  CONCERTINA_TIMES_MAX,
+  CONCERTINA_TITLE_MAX,
   FREEZE_MESSAGE_MAX,
   PASSWORD_PATTERN,
   RSVP_OPTION_MAX,
@@ -170,7 +179,7 @@ export const questionsInputSchema = z
 
 export const printShapeSchema = z.enum(["flat", "folded"]);
 
-/** The printable's settings, saved when it is exported. */
+/** The printable's settings, saved on Save or Export. */
 export const printSettingsSchema = z.object({
   shape: printShapeSchema,
   /** Whether the faces the host writes are printed on the template's colour or on bare paper. */
@@ -183,6 +192,55 @@ export const printSettingsSchema = z.object({
   headline: z.string(),
   /** The smaller line under it, pointing the guest at the link. */
   note: z.string(),
+});
+
+const concertinaNoteSchema = z.object({
+  title: z.string().max(CONCERTINA_NOTE_TITLE_MAX),
+  body: z.string().max(CONCERTINA_NOTE_BODY_MAX),
+  /** Switched off: kept, not printed. */
+  off: z.boolean().optional(),
+});
+
+/**
+ * The Signature printable's settings (a concertina card of four pages),
+ * saved on Save or Export: what pages 2 to 4 hold, page 1 being the cover.
+ * Ids are stored, so never renamed.
+ */
+export const concertinaSchema = z.object({
+  /** Whether the pages after the cover are printed on the palette's colours or on bare paper. */
+  tinted: z.boolean(),
+  second: z.enum(["text", "textLocation", "location"]),
+  third: z.enum(["location", "schedule", "notes"]),
+  last: z.enum(["reply", "replyContact"]),
+  /** The card's own words: they open on the invitation's text box, and part from it once saved. */
+  text: z.string().max(CONCERTINA_TEXT_MAX),
+  /** When each location starts, printed while the schedule isn't on the card; `place` is `placeKey`. */
+  times: z
+    .array(
+      z.object({
+        place: z.string().max(CONCERTINA_PLACE_MAX),
+        /** Empty while the host has only set the date. */
+        time: z.union([z.iso.time({ precision: -1 }), z.literal("")]),
+        /** Only when it is on another day than the event. */
+        date: dateSchema.optional(),
+      }),
+    )
+    .max(CONCERTINA_TIMES_MAX)
+    .default([]),
+  /** The card's own helpful notes, once the host edits them: until then, the invitation's. An empty one, or one switched off, isn't printed. */
+  noteTexts: z.array(concertinaNoteSchema).max(CONCERTINA_NOTES_MAX).optional(),
+  /** Whether the dress code's colours are printed under the first. */
+  noteColors: z.boolean().default(false),
+  /** The schedule's events the host left off the card, by `PaperDay`'s ids. */
+  hiddenEvents: z
+    .array(z.string().max(CONCERTINA_EVENT_MAX))
+    .max(CONCERTINA_EVENTS_MAX)
+    .default([]),
+  /** The pages' titles on the card, once the host edits them: until then, the invitation's. */
+  scheduleTitle: z.string().max(CONCERTINA_TITLE_MAX).optional(),
+  locationTitle: z.string().max(CONCERTINA_TITLE_MAX).optional(),
+  contactTitle: z.string().max(CONCERTINA_TITLE_MAX).optional(),
+  replyTitle: z.string().max(CONCERTINA_TITLE_MAX).optional(),
 });
 
 /**
@@ -263,6 +321,7 @@ export const eventFieldsSchema = z.object({
   templateId: z.string().min(1).optional(),
   questions: z.array(storedQuestionSchema),
   print: printSettingsSchema.optional(),
+  concertina: concertinaSchema.optional(),
   counts: eventCountsSchema,
   summary: replySummarySchema,
   /**

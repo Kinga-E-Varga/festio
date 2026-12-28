@@ -65,6 +65,7 @@ function toDashboardEvent(
       ? todayIn(doc.timeZone, doc.frozen.at.toDate())
       : undefined,
     print: doc.print,
+    concertina: doc.concertina,
     version: doc.version,
     dataVersion: doc.dataVersion,
     invitationVersion: doc.invitationVersion,

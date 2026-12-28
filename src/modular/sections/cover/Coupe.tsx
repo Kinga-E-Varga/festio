@@ -5,7 +5,7 @@ import { OWN_BOX, PAUSE } from "./motion";
  * so any palette gets a coupe that matches it: the glass and the stars
  * lighter, the drink near white, the bow tie much darker.
  */
-const COLORS =
+export const COUPE_COLORS =
   "[--coupe-glass:color-mix(in_oklab,var(--m-accent),white_48%)] [--coupe-drink:color-mix(in_oklab,var(--m-accent),white_90%)] [--coupe-bubble:color-mix(in_oklab,var(--m-accent),white_92%)] [--coupe-star:color-mix(in_oklab,var(--m-accent),white_40%)] [--coupe-tie:color-mix(in_oklab,var(--m-accent),black_62%)] [--coupe-knot:color-mix(in_oklab,var(--m-accent),black_40%)]";
 
 /*
@@ -13,7 +13,7 @@ const COLORS =
  * if cut by hand: arms of different lengths, not quite evenly spaced. The
  * stars take them in turn.
  */
-const STARS = [
+export const STARS = [
   "M0.3,-10.3 L3,-3.5 L10.5,-2.8 L4,0.9 L5.1,8.7 L-0.3,3.7 L-5.3,7.4 L-4,1.2 L-8.8,-1.9 L-2.9,-3.5 Z",
   "M-0.7,-10.9 L2.2,-3.7 L8.4,-3.5 L3.5,1.5 L5.4,8 L0.1,4.1 L-5.6,9 L-3.5,1.4 L-8.9,-1.9 L-2.7,-3.6 Z",
   "M-0.9,-10.2 L2.8,-3.6 L8.5,-3.2 L4,1.5 L6.4,8 L0.1,4.4 L-4.7,7.7 L-3.8,0.9 L-10.2,-2.7 L-2.1,-3 Z",
@@ -39,8 +39,9 @@ const BUBBLES = [
     r: 3.5,
     delay: "motion-safe:[animation-delay:1.1s,19.1s]",
   },
-  { cx: 94, cy: 4, r: 4, delay: "motion-safe:[animation-delay:2.1s,20.1s]" },
   { cx: 110, cy: 40, r: 3, delay: "motion-safe:[animation-delay:0.5s,18.5s]" },
+  /* The highest, last: the print cover leaves it out (`topBubble`). */
+  { cx: 94, cy: 4, r: 4, delay: "motion-safe:[animation-delay:2.1s,20.1s]" },
 ];
 
 /* The fizz in the drink. */
@@ -157,7 +158,7 @@ export function CoverStars({ margins = false }: { margins?: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 ${COLORS}`}
+      className={`pointer-events-none absolute inset-0 ${COUPE_COLORS}`}
     >
       {stars.map((place, index) => (
         <svg
@@ -184,22 +185,30 @@ export function CoverStars({ margins = false }: { margins?: boolean }) {
  * the bow tie's left wing is the bigger. The bubbles rise, the stars twinkle and the
  * fizz shimmers for a while (`PAUSE`), unless the guest asks for less motion.
  */
-export function Coupe({ className }: { className: string }) {
+export function Coupe({
+  className,
+  topBubble = true,
+}: {
+  className: string;
+  topBubble?: boolean;
+}) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 -10 200 290"
-      className={`overflow-visible ${COLORS} ${className}`}
+      className={`overflow-visible ${COUPE_COLORS} ${className}`}
     >
-      {BUBBLES.map(({ cx, cy, r, delay }) => (
-        <circle
-          key={cx}
-          cx={cx}
-          cy={cy}
-          r={r}
-          className={`fill-(--coupe-bubble) motion-safe:animate-rise ${PAUSE} ${delay}`}
-        />
-      ))}
+      {(topBubble ? BUBBLES : BUBBLES.slice(0, -1)).map(
+        ({ cx, cy, r, delay }) => (
+          <circle
+            key={cx}
+            cx={cx}
+            cy={cy}
+            r={r}
+            className={`fill-(--coupe-bubble) motion-safe:animate-rise ${PAUSE} ${delay}`}
+          />
+        ),
+      )}
       {GLASS_STARS.map(({ at, delay }, index) => (
         <g key={at} transform={at}>
           <path

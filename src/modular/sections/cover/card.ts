@@ -78,6 +78,9 @@ export function drawingRoom(
   return `${DRAWING_ROOM} ${DRAWING_CAPS[caps]} ${drawingLook(drawingOf(text(values, "drawing")))}`;
 }
 
+/** A drawing as big as its room (a size container) allows, never cropped; its colours are the caller's. */
+export const DRAWING_WHOLE = `${DRAWING} h-[min(100cqh,calc(100cqw*var(--drawing-h)/var(--drawing-w)))]`;
+
 /*
  * The drawing, in the ink, as big as its room (`drawingRoom`) allows, never
  * cropped. Its filled shape under the lines (`--drawing-ground`) is the
@@ -86,7 +89,7 @@ export function drawingRoom(
  * goes the other way: `CARD_STAGE`'s `--card-drawing`, the palette's ink and
  * muted ink half and half.
  */
-export const DRAWING_FIT = `${DRAWING} text-(--m-ink) [--drawing-ground:var(--m-surface)] dark-palette:[--drawing-ground:var(--card-drawing)] h-[min(100cqh,calc(100cqw*var(--drawing-h)/var(--drawing-w)))]`;
+export const DRAWING_FIT = `${DRAWING_WHOLE} text-(--m-ink) [--drawing-ground:var(--m-surface)] dark-palette:[--drawing-ground:var(--card-drawing)]`;
 
 /*
  * Small round bites along two opposite edges: `BITES_Y` the top and bottom,

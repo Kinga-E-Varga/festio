@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { INFO_SOFT, INPUT } from "@/components/dashboard/styles";
 import { PickCard } from "@/components/editor/PickCard";
-import { SwitchCard } from "@/components/editor/SwitchCard";
 import { SidePanel } from "@/components/invitation/SidePanel";
 import type { PrintSettings, PrintShape } from "@/types/print";
+import { Instructions } from "./Instructions";
+import { LineField } from "./LineField";
+import { PaperColour } from "./PaperColour";
 
 /*
  * Each shape's id is also its key into `PrintPanel` — its label, and under
@@ -70,39 +71,31 @@ export function PrintPanel({
           />
         </fieldset>
 
-        <fieldset className="flex flex-col mb-6">
-          <legend className="mb-2.5 editor-heading">{t("background")}</legend>
-          <SwitchCard
-            id="print-tinted"
-            label={t("tinted")}
-            checked={settings.tinted}
-            onChange={(on) => onChange("tinted", on)}
+        <PaperColour
+          tinted={settings.tinted}
+          onChange={(on) => onChange("tinted", on)}
+          className="mb-6"
+        />
+
+        <div className="mb-6 flex flex-col gap-6">
+          <LineField
+            id="print-headline"
+            label={t("message")}
+            placeholder={t("optional")}
+            value={settings.headline}
+            onChange={(value) => onChange("headline", value)}
           />
-        </fieldset>
 
-        <LineField
-          id="print-headline"
-          label={t("message")}
-          placeholder={t("optional")}
-          value={settings.headline}
-          onChange={(value) => onChange("headline", value)}
-        />
+          <LineField
+            id="print-note"
+            label={t("secondLine")}
+            placeholder={t("optional")}
+            value={settings.note}
+            onChange={(value) => onChange("note", value)}
+          />
+        </div>
 
-        <LineField
-          id="print-note"
-          label={t("secondLine")}
-          placeholder={t("optional")}
-          value={settings.note}
-          onChange={(value) => onChange("note", value)}
-        />
-
-        {/* The event editor's info colours, its edge and rule a shade lighter than its words. */}
-        <div
-          className={`flex flex-col rounded-ui border border-info-600 p-4 ${INFO_SOFT}`}
-        >
-          <p className="mb-3 border-b border-info-600 pb-2 text-center text-[12.5px] font-semibold">
-            {t("instructions")}
-          </p>
+        <Instructions>
           {/*
            * Both sets of instructions are laid in the same cell, the one the
            * host is not reading hidden rather than removed. The box is then
@@ -130,42 +123,8 @@ export function PrintPanel({
               </ul>
             ))}
           </div>
-        </div>
+        </Instructions>
       </div>
     </SidePanel>
-  );
-}
-
-interface LineFieldProps {
-  id: string;
-  label: string;
-  placeholder: string;
-  value: string;
-  onChange: (value: string) => void;
-}
-
-/** One of the two printed lines: a label over a short textarea. */
-function LineField({
-  id,
-  label,
-  placeholder,
-  value,
-  onChange,
-}: LineFieldProps) {
-  return (
-    <div className="mb-6 flex flex-col gap-1.5">
-      <label htmlFor={id} className="editor-heading">
-        {label}
-      </label>
-      <textarea
-        id={id}
-        rows={3}
-        maxLength={120}
-        placeholder={placeholder}
-        value={value}
-        onChange={(control) => onChange(control.target.value)}
-        className={`${INPUT} resize-none`}
-      />
-    </div>
   );
 }

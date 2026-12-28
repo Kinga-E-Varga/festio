@@ -1,6 +1,6 @@
 ---
 name: look
-description: See a page of the running dev server — measure elements, screenshot on request. Use to check a layout or visual change, or when a layout bug is reported.
+description: See a page of the running dev server — measure elements, screenshot on request. Use when the user asks to see a page, or to find a visual bug that can't be placed from the code.
 argument-hint: "[path] [--section id] [--style name] [--width 800,970] [--measure sel] [--shot]"
 ---
 

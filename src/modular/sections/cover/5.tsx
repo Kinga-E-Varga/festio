@@ -9,6 +9,7 @@ import {
   TONE_TEXT,
 } from "@/modular/styles";
 import type { VariantProps } from "@/types/modular";
+import { Diamonds, FLOWER_CORNER } from "./Flowers";
 
 /*
  * The corners' gap from the sides: when taller than wide the same small gap
@@ -27,20 +28,8 @@ const CORNER_GAP =
 const CORNER_SIZE =
   "[--corner-w:min(90cqw,63cqh)] @max-3xl:[--corner-w:min(90cqw,67.5cqh)] [@container(aspect-ratio>1)_and_(width<1600px)]:[--corner-w:min(49.5cqw,83cqh)] [@container(aspect-ratio>1)_and_(width>=1600px)]:[--corner-w:min(40.5cqw,83cqh)]";
 
-/*
- * The host's engraved flower corner, a file of its own (large, so it stays
- * out of the page's code), painted in the secondary through a mask, over its
- * filled-in shape in the surface colour (`wildflower-fill.svg`, the host's
- * fill layer: each flower and leaf solid), so the card doesn't
- * show through the petals. On a dark palette (`dark-palette`) the drawing in
- * the surface colour over a fill in the secondary, its outline much thinner
- * (`wildflower-fill-dark.svg`: a stroke of 0.75, not 2). Each file has 5 units
- * of room round the drawing's 251.95 × 212.19, so the fill's stroke isn't
- * cut, and both layers reach as far past the box (5 / 251.95, 5 / 212.19):
- * one box for both, so the browser rounds them to the same pixel. The box
- * keeps the drawing's proportions.
- */
-const FLOWERS = `absolute aspect-[251.95/212.19] w-(--corner-w) ${CORNER_GAP} ${CORNER_SIZE} before:absolute before:-inset-x-[1.9845%] before:-inset-y-[2.3563%] before:bg-(--m-surface) dark-palette:before:bg-(--m-secondary) before:mask-[url(/modular/cover/wildflower-fill.svg)] dark-palette:before:mask-[url(/modular/cover/wildflower-fill-dark.svg)] before:mask-contain before:mask-center before:mask-no-repeat after:absolute after:-inset-x-[1.9845%] after:-inset-y-[2.3563%] after:bg-(--m-secondary) dark-palette:after:bg-(--m-surface) after:mask-[url(/modular/cover/wildflower.svg)] after:mask-contain after:mask-center after:mask-no-repeat`;
+/* The flower corner (`FLOWER_CORNER`), sized and placed for this cover. */
+const FLOWERS = `${FLOWER_CORNER} w-(--corner-w) ${CORNER_GAP} ${CORNER_SIZE}`;
 
 /*
  * A card in the second surface colour, in from the cover's edges by its
@@ -62,16 +51,7 @@ function Divider() {
   return (
     <div className="mb-5 flex items-center gap-2.5 text-[color:var(--m-accent)]">
       <span className={RULE} />
-      <svg
-        viewBox="0 0 36 10"
-        className="h-2.5 w-9"
-        fill="currentColor"
-        aria-hidden
-      >
-        <path d="M4 2.4 6.6 5 4 7.6 1.4 5Z" />
-        <path d="M18 1 22 5 18 9 14 5Z" />
-        <path d="M32 2.4 34.6 5 32 7.6 29.4 5Z" />
-      </svg>
+      <Diamonds className="h-2.5 w-9" />
       <span className={RULE} />
     </div>
   );

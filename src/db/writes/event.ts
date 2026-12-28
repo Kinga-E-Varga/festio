@@ -13,7 +13,7 @@ import {
   type EventDoc,
   type EventSettings,
 } from "@/db/schemas/event";
-import type { PrintSettings } from "@/types/print";
+import type { ConcertinaSettings, PrintSettings } from "@/types/print";
 import { expectVersion, SaveRefused } from "@/db/writes/save";
 import { countsOf, readCountInputs } from "@/db/writes/counts";
 import { blockSlug, prepareClaim } from "@/db/writes/slugs";
@@ -251,5 +251,19 @@ export async function writePrintSettings(
     const { ref, doc } = await ownEvent(tx, hostId, eventId);
     refusePast(doc, now);
     tx.update(ref, { print });
+  });
+}
+
+/** The same for a Signature printable, in a field of its own: an event that changes type keeps both. */
+export async function writeConcertina(
+  hostId: string,
+  eventId: string,
+  concertina: ConcertinaSettings,
+  now: Date,
+): Promise<void> {
+  await db.runTransaction(async (tx) => {
+    const { ref, doc } = await ownEvent(tx, hostId, eventId);
+    refusePast(doc, now);
+    tx.update(ref, { concertina });
   });
 }

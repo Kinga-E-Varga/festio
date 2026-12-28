@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 /**
  * One of a radio group's choices on a plain line: a ring with a dot once
  * picked, its words beside it, and an optional line under them. Reply form
- * closes and Who can open the invitation.
+ * closes, Who can open the invitation, and what a Signature printable's
+ * pages show.
  */
 export function Choice({
   name,

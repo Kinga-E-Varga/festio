@@ -51,3 +51,18 @@ export const RSVP_QUESTION_MAX = 120;
 export const RSVP_OPTIONS_MIN = 2;
 export const RSVP_OPTIONS_MAX = 8;
 export const RSVP_OPTION_MAX = 60;
+
+/** The Signature printable's own words: as many as the invitation's text box takes. */
+export const CONCERTINA_TEXT_MAX = 300;
+/** Its start times: one per location, each kept under its location's own words (what happens there, the place or its address) and a number when two say the same. */
+export const CONCERTINA_TIMES_MAX = 3;
+export const CONCERTINA_PLACE_MAX = 203;
+/** Its schedule's events left out: at most all of them (four days of six), each under its own words (the date, the time, what happens). */
+export const CONCERTINA_EVENTS_MAX = 24;
+export const CONCERTINA_EVENT_MAX = 77;
+/** A title edited for it (the location's, the schedule's, the contact's, the reply's): two heading lines, as online. */
+export const CONCERTINA_TITLE_MAX = 161;
+/** Its helpful notes: how many fit a page, and each one's words, as many as the longest words online they can start as (two heading lines; the text and the section's line). */
+export const CONCERTINA_NOTES_MAX = 3;
+export const CONCERTINA_NOTE_TITLE_MAX = 161;
+export const CONCERTINA_NOTE_BODY_MAX = 541;

@@ -13,12 +13,7 @@ export async function loadTemplate(id: string): Promise<TemplateModule | null> {
   return (await loadSimpleTemplate(id)) ?? (await loadModularTemplate(id));
 }
 
-/**
- * A simple template, or null. For the page that only knows how to draw a
- * card — the print page — a modular template reads as not found until it
- * learns sections.
- */
-export async function loadSimpleTemplate(
+async function loadSimpleTemplate(
   id: string,
 ): Promise<SimpleTemplateModule | null> {
   try {
@@ -28,17 +23,12 @@ export async function loadSimpleTemplate(
   }
 }
 
-/**
- * An event's template, by the loader the page draws (`loadSimpleTemplate`
- * or `loadTemplate`), or the 404 page: for an event with no design yet and
- * for a template the loader doesn't find.
- */
-export async function loadEventTemplate<T>(
-  event: { templateId?: string },
-  load: (id: string) => Promise<T | null>,
-): Promise<T> {
+/** An event's template, or the 404 page: for an event with no design yet and for a template that isn't found. */
+export async function loadEventTemplate(event: {
+  templateId?: string;
+}): Promise<TemplateModule> {
   if (!event.templateId) notFound();
-  return (await load(event.templateId)) ?? notFound();
+  return (await loadTemplate(event.templateId)) ?? notFound();
 }
 
 async function loadModularTemplate(id: string): Promise<TemplateModule | null> {

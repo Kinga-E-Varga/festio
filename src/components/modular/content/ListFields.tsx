@@ -33,17 +33,20 @@ const LIST = "flex flex-col gap-4";
 const REMOVE =
   "cursor-pointer text-[11.5px] font-medium text-neutral-800 transition-colors hover:text-danger-800 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-neutral-800";
 
-/** An item's numbered name, with Remove at the right — or `end` in its place. */
+/** An item's numbered name, with Remove at the right, a `toggle` after it — or `end` in their place. */
 export function ItemHead({
   title,
   canRemove = false,
   onRemove,
+  toggle,
   end,
 }: {
   title: string;
   canRemove?: boolean;
   onRemove?: () => void;
-  /** Drawn instead of Remove: Helpful notes' part switches. */
+  /** The item's own switch: a printable's helpful notes. */
+  toggle?: ReactNode;
+  /** Drawn instead of Remove: Helpful notes' part switches, a printable's notes that stay. */
   end?: ReactNode;
 }) {
   const t = useTranslations("ContentTab");
@@ -52,22 +55,25 @@ export function ItemHead({
     <div className={`${HEAD_BAR} w-full justify-between bg-neutral-300`}>
       <span className="label-caps text-neutral-950!">{title}</span>
       {end ?? (
-        <button
-          type="button"
-          disabled={!canRemove}
-          aria-label={`${t("remove")}: ${title}`}
-          onClick={onRemove}
-          className={REMOVE}
-        >
-          {t("remove")}
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            disabled={!canRemove}
+            aria-label={`${t("remove")}: ${title}`}
+            onClick={onRemove}
+            className={REMOVE}
+          >
+            {t("remove")}
+          </button>
+          {toggle}
+        </div>
       )}
     </div>
   );
 }
 
 /** Add, an item head's bar and type in the soft action's colours; greyed out once the list is full. */
-function AddButton({
+export function AddButton({
   label,
   text,
   disabled,

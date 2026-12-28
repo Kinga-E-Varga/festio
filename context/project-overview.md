@@ -75,7 +75,14 @@ Lists active events with edit / print / guest list actions.
 Every event has a downloadable printable invitation. **PNG export in v1.**
 
 - **Simple:** printable = the same artifact as the online invitation. No separate layout.
-- **Modular:** separate printable layout, fixed slots, no free-form editing.
+- **Modular:** a concertina card, one strip of four A6 landscape pages printed on one side: a
+  print cover for the invitation's cover style, then what the host picks for pages 2 to 4 (text
+  and location; schedule or helpful notes; reply, with contacts), in the paper's own plain style
+  and the invitation's palette and fonts. The location is always on it, never twice. No
+  free-form editing.
+- **Both:** coloured paper or white; Save keeps unfinished settings, Export only a complete card.
+  Nothing edited for print reaches the online invitation. The image files and the real QR code
+  are not made yet (`context/features/pending/printing-export.md`).
 
 Full spec in `context/features/print.md`.
 
@@ -145,6 +152,5 @@ Conditional RSVP logic, PDF export, add-to-calendar / guest reminders, photo gal
 ## Unsettled — ask, don't assume
 
 - **Firestore schema and document shapes.** The Zod schemas in `src/db/schemas/` are the current shapes. Before adding collections, fields, or changing a shape, ask rather than assume. The answer-storage rules under RSVP are decided and hold regardless of final layout.
-- Which slots exist in the modular print layout and what content can fill each.
 - Which field input types templates need (text, long text, date, time, image, ...).
 - How a guest holding only a printed invitation reaches the online RSVP form (printed URL / QR / host shares separately).

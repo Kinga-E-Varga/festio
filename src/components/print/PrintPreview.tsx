@@ -5,6 +5,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import type { PrintSettings } from "@/types/print";
+import { QrStandIn } from "./QrStandIn";
 import front from "@/mock/inv-img/Screenshot 2026-07-27 213629.png";
 
 interface PrintPreviewProps {
@@ -206,52 +207,6 @@ function Front() {
 }
 
 /**
- * A stand-in for the code that will carry the invitation's address. Made up,
- * not encoded — nothing here scans. It is a fixed pattern rather than a
- * generated one so the card looks the same on every render, and it is drawn
- * at the size a real code will be so the face's spacing is already settled
- * when the encoder arrives.
- *
- * `#` is an inked module, `.` bare paper. The three seven-square eyes are
- * part of the pattern rather than drawn over it, which keeps the whole thing
- * one pass.
- */
-const QR_ROWS = [
-  "#######.#.#.#.#######",
-  "#.....#..##...#.....#",
-  "#.###.#.#..#..#.###.#",
-  "#.###.#...##..#.###.#",
-  "#.###.#.#.#...#.###.#",
-  "#.....#..#..#.#.....#",
-  "#######.#.#.#.#######",
-  "........#.##.........",
-  "#.#..###..#.##..#.#.#",
-  "..##.#.#.##..#.##..#.",
-  "#.##..#..#.##.#..##.#",
-  ".#..##.##..#..##.#..#",
-  "##.#..#.#..##.#.##.#.",
-  "........#.##..#.#..##",
-  "#######..#..##.#.##.#",
-  "#.....#.##.#..#.#..#.",
-  "#.###.#..##..##.#.##.",
-  "#.###.#.#.#.##..#..#.",
-  "#.###.#..#..#.##.##.#",
-  "#.....#.##.##..#.#..#",
-  "#######..#.#.##..##.#",
-];
-
-/**
- * The pattern as one path — a square per inked module — worked out once at
- * load rather than as a few hundred elements on every render.
- */
-const QR_PATH = QR_ROWS.map((row, y) =>
-  row
-    .split("")
-    .map((module, x) => (module === "#" ? `M${x} ${y}h1v1h-1z` : ""))
-    .join(""),
-).join("");
-
-/**
  * The face the host writes: their two lines above, and the way to the page —
  * code and address — along the foot. Every size is in `em` off the face's own
  * font size, so a face reads at the same proportions on a flat card, on a
@@ -275,19 +230,7 @@ function Written({ settings, link, passwordLine }: PrintPreviewProps) {
       </span>
 
       <span className="flex flex-col items-center gap-[0.7em]">
-        {/*
-         * The viewBox is two modules wider than the code on every side — the
-         * quiet margin a reader needs, held by the code itself so neither the
-         * gap above nor the page's own padding has to stand in for it.
-         */}
-        <svg
-          viewBox="-2 -2 25 25"
-          shapeRendering="crispEdges"
-          aria-hidden="true"
-          className="size-[5em] fill-current"
-        >
-          <path d={QR_PATH} />
-        </svg>
+        <QrStandIn className="size-[5em]" />
         <span className="flex flex-col items-center gap-[0.3em] text-[0.8em] tracking-[0.08em]">
           <span>{link}</span>
           {passwordLine ? <span>{passwordLine}</span> : null}

@@ -34,13 +34,12 @@ export async function generateMetadata({ params }: Props) {
 
 /**
  * The invitation as guests see it, drawn live and shrunk, with `corner` on it
- * (Edit, or View on a kept one, and for a card Print), and whether it is a
- * simple card (`simple`); none before a design is picked.
+ * (Edit, or View on a kept one, and Print); none before a design is picked.
  */
 async function invitationPreview(
   event: DashboardEvent,
-  corner: (simple: boolean) => ReactNode,
-): Promise<(OverviewPreview & { simple: boolean }) | null> {
+  corner: ReactNode,
+): Promise<OverviewPreview | null> {
   if (!event.templateId) return null;
   const [loaded, stored, t] = await Promise.all([
     loadTemplate(event.templateId),
@@ -62,21 +61,19 @@ async function invitationPreview(
           basics={{ date: event.date }}
           language={language}
           label={label}
-          corner={corner(false)}
+          corner={corner}
         />
       ),
-      simple: false,
     };
   }
   const { template, Card } = loaded;
   const values = invitationValues(template, event, stored);
   return {
     picture: (
-      <SimplePreview template={template} label={label} corner={corner(true)}>
+      <SimplePreview template={template} label={label} corner={corner}>
         <Card values={cardValues(values, language)} />
       </SimplePreview>
     ),
-    simple: true,
   };
 }
 
@@ -85,9 +82,7 @@ async function archivedPage(event: DashboardEvent) {
   const [login, preview] = await Promise.all([
     loadHostLogin(),
     event.invitationKept
-      ? invitationPreview(event, (simple) => (
-          <PreviewActions event={event} printable={simple} keepsake />
-        ))
+      ? invitationPreview(event, <PreviewActions event={event} keepsake />)
       : null,
   ]);
   return (
@@ -107,13 +102,10 @@ export default async function EventOverviewPage({ params }: Props) {
   if (event.closed) return archivedPage(event);
   const [latest, preview] = await Promise.all([
     loadEventReplies(event, LATEST),
-    invitationPreview(event, (simple) => (
-      <PreviewActions
-        event={event}
-        printable={simple}
-        keepsake={isReadOnly(event)}
-      />
-    )),
+    invitationPreview(
+      event,
+      <PreviewActions event={event} keepsake={isReadOnly(event)} />,
+    ),
   ]);
 
   return (

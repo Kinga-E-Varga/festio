@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** A past or kept invitation: view only, as guests saw it, never the editor. */
 async function keepsakePage(event: DashboardEvent) {
   const [loaded, stored] = await Promise.all([
-    loadEventTemplate(event, loadTemplate),
+    loadEventTemplate(event),
     loadInvitation(event),
   ]);
   const { language } = event;
@@ -106,7 +106,7 @@ export default async function HostInvitationPage({
   /* Past (unless frozen) or closed: view only. */
   if (isReadOnly(event)) return keepsakePage(event);
   const [{ template: saved }, stored] = await Promise.all([
-    loadEventTemplate(event, loadTemplate),
+    loadEventTemplate(event),
     loadInvitation(event),
   ]);
   /* Another template picked in the Design tab (`?template=`), when the package covers it: unsaved until Save. */

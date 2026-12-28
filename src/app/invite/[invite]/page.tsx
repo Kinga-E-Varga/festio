@@ -22,7 +22,7 @@ import { loadShownInvitation, modularStart } from "@/db/reads/invitation";
 import { loadLibrary } from "@/modular";
 import { guestDesign, resolveDesign } from "@/modular/state";
 import { isUnlocked } from "@/db/reads/unlock";
-import { loadEventTemplate, loadTemplate } from "@/templates";
+import { loadEventTemplate } from "@/templates";
 import type { DashboardEvent } from "@/types/dashboard";
 import type { SimpleTemplateModule } from "@/types/invitation";
 import type { ModularTemplate } from "@/types/modular";
@@ -159,7 +159,7 @@ export default async function InvitationPage({ params }: Props) {
   if (!event) notFound();
   /* The password check is the cookie alone. */
   const [loaded, readable] = await Promise.all([
-    loadEventTemplate(event, loadTemplate),
+    loadEventTemplate(event),
     mayRead(event),
   ]);
   const { look, invitation } =

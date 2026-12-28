@@ -8,7 +8,7 @@ import type {
 import type { EVENT_KINDS } from "@/db/limits";
 import type { Language } from "@/lib/language";
 import type { AttentionTag } from "@/types/guests";
-import type { PrintSettings } from "@/types/print";
+import type { ConcertinaSettings, PrintSettings } from "@/types/print";
 
 export type IconName =
   | "home"
@@ -222,8 +222,10 @@ export interface DashboardEvent {
   frozenOn?: string;
   /** The host's message to guests, which the invitation page shows once frozen. */
   freezeMessage?: string;
-  /** The printable's last exported settings; missing until the first export. */
+  /** The printable's last saved settings; missing until the first save. */
   print?: PrintSettings;
+  /** The same for a Signature printable. */
+  concertina?: ConcertinaSettings;
   /** The card's version when read; a save sends it back, so a newer save elsewhere is noticed. */
   version: number;
   /** Goes up with every change to the replies or the list's names: what their caches are keyed by. */

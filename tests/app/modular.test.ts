@@ -4,10 +4,12 @@ import { afterEach, beforeAll, expect, test } from "vitest";
 import { db } from "@/db/admin";
 import { paths } from "@/db/paths";
 import en from "../../messages/en.json";
+import { SEED_HOST } from "../../seed/build";
 import { guestInput } from "../helpers/events";
 import { mentions } from "../helpers/page-text";
 import { seedEvent } from "../helpers/seed";
-import { action, guestPage, inviteHost } from "./fetch";
+import { action, guestPage, inviteHost, page } from "./fetch";
+import { hostCookie } from "./session";
 
 /*
  * A modular event's guest link (`context/current-feature.md`). The seed's
@@ -51,6 +53,25 @@ test("a modular link opens its invitation", async () => {
   const { status, body } = await guestPage(SLUG);
   expect(status).toBe(200);
   for (const name of NAMES) expect(mentions(body, name), name).toBe(true);
+});
+
+test("a modular event's print page has its own cover, words and link", async () => {
+  await CARD.update({ visibility: "protected", password: PASSWORD });
+  const { status, body } = await page(
+    `/prints/${MODULAR.id}`,
+    await hostCookie(SEED_HOST),
+  );
+  expect(status).toBe(200);
+  /* The drawn card alone, not the page's data. The cover's names, the schedule it starts on, the address and the password under it. */
+  const card = body.slice(
+    body.indexOf('class="strip-cover"'),
+    body.indexOf('class="strip-measure"'),
+  );
+  for (const words of [...NAMES, "The church ceremony", SLUG, PASSWORD]) {
+    expect(mentions(card, words), words).toBe(true);
+  }
+  /* A section that is off isn't printed. */
+  expect(mentions(body, DRAFT)).toBe(false);
 });
 
 test("an off section's content never reaches the guest", async () => {

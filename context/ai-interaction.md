@@ -47,28 +47,14 @@ it only when the user asks.
 
 ## Seeing a change
 
-**Don't look by default.** Make the change, check it compiles, and say what you changed —
-the user checks it in the browser. Never look to confirm a change you believe is right,
-and never say a visual change "works": say what you changed and leave the verdict to them.
+**The user checks it in the browser.** Make the change, check it compiles, and say what you
+changed; never say a visual change "works".
 
-Use `npm run look` (the `look` skill, `context/dev-tools/look.md`) only when it is the
-only way forward:
+**You open a browser only when the user asks, or to find a bug you can't place from the
+code**, by any method: `npm run look` (the `look` skill) or a script of your own. Prefer
+`--measure` to `--shot`, with all the widths in one run.
 
-- The user asks to see it, or asks what something looks like now.
-- A reported visual bug can't be placed from the code — then look **to find it**, before
-  changing anything, not after.
-- A value can only be settled by a number (does it clear the bar, is it cut off at the
-  foot). Then `--measure`, which is text and cheap, not `--shot`.
-
-A screenshot is the last resort: it costs a cold browser start and a large image in
-context. One run takes several widths, so ask for all of them at once, and never take the
-same shot twice in a row to check a tweak.
-
-Never guess at a screenshot you can't see.
-
-**One timeout is the end of it.** When `npm run look` fails with a TimeoutError, stop
-after that first failure: say what is done and what is unverified, and ask whether to try
-again or let the user check in the browser. Never retry with variations.
+**After one timeout, stop**: say what is done and what is unverified, and ask.
 
 ## Checking a change
 
@@ -81,8 +67,9 @@ checked.
 
 ## Reading the Next.js docs
 
-AGENTS.md requires reading the relevant guide in `node_modules/next/dist/docs/` before
-writing code. 452 files, ~3 MB — don't grep it.
+Read the relevant guide in `node_modules/next/dist/docs/` before writing code that uses a
+Next.js feature (routes, caching, metadata, images, fonts, …). Ordinary component, style and
+logic changes don't need one; this narrows AGENTS.md. 452 files, ~3 MB — don't grep it.
 
 **Read the pinned guides below directly** — they cover most Festio work.
 

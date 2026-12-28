@@ -1,4 +1,4 @@
-import { text } from "@/modular/content";
+import { dateParts, text } from "@/modular/content";
 import { Mark } from "@/modular/Mark";
 import {
   AMPERSAND_INK,
@@ -305,10 +305,7 @@ export function Variant({ values, basics, language }: VariantProps) {
     .map((line) => line.trim())
     .filter(Boolean)
     .join(" · ");
-  const [year, month, day] = basics.date.split("-");
-  /* Hungarian writes the year first. */
-  const yearFirst = language === "hu";
-  const dayMonth = yearFirst ? [month, day] : [day, month];
+  const { year, dayMonth, yearFirst } = dateParts(basics.date, language);
 
   return (
     /* The hero's whole spare height, never shorter than a phone's 440px. `data-cover` for the envelope's strip. */

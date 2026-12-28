@@ -12,8 +12,8 @@ Every feature/fix, in this order. The actions in `actions/` hold the how-to for 
 3. **Branch** — a new branch per feature/fix, cut from `develop`: `feature/[name]`,
    `fix/[name]`, `chore/[name]` (`/feature start`).
 4. **Implement** — what @context/current-feature.md describes.
-5. **Test** — verify it in the browser, then run `npm test` and `npm run build` and fix any
-   errors.
+5. **Test** — run `npm test` and `npm run build` and fix any errors. The user checks it in the
+   browser.
 6. **Iterate** — change things if needed.
 7. **Simplify, commit, merge into `develop`, push, close out** — `/feature complete`.
 8. **Release** — only when the user asks: `main` moves up to `develop` and is pushed, which
@@ -37,10 +37,10 @@ Every feature/fix, in this order. The actions in `actions/` hold the how-to for 
 - Never commit straight to `main`. It only moves by fast-forward to `develop` at a release,
   urgent fixes included.
 - If the change moved a route, a top-level `src/` directory, a file in `src/lib/`, or a
-  component between folders, update @context/repo-map.md (or the matching `context/map/`
-  file) in the same commit. Adding a template does not count.
-- The close-out edit (the history line and the reset @context/current-feature.md) is the only
-  change allowed to sit uncommitted between features. It rides along with the next
+  component between folders, update its `context/map/` file in the same commit
+  (@context/repo-map.md only for a new area). Adding a template does not count.
+- Anything left after the feature's commit (the history line, the reset
+  @context/current-feature.md, small clean-up) stays uncommitted and goes in with the next
   feature's commit.
 
 ## Test guards

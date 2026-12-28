@@ -202,6 +202,19 @@ describe("what a deletion does", () => {
         },
       ],
       print: { shape: "flat", tinted: true, headline: "Hi", note: "Reply" },
+      concertina: {
+        tinted: true,
+        second: "text",
+        third: "location",
+        last: "reply",
+        text: "Hi",
+        times: [{ place: "Party\nHall", time: "18:00" }],
+        noteTexts: [{ title: "Books", body: "" }],
+        noteColors: true,
+        hiddenEvents: ["2027-06-05\n15:00\nCake"],
+        scheduleTitle: "The day",
+        replyTitle: "Coming?",
+      },
       counts: {
         coming: 3,
         notComing: 2,
@@ -233,6 +246,7 @@ describe("what a deletion does", () => {
     });
     expect(left.password).toBeUndefined();
     expect(left.print).toEqual(doc.print);
+    expect(left.concertina).toEqual(doc.concertina);
     expect(left).toMatchObject({
       title: doc.title,
       date: DUE,
