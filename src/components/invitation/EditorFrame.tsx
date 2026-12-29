@@ -22,6 +22,8 @@ export type EditorAction =
   | {
       kind: "export";
       onExport: () => void;
+      /** The file is being made: the button waits. */
+      busy: boolean;
       save?: { dirty: boolean; onSave: () => void };
     };
 
@@ -125,7 +127,10 @@ function EditorStrip<Id extends string>({
   /* An event's editor goes to that event's Overview; the template preview, back where the host came from. */
   const quit = backTo ? () => router.push(backTo) : leave;
   const save = action.kind === "save";
-  const label = (save && action.label) || t(action.kind);
+  const busy = !save && action.busy;
+  const label = busy
+    ? t("exporting")
+    : (save && action.label) || t(action.kind);
   const quitLabel = backLabel ?? t("quit");
 
   return (
@@ -157,7 +162,7 @@ function EditorStrip<Id extends string>({
         ) : null}
         <button
           type="button"
-          disabled={save && !action.dirty}
+          disabled={busy || (save && !action.dirty)}
           onClick={save ? action.onSave : action.onExport}
           className={`group flex w-16 flex-col items-center gap-0.5 text-neutral-900 disabled:cursor-not-allowed invite:order-first ${FOCUS}`}
         >

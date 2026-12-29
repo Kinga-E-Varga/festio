@@ -1,6 +1,6 @@
 # Every push to `main` (a release): all the checks, then festio-staging gets
-# the same commit: its rules and indexes, its functions, then the app, then a
-# smoke check.
+# the same commit: its rules and indexes, its functions, the PDF service, then
+# the app, then a smoke check.
 # `develop` runs nothing here: its checks run locally before each commit.
 # A red run: fix it on a branch from `develop`, then release again. Re-run jobs
 # (the run's page) deploys only that run's own commit.
@@ -50,6 +50,8 @@ jobs:
 
       - run: npm ci
       - run: npm ci --prefix functions
+      # The PDF service's tests run its Chrome.
+      - run: npx playwright install --with-deps chromium
       - run: npm run lint
       - run: npm run build
       - run: npm run build:functions
@@ -97,6 +99,8 @@ jobs:
       # functions deploy). The functions' own account, festio-functions, needs
       # firebaseauth.admin on the project (the nightly job deletes the logins of
       # accounts left marked for deletion).
+      # For the PDF service: run.sourceDeveloper; iam.serviceAccountUser on
+      # festio-printer (the account it runs as). Its setup: context/map/printer.md.
       # No access to the data.
       - uses: google-github-actions/auth@v3
         with:
@@ -111,6 +115,15 @@ jobs:
       # `--force`: no question about Artifact Registry's cleanup policy.
       - name: Deploy functions
         run: npx firebase deploy --only functions --force --project "$PROJECT" --non-interactive
+
+      # The PDF service (`printer/`), before the app that calls it. Private: only the app's account may.
+      - name: Deploy the PDF service
+        run: |
+          origin="https://$(yq '.env[] | select(.variable == "NEXT_PUBLIC_BASE_DOMAIN") | .value' apphosting.staging.yaml)"
+          gcloud run deploy festio-printer --project "$PROJECT" --source printer --region europe-west4 \
+            --service-account "festio-printer@$PROJECT.iam.gserviceaccount.com" --no-allow-unauthenticated \
+            --concurrency 1 --max-instances 2 --min-instances 0 --cpu 2 --memory 2Gi --timeout 60 \
+            --set-env-vars "ORIGIN=$origin" --quiet
 
       # This exact commit, the one just checked; waits until the build is live.
       - name: Roll out the app

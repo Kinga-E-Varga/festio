@@ -76,3 +76,29 @@ test("a frozen event's guest page shows the host's note alone", async () => {
   /* No reply form behind it. */
   expect(body).not.toContain("<form");
 });
+
+test("a past event's print page is locked, an open one's isn't", async () => {
+  const LOCKED =
+    "This event has happened, so the card can no longer change. You can still download it.</span>";
+  const FIELDS = '<fieldset disabled=""';
+  const cookie = await hostCookie(SEED_HOST);
+  const open = await createEvent({ hostId: SEED_HOST.uid });
+  const strip = { package: "signature", templateId: "olive-garden" } as const;
+  const past = [
+    await pastEvent(false),
+    await createEvent({
+      hostId: SEED_HOST.uid,
+      date: "2020-03-01",
+      ...strip,
+    }),
+  ];
+
+  for (const { id } of past) {
+    const { body } = await page(`/prints/${id}`, cookie);
+    expect(body).toContain(LOCKED);
+    expect(body).toContain(FIELDS);
+  }
+  const { body } = await page(`/prints/${open.id}`, cookie);
+  expect(body).not.toContain(LOCKED);
+  expect(body).not.toContain(FIELDS);
+});

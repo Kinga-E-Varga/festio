@@ -639,6 +639,14 @@ export function startConcertina(content: PaperContent): ConcertinaSettings {
   };
 }
 
+/** The settings a card opens with: the ones last saved, made to hold, else the start. */
+export function openConcertina(
+  saved: ConcertinaSettings | undefined,
+  content: PaperContent,
+): ConcertinaSettings {
+  return saved ? settleConcertina(saved, content) : startConcertina(content);
+}
+
 /**
  * The host's picks made to hold: after another page changed, or once the
  * invitation no longer shows a section they had on the card. The location

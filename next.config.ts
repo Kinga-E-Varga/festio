@@ -28,7 +28,7 @@ const nextConfig = (phase: string): NextConfig => ({
   pageExtensions: routeEndings(phase),
   reactCompiler: true,
   /*
-   * One 404 page for the whole app (`app/global-not-found.tsx`): with two
+   * One 404 page for the whole app (`app/global-not-found.tsx`): with three
    * root layouts, a `notFound()` never reaches a `not-found.tsx` beside them.
    */
   experimental: { globalNotFound: true },

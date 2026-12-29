@@ -13,7 +13,8 @@ const DOTS = 232;
 export function Playbill({ values, basics, language }: PrintCoverProps) {
   const { eyebrow, names } = coverLines(values);
   return (
-    <div className="absolute inset-0 bg-(--paper-secondary)">
+    <div className="absolute inset-0">
+      <div className="absolute -inset-3 bg-(--paper-secondary)" />
       <div className="absolute inset-7 bg-(--paper)" />
       <svg
         viewBox="0 0 148 105"

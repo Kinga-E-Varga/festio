@@ -1,23 +1,11 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ConcertinaEditor } from "@/components/print/ConcertinaEditor";
 import { PrintEditor } from "@/components/print/PrintEditor";
-import { paperContent, withGeneric } from "@/lib/concertina";
-import {
-  eventPath,
-  invitationLink,
-  invitationUrl,
-  isReadOnly,
-} from "@/lib/event";
-import { invitationValues } from "@/lib/invitation";
-import { qrCode } from "@/lib/qr";
 import { eventMetadata, openEvent } from "@/db/reads/access";
-import { loadInvitation, modularStart } from "@/db/reads/invitation";
-import { loadLibrary } from "@/modular";
+import { loadPrintable } from "@/db/reads/printable";
+import { eventPath, isReadOnly } from "@/lib/event";
 import { DirectPhotos } from "@/modular/Photo";
-import { coverDesign } from "@/modular/state";
-import { loadEventTemplate } from "@/templates";
 
 type Props = PageProps<"/[locale]/prints/[id]">;
 
@@ -42,48 +30,25 @@ export default async function PrintPage({ params }: Props) {
 
   /* Unknown is not found; deleted goes Home, unless its invitation is kept. */
   const event = await openEvent(id, { archived: "kept" });
-  const [{ template }, stored] = await Promise.all([
-    loadEventTemplate(event),
-    loadInvitation(event),
-  ]);
-
-  /*
-   * The page around the paper is host chrome and stays in the host's locale.
-   * What goes *on* the paper does not: a printable always speaks the
-   * invitation's own language, so Festio's line on it is fetched in that
-   * language rather than read from this route's.
-   */
-  const { language } = event;
-  const t = await getTranslations({ locale: language, namespace: "Print" });
+  const printable = await loadPrintable(event);
+  /* A palette or pair id that names nothing: nothing to draw. */
+  if (!printable) notFound();
   const shared = {
     eventId: event.id,
-    link: invitationLink(event),
-    qr: qrCode(invitationUrl(event)),
-    passwordLine:
-      event.visibility === "protected" && event.password
-        ? t("password", { password: event.password })
-        : undefined,
+    ...printable.way,
     backTo: eventPath(event.id),
     keepsake: isReadOnly(event),
   };
 
-  if (template.kind === "modular") {
-    const library = loadLibrary();
-    const state = modularStart(template, stored, library, language);
-    const cover = coverDesign(state, library);
-    /* A palette or pair id that names nothing: nothing to draw. */
-    if (!cover) notFound();
+  if (printable.kind === "modular") {
     const editor = (
       <ConcertinaEditor
         {...shared}
-        initial={event.concertina}
-        cover={cover}
-        content={withGeneric(paperContent(state, library, language), {
-          text: t("text"),
-          locationTitle: t("locationTitle"),
-        })}
-        basics={{ date: event.date }}
-        language={language}
+        initial={printable.saved}
+        cover={printable.cover}
+        content={printable.content}
+        basics={printable.basics}
+        language={printable.language}
       />
     );
     /* A closed event's photo is its host's alone: drawn straight, with their cookie. */
@@ -93,10 +58,9 @@ export default async function PrintPage({ params }: Props) {
   return (
     <PrintEditor
       {...shared}
-      initial={event.print}
-      template={template}
-      rsvpMessage={invitationValues(template, event, stored).rsvpMessage ?? ""}
-      defaultNote={t("defaultNote")}
+      initial={printable.settings}
+      template={printable.template}
+      front={printable.front}
     />
   );
 }

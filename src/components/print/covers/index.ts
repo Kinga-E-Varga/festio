@@ -24,7 +24,8 @@ export type PrintCoverProps = Pick<
  * style, by the style's id, and what the coloured paper of the whole card
  * takes its colour from. A cover drawn on the paper itself (or, the Card
  * covers' inside, partly) turns white with it; Full centred, Birthday cake
- * and Ticket keep every colour.
+ * and Ticket keep every colour. Whatever touches the page's edge runs 3 mm
+ * past it (`-inset-3`), for the cut; the preview clips it.
  */
 export const PRINT_COVERS: Record<
   string,

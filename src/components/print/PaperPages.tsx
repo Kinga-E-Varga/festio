@@ -112,7 +112,7 @@ const FULL = `${PART} min-h-full`;
 
 /* The reply's ground, its inks on it. */
 const BAND =
-  "bg-(--paper-band) text-(--paper-band-ink) [--paper-muted:var(--paper-band-muted)]";
+  "paper-band bg-(--paper-band) text-(--paper-band-ink) [--paper-muted:var(--paper-band-muted)]";
 
 function Whole({
   box,

@@ -20,9 +20,8 @@ export function Ticket({ values, basics, language }: PrintCoverProps) {
   const small = <p className={`${NUMBER} text-mm-[9.2]`}>{year}</p>;
   return (
     <div className={CARD_STAGE}>
-      <div
-        className={`absolute inset-0 bg-(--m-secondary) text-(--m-ink) ${CARD_INKS}`}
-      >
+      <div className={`absolute inset-0 text-(--m-ink) ${CARD_INKS}`}>
+        <div className="absolute -inset-3 bg-(--m-secondary)" />
         <div className="absolute top-7 left-7 h-91 w-96 bg-(--m-surface) dark-palette:bg-(--m-surface-alt)">
           <div className="absolute inset-1.5 border-[length:calc(0.25*var(--spacing))] border-(--m-ink)" />
           {eyebrow ? (

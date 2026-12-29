@@ -7,6 +7,7 @@ import { orFailed } from "@/lib/action";
 import { useLeaveWarning } from "@/lib/leave-warning";
 import { useToast } from "@/components/dashboard/Toast";
 import { EditorFrame } from "@/components/invitation/EditorFrame";
+import { downloadPdf } from "./download-pdf";
 import { useEditing } from "@/components/invitation/useEditing";
 import type { ActionResult } from "@/types/actions";
 
@@ -30,12 +31,20 @@ const PRINT_PALETTE = {
   "--print-ground": "var(--color-neutral-50)",
 } as CSSProperties;
 
+/** What the host is told when no PDF came. */
+const EXPORT_ERRORS = {
+  tooMany: "exportTooMany",
+  failed: "exportFailed",
+} as const;
+
 /**
  * A print page, simple or Signature: the invitation editor's frame, the
  * paper in the middle and its settings beside it. Save keeps the settings
- * on the event, finished or not; Export too, once nothing is lacking. The files themselves are not made yet.
+ * on the event, finished or not; Export too, once nothing is lacking, then
+ * downloads the card's PDF, made on the server from what was saved.
  */
 export function PrintFrame({
+  eventId,
   backTo,
   keepsake,
   refuse,
@@ -46,6 +55,7 @@ export function PrintFrame({
   panel,
   children,
 }: {
+  eventId: string;
   /** Where Quit goes: the event's Overview. */
   backTo?: string;
   /** The event takes no saves (past, or kept): export saves nothing. */
@@ -76,6 +86,7 @@ export function PrintFrame({
   const current = JSON.stringify(settings);
   const [saved, setSaved] = useState(current);
   const [sending, setSending] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const dirty = !keepsake && current !== saved;
   useLeaveWarning(dirty, t("leaveUnsaved"));
 
@@ -94,14 +105,21 @@ export function PrintFrame({
   }
 
   async function exportPrint() {
-    if (sending) return;
+    if (sending || exporting) return;
     const lacking = keepsake ? undefined : refuse?.();
     if (lacking) {
       toast.show(lacking, "error");
       setEditing(true);
       return;
     }
-    if (keepsake || (await keep())) toast.show(t("exported"));
+    setExporting(true);
+    toast.show(t("exportingLong"), "neutral");
+    if (keepsake || (await keep())) {
+      const result = await downloadPdf(eventId);
+      if (result === "done") toast.show(t("exported"));
+      else toast.show(t(EXPORT_ERRORS[result]), "error");
+    }
+    setExporting(false);
   }
 
   return (
@@ -114,10 +132,11 @@ export function PrintFrame({
       onClose={() => setEditing(false)}
       action={{
         kind: "export",
+        busy: exporting,
         onExport: exportPrint,
         save: keepsake
           ? undefined
-          : { dirty: dirty && !sending, onSave: savePrint },
+          : { dirty: dirty && !sending && !exporting, onSave: savePrint },
       }}
       toast={toast}
     >

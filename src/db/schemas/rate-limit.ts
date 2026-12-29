@@ -8,7 +8,7 @@ import { countSchema, momentSchema } from "@/db/schemas/common";
  */
 export const rateLimitSchema = z.object({
   /** What's being counted. */
-  action: z.enum(["reply", "password", "save", "sent"]),
+  action: z.enum(["reply", "password", "save", "sent", "export"]),
   count: countSchema,
   expiresAt: momentSchema,
 });

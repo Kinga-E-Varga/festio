@@ -81,6 +81,13 @@ export function isArchived(event: { closed: boolean }): boolean {
   return event.closed;
 }
 
+/** Closed without its invitation: nothing of it is left to show or print. */
+export function isGone(
+  event: Pick<DashboardEvent, "closed" | "invitationKept">,
+): boolean {
+  return isArchived(event) && !event.invitationKept;
+}
+
 /**
  * The invitation, its print settings and Event settings can't change: from
  * the day after the event, unless frozen, and once closed. The server's
@@ -400,6 +407,14 @@ export function formatDay(
   parts?: Intl.DateTimeFormatOptions,
 ): string {
   return formatEventDate(new Date(`${date}T00:00`), language, parts);
+}
+
+/** The day a simple printable's second line asks to reply before, in the invitation's language: when the reply form closes. */
+export function defaultNoteDate(
+  event: { date: string; repliesCloseAt?: string },
+  language: Language,
+): string {
+  return formatEventDate(replyClose(event), language);
 }
 
 /** "in 2 days", "12 weeks ago", "today" — counted from now, in numbers but for today. */

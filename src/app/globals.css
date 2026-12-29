@@ -1886,6 +1886,16 @@
     overflow-wrap: anywhere;
   }
 
+  /*
+   * Its words are tried at one size after another and measured each time: with
+   * a transition, even reduced motion's 0.01ms, a size isn't there yet when it
+   * is measured.
+   */
+  .strip-face,
+  .strip-face * {
+    transition-property: none;
+  }
+
   /* The strip's other side: nothing is printed on it. */
   .strip-face[data-side="blank"] {
     background-color: #ffffff;
@@ -1938,6 +1948,135 @@
   .strip-measure > .strip-face {
     position: relative;
     block-size: 420px;
+  }
+
+  /*
+   * The paper page (`src/components/paper/`): a printable as it is printed,
+   * in real millimetres, for the PDF service. A sheet is one page of the PDF,
+   * its bleed (`--bleed`) on every side past the cut. `strict` keeps it whole:
+   * a simple card, laid out at its design size before it is scaled, would
+   * else be split where a page of the PDF ends.
+   */
+  .paper-sheet {
+    position: relative;
+    contain: strict;
+    inline-size: var(--sheet-w);
+    block-size: var(--sheet-h);
+    break-after: page;
+    print-color-adjust: exact;
+  }
+
+  .paper-sheet:last-of-type {
+    break-after: auto;
+  }
+
+  /* A Signature strip: `100cqw` is the page's width, as in the preview. */
+  .paper-strip {
+    container-type: inline-size;
+    position: absolute;
+    inset: var(--bleed);
+  }
+
+  /* A page never runs into the next: only the strip's own edges bleed. */
+  .paper-strip-page {
+    position: relative;
+    block-size: 25%;
+    clip-path: inset(0 calc(var(--bleed) * -1));
+  }
+
+  .paper-strip-page:first-child {
+    clip-path: inset(calc(var(--bleed) * -1) calc(var(--bleed) * -1) 0);
+  }
+
+  .paper-strip-page:last-child {
+    clip-path: inset(0 calc(var(--bleed) * -1) calc(var(--bleed) * -1));
+  }
+
+  .paper-strip .strip-face,
+  .paper-strip .strip-cover {
+    overflow: visible;
+    backface-visibility: visible;
+  }
+
+  /* The page's colour past the cut. On the page, not its face: there it would count as words too long for the face (`useTitleFit`). */
+  .paper-strip-page,
+  .paper-strip .strip-face {
+    isolation: isolate;
+  }
+
+  .paper-strip-page::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--bleed) * -1);
+    z-index: -1;
+    background-color: var(--paper);
+  }
+
+  /* The reply's band runs past the cut at the sides and the foot. */
+  .paper-strip .paper-band::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--bleed) * -1) calc(var(--bleed) * -1);
+    z-index: -1;
+    background-color: inherit;
+  }
+
+  .paper-strip .paper-band {
+    position: relative;
+  }
+
+  /* A simple card's sheet, on the template's colour or bare paper. */
+  .paper-ground {
+    position: absolute;
+    inset: 0;
+    background-color: #ffffff;
+    color: var(--print-ink);
+  }
+
+  .paper-ground[data-tint="true"] {
+    background-color: var(--print-card);
+  }
+
+  /* A flat card's whole side; a folded sheet's right half, from the fold. */
+  .paper-side {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    padding: var(--bleed);
+  }
+
+  .paper-side[data-half="true"] {
+    inset-inline-start: 50%;
+    padding-inline-start: 0;
+  }
+
+  .paper-edge {
+    background-color: var(--print-edge);
+  }
+
+  /* One A6 face, its text in `em` as on the preview's (`.leaf`). */
+  .paper-face {
+    position: relative;
+    inline-size: 105mm;
+    block-size: 148mm;
+    font-size: 3.5mm;
+  }
+
+  /* The invitation's card at its design size, scaled to fit the face whole, as in the preview; the sliver left beside it is the card's edge colour. */
+  .paper-front {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: var(--design-w);
+    block-size: var(--design-h);
+    transform: scale(var(--scale)) translate(-50%, -50%);
+    transform-origin: top left;
+  }
+
+  /* A masked layer drawn as plain shapes instead (`plainShapes`). */
+  [data-plain~="before"]::before,
+  [data-plain~="after"]::after {
+    content: none !important;
   }
 
   /* The printed card's faces (`.leaf`) on the print page. */

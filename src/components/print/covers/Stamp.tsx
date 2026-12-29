@@ -15,7 +15,8 @@ export function Stamp({ values, basics, language }: PrintCoverProps) {
     "text-(--paper-secondary)",
   );
   return (
-    <div className="absolute inset-0 bg-(--paper-accent)">
+    <div className="absolute inset-0">
+      <div className="absolute -inset-3 bg-(--paper-accent)" />
       <div className="absolute inset-7 bg-(--paper)" />
       <div className="absolute inset-8.75 border-[length:calc(0.35*var(--spacing))] border-(--paper-accent)" />
       <Drawing values={values} className="top-19 left-18 h-68.5 w-57.25" />

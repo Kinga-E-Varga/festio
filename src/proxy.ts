@@ -39,6 +39,12 @@ export function proxy(request: NextRequest) {
     return response;
   }
   if (pathname.startsWith("/invite/")) return rewriteTo(request, NO_ROUTE);
+  /* The PDF service's page: outside next-intl, never indexed. */
+  if (pathname.startsWith("/paper/")) {
+    const response = NextResponse.next();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
   return intl(request);
 }
 

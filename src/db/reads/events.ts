@@ -77,6 +77,13 @@ function toView(id: string, data: unknown, now: Date): DashboardEvent | null {
   return doc ? toDashboardEvent(id, doc, now) : null;
 }
 
+/** One event's card, read fresh, or null: for a caller that has checked who asks. */
+export async function readEvent(id: string): Promise<DashboardEvent | null> {
+  await connection();
+  const snapshot = await db.doc(paths.event(id)).get();
+  return snapshot.exists ? toView(id, snapshot.data(), new Date()) : null;
+}
+
 /** Every event of this host, in no order: for a Server Action, which has checked the host already. */
 export async function eventsOfHost(hostId: string): Promise<DashboardEvent[]> {
   const now = new Date();
@@ -134,8 +141,7 @@ async function eventAtLink(
   eventId: string,
   slug: string,
 ): Promise<DashboardEvent | null> {
-  const snapshot = await db.doc(paths.event(eventId)).get();
-  const event = toView(eventId, snapshot.data(), new Date());
+  const event = await readEvent(eventId);
   return event && event.slug === slug && !event.closed ? event : null;
 }
 

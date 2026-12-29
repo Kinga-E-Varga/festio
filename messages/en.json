@@ -46,7 +46,7 @@
   "Print": {
     "text": "Some days are made to be shared with the people who matter most. This is one of them, and it wouldn't be the same without you.",
     "locationTitle": "Where it all happens",
-    "defaultNote": "Please reply before the 5th of august 2024 on the link provided below.",
+    "defaultNote": "Please reply before {date} on the link provided below.",
     "password": "Password: {password}"
   },
   "Sections": {
@@ -472,7 +472,11 @@
     "saved": "Invitation saved — your guests were not notified",
     "export": "Export",
     "printSaved": "Your printable is saved.",
-    "exported": "Your printable is on its way — not yet, though",
+    "exporting": "Making…",
+    "exportingLong": "Making your PDF…",
+    "exported": "Your PDF is downloaded.",
+    "exportFailed": "We couldn't make your PDF. Please try again.",
+    "exportTooMany": "Too many exports. Please try again in an hour.",
     "close": "Close",
     "tabContent": "Content",
     "tabDesign": "Design",
@@ -654,14 +658,17 @@
     "instructions": "Printing Instructions",
     "steps": {
       "flat": [
-        "You will download two images: one for the front, one for the back.",
-        "Print them on the two sides of a single sheet of paper — nothing to fold.",
-        "Paper size: anything between A6 (smallest recommended) and A5 (largest recommended), as long as you keep the A-series proportions."
+        "You will download one PDF with two pages: the front and the back.",
+        "Take it to a print shop, or print it at home on both sides of the sheet at “Actual size”.",
+        "It is made at A6, the size we recommend. It stays sharp at any size up to A5.",
+        "Four A6 cards fit on an A4 sheet; a print shop will arrange them for you.",
+        "The file is 3 mm larger on every side. The print shop cuts this part off, so borders look thicker in the file than on your finished card."
       ],
       "folded": [
-        "You will download two images: one for each side of the sheet.",
-        "Print them on the two sides of a single sheet, then fold it in half — the front of the invitation ends up on the outside.",
-        "Paper size before folding: anything between A5 (smallest recommended) and A4 (largest recommended), as long as you keep the A-series proportions."
+        "You will download one PDF with two pages: one for each side of the sheet.",
+        "Take it to a print shop, or print it at home on both sides of the sheet at “Actual size”. Then fold it in half, with the front of the invitation on the outside.",
+        "It is made at A5, which folds to A6, the size we recommend. It stays sharp at any size up to A4.",
+        "The file is 3 mm larger on every side. The print shop cuts this part off, so borders look thicker in the file than on your finished card."
       ]
     },
     "turnOver": "Turn the card over",
@@ -669,7 +676,8 @@
     "flipBack": "Click to flip back",
     "openCard": "Open the card",
     "clickOpen": "Click to open",
-    "clickClose": "Click to close"
+    "clickClose": "Click to close",
+    "locked": "This event has happened, so the card can no longer change. You can still download it."
   },
   "ConcertinaPanel": {
     "shows": "what this page shows",
@@ -714,9 +722,10 @@
     "contactTitle": "contact title",
     "replyTitle": "reply title",
     "steps": [
-      "You will download one image: the whole strip, printed on one side only.",
-      "Paper size: 14.8 × 42 cm, which is four A6 pages. It is too long for most home printers, so have it printed at a print shop. Two strips fit on an A3 sheet.",
-      "Fold it three times, back and forth like a concertina, with the cover on the front and the reply on the back."
+      "You will download one PDF: the whole strip, printed on one side only.",
+      "Paper size: 14.8 × 42 cm, which is four A6 pages. It is too long for most home printers, so have it printed at a print shop. Two strips fit on an SRA3 sheet.",
+      "Fold it three times, back and forth like a concertina, with the cover on the front and the reply on the back.",
+      "The file is 3 mm larger on every side. The print shop cuts this part off, so borders look thicker in the file than on your finished card."
     ]
   },
   "Notices": {

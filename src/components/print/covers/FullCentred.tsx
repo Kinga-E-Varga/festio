@@ -13,7 +13,7 @@ export function FullCentred({ values, basics, language }: PrintCoverProps) {
   const line = `${PRINT_SERIF} text-mm-[10] leading-[1.1] tracking-[-0.02em]`;
   return (
     <>
-      <div className="absolute inset-0 bg-(--m-accent)">
+      <div className="absolute -inset-3 bg-(--m-accent)">
         {photo ? (
           <Photo
             src={photo}

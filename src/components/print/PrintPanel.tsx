@@ -7,6 +7,7 @@ import type { PrintSettings, PrintShape } from "@/types/print";
 import { Instructions } from "./Instructions";
 import { LineField } from "./LineField";
 import { PaperColour } from "./PaperColour";
+import { PrintFields } from "./PrintFields";
 
 /*
  * Each shape's id is also its key into `PrintPanel` — its label, and under
@@ -21,6 +22,8 @@ interface PrintPanelProps {
   settings: PrintSettings;
   /** Whether the form is showing. Answered at every width. */
   open: boolean;
+  /** A past or kept event: nothing can be changed (`PrintFields`). */
+  locked: boolean;
   onChange: <Key extends keyof PrintSettings>(
     key: Key,
     value: PrintSettings[Key],
@@ -39,6 +42,7 @@ interface PrintPanelProps {
 export function PrintPanel({
   settings,
   open,
+  locked,
   onChange,
   onClose,
 }: PrintPanelProps) {
@@ -58,42 +62,47 @@ export function PrintPanel({
        * only be as wide as its widest label.
        */}
       <div className="flex flex-col w-full max-w-[640px] mx-auto">
-        <fieldset className="flex flex-col mb-6">
-          <legend className="mb-2.5 editor-heading">{t("cardStyle")}</legend>
-          <PickCard
-            id="print-shapes"
-            label={t("cardStyle")}
-            icon="card"
-            name={t(settings.shape)}
-            options={SHAPES.map((shape) => ({ value: shape, label: t(shape) }))}
-            value={settings.shape}
-            onPick={(shape) => onChange("shape", shape)}
-          />
-        </fieldset>
+        <PrintFields locked={locked}>
+          <fieldset className="flex flex-col mb-6">
+            <legend className="mb-2.5 editor-heading">{t("cardStyle")}</legend>
+            <PickCard
+              id="print-shapes"
+              label={t("cardStyle")}
+              icon="card"
+              name={t(settings.shape)}
+              options={SHAPES.map((shape) => ({
+                value: shape,
+                label: t(shape),
+              }))}
+              value={settings.shape}
+              onPick={(shape) => onChange("shape", shape)}
+            />
+          </fieldset>
 
-        <PaperColour
-          tinted={settings.tinted}
-          onChange={(on) => onChange("tinted", on)}
-          className="mb-6"
-        />
-
-        <div className="mb-6 flex flex-col gap-6">
-          <LineField
-            id="print-headline"
-            label={t("message")}
-            placeholder={t("optional")}
-            value={settings.headline}
-            onChange={(value) => onChange("headline", value)}
+          <PaperColour
+            tinted={settings.tinted}
+            onChange={(on) => onChange("tinted", on)}
+            className="mb-6"
           />
 
-          <LineField
-            id="print-note"
-            label={t("secondLine")}
-            placeholder={t("optional")}
-            value={settings.note}
-            onChange={(value) => onChange("note", value)}
-          />
-        </div>
+          <div className="mb-6 flex flex-col gap-6">
+            <LineField
+              id="print-headline"
+              label={t("message")}
+              placeholder={t("optional")}
+              value={settings.headline}
+              onChange={(value) => onChange("headline", value)}
+            />
+
+            <LineField
+              id="print-note"
+              label={t("secondLine")}
+              placeholder={t("optional")}
+              value={settings.note}
+              onChange={(value) => onChange("note", value)}
+            />
+          </div>
+        </PrintFields>
 
         <Instructions>
           {/*

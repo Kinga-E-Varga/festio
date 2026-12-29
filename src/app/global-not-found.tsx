@@ -11,7 +11,7 @@ import "@/app/globals.css";
 export const metadata: Metadata = { title: "Festio" };
 
 /**
- * Every 404, both root layouts': Next renders it outside them. On an
+ * Every 404, every root layout's: Next renders it outside them. On an
  * invitation's subdomain it's that link's not-found, on the host app a plain
  * missing page. In the default language: a 404 has no language of its own.
  */

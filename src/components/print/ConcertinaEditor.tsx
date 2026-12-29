@@ -4,21 +4,15 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { saveConcertina } from "@/actions/event";
 import {
-  cardTitles,
   lastChoices,
   missingTimes,
+  openConcertina,
   pageProblem,
   type PaperContent,
   type PaperPageId,
   type PaperPageNumber,
-  placeTimes,
-  printedContact,
-  printedNotes,
-  printedPlaces,
-  printedSchedule,
   secondChoices,
   settleConcertina,
-  startConcertina,
   thirdChoices,
   withEvent,
   withPerson,
@@ -30,17 +24,18 @@ import type { QrCode } from "@/lib/qr";
 import { fontClasses } from "@/modular/vars";
 import type { InvitationBasics, ModularDesign } from "@/types/modular";
 import type { ConcertinaSettings } from "@/types/print";
+import { cardPage } from "./card-page";
 import { ConcertinaPanel } from "./ConcertinaPanel";
 import { ConcertinaPreview } from "./ConcertinaPreview";
 import { printCover } from "./covers";
-import { PaperPage } from "./PaperPages";
 import { paperVars } from "./paper";
 import { PrintFrame } from "./PrintFrame";
+import { StripMeasure } from "./StripMeasure";
 import { usePaperFits } from "./usePaperFits";
 
 interface ConcertinaEditorProps {
   eventId: string;
-  /** The settings last saved; without them, the start (`startConcertina`). */
+  /** The settings last saved; without them, the start (`openConcertina`). */
   initial?: ConcertinaSettings;
   /** The invitation's cover alone (`coverDesign`): page 1, and the palette and fonts of the rest. */
   cover: ModularDesign;
@@ -75,45 +70,27 @@ export function ConcertinaEditor({
   keepsake = false,
 }: ConcertinaEditorProps) {
   const t = useTranslations("ConcertinaPanel");
-  /* The host's picks, none until they change something. */
-  const [own, setOwn] = useState<ConcertinaSettings | null>(
-    initial ? settleConcertina(initial, content) : null,
+  const [settings, setSettings] = useState(() =>
+    openConcertina(initial, content),
   );
-  const settings = own ?? startConcertina(content);
-  const { text } = settings;
-  const times = placeTimes(settings, content, language, basics.date);
-  const titles = cardTitles(settings, content);
-  const schedule = printedSchedule(settings, content);
-  const notes = printedNotes(settings, content);
-  const contact = printedContact(settings, content);
-  const places = printedPlaces(settings, content);
+  const page = cardPage(settings, content, language, basics.date, {
+    link,
+    qr,
+    passwordLine,
+  });
+  /* All that changes what a page holds; the way to the invitation never does here. */
   const [measured, fits] = usePaperFits(
-    JSON.stringify([text, places, times, notes, schedule, contact, titles]),
+    JSON.stringify({ ...page, qr: undefined }),
   );
   /* Export was tried with a start time missing: the empty fields say so. */
   const [marked, setMarked] = useState(false);
   const [openPage, setOpenPage] = useState<PaperPageNumber | null>(null);
-  const page = {
-    content: {
-      ...content,
-      schedule,
-      contact,
-      location: { ...content.location, places },
-    },
-    notes,
-    ...titles,
-    text,
-    times,
-    link,
-    qr,
-    passwordLine,
-  };
 
   function change<Key extends keyof ConcertinaSettings>(
     key: Key,
     value: ConcertinaSettings[Key],
   ) {
-    setOwn(settleConcertina({ ...settings, [key]: value }, content, fits));
+    setSettings(settleConcertina({ ...settings, [key]: value }, content, fits));
   }
 
   function refuse() {
@@ -138,10 +115,11 @@ export function ConcertinaEditor({
 
   return (
     <PrintFrame
+      eventId={eventId}
       backTo={backTo}
       keepsake={keepsake}
       refuse={refuse}
-      settings={own}
+      settings={settings}
       save={() => saveConcertina(eventId, settings)}
       style={paperVars(
         cover.palette,
@@ -156,18 +134,23 @@ export function ConcertinaEditor({
           content={content}
           fits={fits}
           open={open}
+          locked={keepsake}
           openPage={openPage}
           onOpenPage={setOpenPage}
           marked={marked}
           eventDate={basics.date}
           onChange={change}
-          onEvent={(id, on) => setOwn(withEvent(settings, content, id, on))}
-          onPerson={(id, on) => setOwn(withPerson(settings, content, id, on))}
+          onEvent={(id, on) =>
+            setSettings(withEvent(settings, content, id, on))
+          }
+          onPerson={(id, on) =>
+            setSettings(withPerson(settings, content, id, on))
+          }
           onPlaceLabel={(place, label) =>
-            setOwn(withPlaceLabel(settings, content, place, label))
+            setSettings(withPlaceLabel(settings, content, place, label))
           }
           onTime={(place, change) =>
-            setOwn(withTime(settings, content, place, change))
+            setSettings(withTime(settings, content, place, change))
           }
           onClose={onClose}
         />
@@ -181,13 +164,7 @@ export function ConcertinaEditor({
         page={page}
         fits={fits}
       />
-      <div ref={measured} aria-hidden="true" className="strip-measure">
-        {offered(content).map((id) => (
-          <div key={id} data-page={id} className="strip-face">
-            <PaperPage id={id} {...page} />
-          </div>
-        ))}
-      </div>
+      <StripMeasure ref={measured} ids={offered(content)} page={page} />
     </PrintFrame>
   );
 }

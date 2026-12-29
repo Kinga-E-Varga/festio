@@ -10,13 +10,11 @@ import {
 } from "react";
 import type { PaperFits } from "@/lib/concertina";
 import type { Language } from "@/lib/language";
-import { COVER_ID } from "@/modular/nav";
-import { modularVars } from "@/modular/vars";
 import type { InvitationBasics, ModularDesign } from "@/types/modular";
 import type { ConcertinaSettings } from "@/types/print";
-import { printCover } from "./covers";
 import { PaperPage, type PaperPageProps } from "./PaperPages";
-import { SMALLEST_SCALE } from "./usePaperFits";
+import { StripCover } from "./StripCover";
+import { stripScale } from "./usePaperFits";
 
 /** How long the card stays shut on arrival before it opens by itself. */
 const OPEN_DELAY = 700;
@@ -58,12 +56,9 @@ export function ConcertinaPreview({
     setOpen((was) => !was);
   }
 
-  const { Cover } = printCover(cover);
-  /* The fullest page's: the lettering is one size on the whole card. */
-  const scale = Math.min(
-    ...[settings.second, settings.third, settings.last].map((id) =>
-      fits[id] === null ? SMALLEST_SCALE : (fits[id] ?? 1),
-    ),
+  const scale = stripScale(
+    [settings.second, settings.third, settings.last],
+    fits,
   );
   const face = (id: ConcertinaSettings["second" | "third" | "last"]) => (
     <Face scale={scale}>
@@ -77,22 +72,12 @@ export function ConcertinaPreview({
         <div className="strip" data-open={open}>
           <div className="strip-page">
             <Face>
-              {/* No motion at all, so each drawing is at rest: only paused (`PAUSE`), a bubble that starts unseen would stay so. */}
-              <div
-                inert
-                className="**:animate-none!"
-                data-scheme={cover.palette.scheme}
-                style={modularVars(cover.palette, cover.fontPair)}
-              >
-                <div className="strip-cover">
-                  <Cover
-                    values={cover.values[COVER_ID] ?? {}}
-                    basics={basics}
-                    language={language}
-                    tinted={settings.tinted}
-                  />
-                </div>
-              </div>
+              <StripCover
+                cover={cover}
+                basics={basics}
+                language={language}
+                tinted={settings.tinted}
+              />
             </Face>
             <div className="strip-page" data-fold="back">
               {face(settings.second)}

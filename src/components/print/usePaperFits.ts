@@ -5,7 +5,16 @@ import { onFontsLoaded } from "./onFontsLoaded";
 /** How far a page's lettering may shrink, step by step: at the last, its small capitals print at about 7 pt. */
 const SCALES = [1, 0.95, 0.9, 0.85, 0.8];
 /** A page too long at any size is still shown, at the smallest, the panel saying so. */
-export const SMALLEST_SCALE = SCALES[SCALES.length - 1];
+const SMALLEST_SCALE = SCALES[SCALES.length - 1];
+
+/** The lettering's size on the whole card: the fullest of its pages'. */
+export function stripScale(pages: PaperPageId[], fits: PaperFits): number {
+  return Math.min(
+    ...pages.map((id) =>
+      fits[id] === null ? SMALLEST_SCALE : (fits[id] ?? 1),
+    ),
+  );
+}
 
 /**
  * How each page fits its words. The caller draws every page once, unseen, in

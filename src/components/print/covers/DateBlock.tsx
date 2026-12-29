@@ -15,7 +15,7 @@ export function DateBlock({ values, basics, language }: PrintCoverProps) {
   const digits = yearFirst ? [year, ...dayMonth] : [...dayMonth, year];
   return (
     <>
-      <div className="absolute inset-y-0 left-0 isolate w-74 overflow-hidden bg-(--m-accent)">
+      <div className="absolute -inset-y-3 -left-3 isolate w-77 overflow-hidden bg-(--m-accent)">
         {photo ? (
           <WashedPhoto src={photo} sizes="300px" ground="surface" />
         ) : null}

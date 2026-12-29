@@ -75,7 +75,7 @@ function colorValue(
 }
 
 /**
- * The printable's colours, as the two vars the printed faces read. Named
+ * The printable's colours, as the vars the printed faces read. Named
  * apart from `--c*` so nothing on the print page can take them for the
  * palette it is otherwise painted from.
  */
@@ -84,6 +84,7 @@ export function printVars(template: InvitationTemplate): CSSProperties {
   return {
     "--print-card": colorValue(template, print.background),
     "--print-ink": colorValue(template, print.ink),
+    "--print-edge": colorValue(template, print.edge),
   } as CSSProperties;
 }
 

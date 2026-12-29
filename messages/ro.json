@@ -46,7 +46,7 @@
   "Print": {
     "text": "Unele zile sunt făcute să fie trăite alături de oamenii dragi. Aceasta este una dintre ele și n-ar fi la fel fără voi.",
     "locationTitle": "Unde ne vedem",
-    "defaultNote": "Te rugăm să răspunzi până pe 5 august 2024 la linkul de mai jos.",
+    "defaultNote": "Te rugăm să răspunzi înainte de {date} la linkul de mai jos.",
     "password": "Parolă: {password}"
   },
   "Sections": {
@@ -472,7 +472,11 @@
     "saved": "Salvat",
     "export": "Exportă",
     "printSaved": "Invitația tipărită a fost salvată.",
-    "exported": "Se pregătește",
+    "exporting": "Se face…",
+    "exportingLong": "Se pregătește PDF-ul…",
+    "exported": "PDF-ul a fost descărcat.",
+    "exportFailed": "Nu am putut crea PDF-ul. Te rugăm să încerci din nou.",
+    "exportTooMany": "Prea multe exporturi. Te rugăm să încerci din nou peste o oră.",
     "close": "Închide",
     "tabContent": "Conținut",
     "tabDesign": "Design",
@@ -654,14 +658,17 @@
     "instructions": "Instrucțiuni de tipărire",
     "steps": {
       "flat": [
-        "Vei descărca două imagini: una pentru față și una pentru verso.",
-        "Printează-le pe cele două fețe ale unei singure coli de hârtie — nu trebuie să îndoi nimic.",
-        "Dimensiunea hârtiei: orice format între A6 (cel mai mic recomandat) și A5 (cel mai mare recomandat), atât timp cât păstrezi proporțiile seriei A."
+        "Vei descărca un singur PDF cu două pagini: fața și versoul.",
+        "Du-l la o tipografie sau printează-l acasă, pe ambele fețe ale colii, la „Dimensiune reală”.",
+        "Este făcut în format A6, cel pe care îl recomandăm. Rămâne clar la orice dimensiune până la A5.",
+        "Pe o coală A4 încap patru invitații A6; tipografia le va așeza pentru tine.",
+        "Fișierul este mai mare cu 3 mm pe fiecare latură. Tipografia taie această parte, așa că marginile par mai groase în fișier decât pe invitația finală."
       ],
       "folded": [
-        "Vei descărca două imagini: una pentru fiecare față a colii.",
-        "Printează-le pe cele două fețe ale unei singure coli, apoi îndoaie-o în jumătate — fața invitației va rămâne la exterior.",
-        "Dimensiunea hârtiei înainte de îndoire: orice format între A5 (cel mai mic recomandat) și A4 (cel mai mare recomandat), atât timp cât păstrezi proporțiile seriei A."
+        "Vei descărca un singur PDF cu două pagini: câte una pentru fiecare față a colii.",
+        "Du-l la o tipografie sau printează-l acasă, pe ambele fețe ale colii, la „Dimensiune reală”. Apoi îndoaie coala în jumătate, cu fața invitației la exterior.",
+        "Este făcut în format A5, care se îndoaie la A6, dimensiunea pe care o recomandăm. Rămâne clar la orice dimensiune până la A4.",
+        "Fișierul este mai mare cu 3 mm pe fiecare latură. Tipografia taie această parte, așa că marginile par mai groase în fișier decât pe invitația finală."
       ]
     },
     "turnOver": "Întoarce invitația",
@@ -669,7 +676,8 @@
     "flipBack": "Click pentru a întoarce la loc",
     "openCard": "Deschide invitația",
     "clickOpen": "Click pentru a deschide",
-    "clickClose": "Click pentru a închide"
+    "clickClose": "Click pentru a închide",
+    "locked": "Evenimentul a avut loc, așa că invitația tipărită nu mai poate fi modificată. O poți descărca în continuare."
   },
   "ConcertinaPanel": {
     "shows": "ce apare pe această pagină",
@@ -714,9 +722,10 @@
     "contactTitle": "titlu contact",
     "replyTitle": "titlu răspuns",
     "steps": [
-      "Vei descărca o singură imagine: toată fâșia, tipărită pe o singură față.",
-      "Dimensiunea hârtiei: 14,8 × 42 cm, adică patru pagini A6. Este prea lungă pentru majoritatea imprimantelor de acasă, așa că tipărește-o la o tipografie. Două fâșii încap pe o coală A3.",
-      "Îndoaie-o de trei ori, înainte și înapoi, ca un acordeon, cu coperta în față și răspunsul pe spate."
+      "Vei descărca un singur PDF: toată fâșia, tipărită pe o singură față.",
+      "Dimensiunea hârtiei: 14,8 × 42 cm, adică patru pagini A6. Este prea lungă pentru majoritatea imprimantelor de acasă, așa că tipărește-o la o tipografie. Două fâșii încap pe o coală SRA3.",
+      "Îndoaie-o de trei ori, înainte și înapoi, ca un acordeon, cu coperta în față și răspunsul pe spate.",
+      "Fișierul este mai mare cu 3 mm pe fiecare latură. Tipografia taie această parte, așa că marginile par mai groase în fișier decât pe invitația finală."
     ]
   },
   "Notices": {

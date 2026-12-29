@@ -8,6 +8,7 @@ import { paths } from "@/db/paths";
 import { parseSnap } from "@/db/reads/parse";
 import { rateLimitSchema, type RateLimitDoc } from "@/db/schemas/rate-limit";
 import {
+  EXPORT_LIMIT_PER_HOUR,
   HOST_SAVE_LIMIT_PER_HOUR,
   PASSWORD_LIMIT_PER_HOUR,
   SENT_MARK_LIMIT_PER_HOUR,
@@ -78,16 +79,17 @@ export async function unlockAttempt(
   });
 }
 
-/** What a host's try is counted as: a save, or a sent tick (cheap, so more of them). */
-export type HostLimit = "save" | "sent";
+/** What a host's try is counted as: a save, a sent tick (cheap, so more of them), or an exported PDF (dear, so fewer). */
+export type HostLimit = "save" | "sent" | "export";
 
 const HOST_LIMITS: Record<HostLimit, number> = {
   save: HOST_SAVE_LIMIT_PER_HOUR,
   sent: SENT_MARK_LIMIT_PER_HOUR,
+  export: EXPORT_LIMIT_PER_HOUR,
 };
 
 /**
- * One host save (or sent tick), counted per account and hour before it runs.
+ * One host save (or sent tick, or export), counted per account and hour before it runs.
  * Over the limit, it is turned away. Refused saves count too: a script trying
  * again and again is what this stops.
  */

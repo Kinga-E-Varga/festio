@@ -36,6 +36,15 @@ export const HOST_SAVE_LIMIT_PER_HOUR = 150;
 /** Sent ticks on pre-loaded names one host can make in an hour, counted apart from saves. */
 export const SENT_MARK_LIMIT_PER_HOUR = 600;
 
+/** PDFs of a printable one host account can export in an hour, counted apart from saves. */
+export const EXPORT_LIMIT_PER_HOUR = 20;
+
+/** How long the pass that opens an event's paper page to the PDF service lasts. */
+export const PAPER_PASS_SECONDS = 120;
+
+/** How far a printable's colour or photo runs past the cut line on every side, in mm. */
+export const PRINT_BLEED_MM = 3;
+
 /**
  * The most guests a host can invite, so the reply cap, which stops guests and
  * host alike, is at most 900 people. Bigger events contact us.

@@ -27,6 +27,7 @@ import { Instructions } from "./Instructions";
 import { LineField } from "./LineField";
 import { NoteFields } from "./NoteFields";
 import { PaperColour } from "./PaperColour";
+import { PrintFields } from "./PrintFields";
 import { ScheduleFields } from "./ScheduleFields";
 import { VenueFields } from "./VenueFields";
 
@@ -36,6 +37,8 @@ interface ConcertinaPanelProps {
   fits: PaperFits;
   /** Whether the form is showing. Answered at every width. */
   open: boolean;
+  /** A past or kept event: nothing can be changed (`PrintFields`). */
+  locked: boolean;
   onChange: <Key extends keyof ConcertinaSettings>(
     key: Key,
     value: ConcertinaSettings[Key],
@@ -67,6 +70,7 @@ export function ConcertinaPanel({
   content,
   fits,
   open,
+  locked,
   openPage,
   onOpenPage,
   marked,
@@ -119,82 +123,84 @@ export function ConcertinaPanel({
       onClose={onClose}
     >
       <div className="mx-auto flex w-full max-w-[640px] flex-col">
-        <PaperColour
-          tinted={settings.tinted}
-          onChange={(on) => onChange("tinted", on)}
-          className="mb-8"
-        />
+        <PrintFields locked={locked}>
+          <PaperColour
+            tinted={settings.tinted}
+            onChange={(on) => onChange("tinted", on)}
+            className="mb-8"
+          />
 
-        <div className="mb-6 flex flex-col gap-5">
-          <PageCard
-            {...card}
-            page={2}
-            choices={secondChoices(content, fits)}
-            value={second}
-            onPick={(id) => onChange("second", id)}
-          >
-            {second !== "location" ? (
-              <LineField
-                id="concertina-text"
-                label={t("textLabel")}
-                placeholder={t("textPlaceholder")}
-                value={text}
-                maxLength={CONCERTINA_TEXT_MAX}
-                rows={5}
-                onChange={(value) => onChange("text", value)}
-              />
-            ) : null}
-            {second === "location" ? locationTitle : null}
-            {second !== "text" ? places : null}
-          </PageCard>
-          <PageCard
-            {...card}
-            page={3}
-            choices={thirdChoices(content, second)}
-            value={third}
-            onPick={(id) => onChange("third", id)}
-          >
-            {third === "schedule" && content.schedule ? (
-              <>
-                {titleField("scheduleTitle")}
-                <ScheduleFields
-                  settings={settings}
-                  schedule={content.schedule}
-                  onEvent={onEvent}
+          <div className="mb-6 flex flex-col gap-5">
+            <PageCard
+              {...card}
+              page={2}
+              choices={secondChoices(content, fits)}
+              value={second}
+              onPick={(id) => onChange("second", id)}
+            >
+              {second !== "location" ? (
+                <LineField
+                  id="concertina-text"
+                  label={t("textLabel")}
+                  placeholder={t("textPlaceholder")}
+                  value={text}
+                  maxLength={CONCERTINA_TEXT_MAX}
+                  rows={5}
+                  onChange={(value) => onChange("text", value)}
                 />
-              </>
-            ) : null}
-            {third === "notes" ? (
-              <NoteFields
-                settings={settings}
-                content={content}
-                onTexts={(notes) => onChange("noteTexts", notes)}
-                onColors={(on) => onChange("noteColors", on)}
-              />
-            ) : null}
-            {second === "text" ? locationTitle : null}
-            {second === "text" ? places : null}
-          </PageCard>
-          <PageCard
-            {...card}
-            page={4}
-            choices={lastChoices(content)}
-            value={last}
-            onPick={(id) => onChange("last", id)}
-          >
-            {last === "replyContact" && content.contact ? (
-              <>
-                {titleField("contactTitle")}
-                <ContactFields
+              ) : null}
+              {second === "location" ? locationTitle : null}
+              {second !== "text" ? places : null}
+            </PageCard>
+            <PageCard
+              {...card}
+              page={3}
+              choices={thirdChoices(content, second)}
+              value={third}
+              onPick={(id) => onChange("third", id)}
+            >
+              {third === "schedule" && content.schedule ? (
+                <>
+                  {titleField("scheduleTitle")}
+                  <ScheduleFields
+                    settings={settings}
+                    schedule={content.schedule}
+                    onEvent={onEvent}
+                  />
+                </>
+              ) : null}
+              {third === "notes" ? (
+                <NoteFields
                   settings={settings}
-                  people={content.contact.people}
-                  onPerson={onPerson}
+                  content={content}
+                  onTexts={(notes) => onChange("noteTexts", notes)}
+                  onColors={(on) => onChange("noteColors", on)}
                 />
-              </>
-            ) : null}
-            {titleField("replyTitle")}
-          </PageCard>
-        </div>
+              ) : null}
+              {second === "text" ? locationTitle : null}
+              {second === "text" ? places : null}
+            </PageCard>
+            <PageCard
+              {...card}
+              page={4}
+              choices={lastChoices(content)}
+              value={last}
+              onPick={(id) => onChange("last", id)}
+            >
+              {last === "replyContact" && content.contact ? (
+                <>
+                  {titleField("contactTitle")}
+                  <ContactFields
+                    settings={settings}
+                    people={content.contact.people}
+                    onPerson={onPerson}
+                  />
+                </>
+              ) : null}
+              {titleField("replyTitle")}
+            </PageCard>
+          </div>
+        </PrintFields>
 
         <Instructions>
           <ul className="space-y-2 text-justify text-[12.5px] leading-[1.5]">

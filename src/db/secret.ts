@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { PAPER_PASS_SECONDS } from "@/lib/config";
 
 /*
  * The server's own secret signs what a visitor holds (the unlocked-password
@@ -41,5 +42,34 @@ export function unlockMatches(
 ): boolean {
   return Boolean(
     held && password && sameSigned(held, unlockToken(eventId, password)),
+  );
+}
+
+/** The signature of a pass to one event's paper page, good until `expires` (ms). */
+function signPass(eventId: string, expires: string): string {
+  return sign(`paper:${eventId}:${expires}`);
+}
+
+/**
+ * What opens an event's paper page (the card as it is printed) to the PDF
+ * service, which has no host's session: for this event alone, and only for
+ * `PAPER_PASS_SECONDS`.
+ */
+export function paperPass(eventId: string, now: Date): string {
+  const expires = String(now.getTime() + PAPER_PASS_SECONDS * 1000);
+  return `${expires}.${signPass(eventId, expires)}`;
+}
+
+/** Whether a pass opens this event's paper page now. */
+export function passOpens(
+  pass: string | undefined,
+  eventId: string,
+  now: Date,
+): boolean {
+  const [expires, signed] = (pass ?? "").split(".");
+  if (!expires || !signed) return false;
+  return (
+    sameSigned(signed, signPass(eventId, expires)) &&
+    now.getTime() <= Number(expires)
   );
 }

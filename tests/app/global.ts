@@ -12,6 +12,8 @@ import { testEmulator } from "../setup/guard";
  */
 
 const PORT = 3100;
+/** Where the export tests' stand-in for the PDF service listens. */
+export const PRINTER_PORT = 3101;
 export const APP_URL = `http://localhost:${PORT}`;
 /**
  * The app copy's base domain: invitations at `<slug>.festio.test:3100`. Not
@@ -29,6 +31,7 @@ function appEnv(): NodeJS.ProcessEnv {
     FIREBASE_STORAGE_EMULATOR_HOST: TEST_STORAGE_HOST,
     NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: `${TEST_ENV.NEXT_PUBLIC_FIREBASE_PROJECT_ID}.firebaseapp.com`,
     NEXT_PUBLIC_BASE_DOMAIN: APP_BASE,
+    PRINTER_URL: `http://localhost:${PRINTER_PORT}`,
     FESTIO_COUNT_DB: "true",
     FESTIO_DIST_DIR: ".next-test",
   };

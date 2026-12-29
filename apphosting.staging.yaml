@@ -9,3 +9,8 @@ env:
   # domain (`<slug>.…`), so they don't open on staging yet.
   - variable: NEXT_PUBLIC_BASE_DOMAIN
     value: festio-staging--festio-staging.europe-west4.hosted.app
+  # The PDF service (`printer/`), for the printables' Export. Only the server reads it.
+  - variable: PRINTER_URL
+    value: https://festio-printer-590690638556.europe-west4.run.app
+    availability:
+      - RUNTIME

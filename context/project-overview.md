@@ -72,17 +72,20 @@ Lists active events with edit / print / guest list actions.
 
 ## Print
 
-Every event has a downloadable printable invitation. **PNG export in v1.**
+Every event has a downloadable printable invitation: **one PDF, made for a print shop** (real
+shapes and letters, 3 mm of bleed on every side with the cut line marked, photos at 300 dpi where
+the upload allows). Not editable, and no image files: online, hosts share the link.
 
-- **Simple:** printable = the same artifact as the online invitation. No separate layout.
+- **Simple:** the front is the online invitation itself, no separate layout; the host's two lines,
+  the QR code and the link are on the back, or inside a folded one. Made at A6 (a folded one's
+  sheet at A5); it stays sharp at any size.
 - **Modular:** a concertina card, one strip of four A6 landscape pages printed on one side: a
   print cover for the invitation's cover style, then what the host picks for pages 2 to 4 (text
   and location; schedule or helpful notes; reply, with contacts), in the paper's own plain style
   and the invitation's palette and fonts. The location is always on it, never twice. No
-  free-form editing.
+  free-form editing. The strip is 148 × 420 mm, for a print shop.
 - **Both:** coloured paper or white; Save keeps unfinished settings, Export only a complete card.
-  Nothing edited for print reaches the online invitation. The image files and the real QR code
-  are not made yet (`context/features/pending/printing-export.md`).
+  Nothing edited for print reaches the online invitation. Exports are limited per account and hour.
 
 Full spec in `context/features/print.md`.
 
@@ -147,7 +150,7 @@ only for circles. **Invitations keep their own corners.**
 
 ## Out of scope for v1
 
-Conditional RSVP logic, PDF export, add-to-calendar / guest reminders, photo gallery, free-form print layouts.
+Conditional RSVP logic, exports other than the printable's PDF, add-to-calendar / guest reminders, photo gallery, free-form print layouts.
 
 ## Unsettled — ask, don't assume
 

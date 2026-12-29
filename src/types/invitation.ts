@@ -108,11 +108,13 @@ export type TemplateColor = keyof Palette;
  * page reaching into the palette and picking.
  *
  * `background` is the tinted back of a flat card, and the inside of a folded
- * one; `ink` is the host's own lines printed on it.
+ * one; `ink` is the host's own lines printed on it; `edge` is what the card's
+ * own edges are, so it runs past the cut line when it is printed.
  */
 export interface TemplatePrint {
   background: TemplateColor;
   ink: TemplateColor;
+  edge: TemplateColor;
 }
 
 /**
@@ -173,7 +175,7 @@ export interface InvitationTemplate {
      */
     shadow: CardShadow;
   };
-  /** Shown beside the print preview, e.g. "A5 portrait — 148 × 210 mm". */
+  /** Shown beside the print preview, e.g. "A6 portrait — 105 × 148 mm". */
   printSize: string;
   print: TemplatePrint;
   palette: Palette;

@@ -46,7 +46,7 @@
   "Print": {
     "text": "Vannak napok, amelyek együtt a legszebbek. Ez is ilyen, és nélkületek nem lenne ugyanolyan.",
     "locationTitle": "Hol találkozunk",
-    "defaultNote": "Kérjük, 2024. augusztus 5-ig válaszolj az alábbi linken.",
+    "defaultNote": "Kérjük, válaszolj {date} előtt az alábbi linken.",
     "password": "Jelszó: {password}"
   },
   "Sections": {
@@ -472,7 +472,11 @@
     "saved": "Meghívó mentve — a vendégeidet nem értesítettük",
     "export": "Export",
     "printSaved": "A nyomtatható meghívó mentve.",
-    "exported": "A nyomtatható fájl úton van — egyelőre még nem",
+    "exporting": "Készül…",
+    "exportingLong": "Készül a PDF…",
+    "exported": "A PDF letöltve.",
+    "exportFailed": "Nem sikerült elkészíteni a PDF-et. Kérjük, próbáld újra.",
+    "exportTooMany": "Túl sok exportálás. Kérjük, próbáld újra egy óra múlva.",
     "close": "Zárás",
     "tabContent": "Tartalom",
     "tabDesign": "Dizájn",
@@ -654,14 +658,17 @@
     "instructions": "Nyomtatási útmutató",
     "steps": {
       "flat": [
-        "Két képet töltesz le: egyet az előlaphoz, egyet a hátlaphoz.",
-        "Nyomtasd őket egyetlen lap két oldalára — nincs mit hajtogatni.",
-        "Papírméret: bármi A6 (legkisebb ajánlott) és A5 (legnagyobb ajánlott) között, ha megtartod az A-sorozat arányait."
+        "Egyetlen PDF-et töltesz le, két oldallal: az előlappal és a hátlappal.",
+        "Vidd el egy nyomdába, vagy nyomtasd ki otthon a lap mindkét oldalára, „Tényleges méret” beállítással.",
+        "A6-os méretben készül, ezt ajánljuk. A5-ig bármilyen méretben éles marad.",
+        "Egy A4-es lapra négy A6-os kártya fér; a nyomda elrendezi őket neked.",
+        "A fájl minden oldalon 3 mm-rel nagyobb. Ezt a részt a nyomda levágja, ezért a szegélyek a fájlban vastagabbnak tűnnek, mint a kész kártyán."
       ],
       "folded": [
-        "Két képet töltesz le: egyet a lap mindkét oldalához.",
-        "Nyomtasd őket egyetlen lap két oldalára, majd hajtsd félbe — a meghívó eleje kívülre kerül.",
-        "Papírméret hajtás előtt: bármi A5 (legkisebb ajánlott) és A4 (legnagyobb ajánlott) között, ha megtartod az A-sorozat arányait."
+        "Egyetlen PDF-et töltesz le, két oldallal: egy-egy a lap két oldalához.",
+        "Vidd el egy nyomdába, vagy nyomtasd ki otthon a lap mindkét oldalára, „Tényleges méret” beállítással. Ezután hajtsd félbe úgy, hogy a meghívó eleje kívülre kerüljön.",
+        "A5-ös méretben készül, amely félbehajtva A6-os, ezt ajánljuk. A4-ig bármilyen méretben éles marad.",
+        "A fájl minden oldalon 3 mm-rel nagyobb. Ezt a részt a nyomda levágja, ezért a szegélyek a fájlban vastagabbnak tűnnek, mint a kész kártyán."
       ]
     },
     "turnOver": "A kártya megfordítása",
@@ -669,7 +676,8 @@
     "flipBack": "Kattints a visszafordításhoz",
     "openCard": "A kártya kinyitása",
     "clickOpen": "Kattints a kinyitáshoz",
-    "clickClose": "Kattints a becsukáshoz"
+    "clickClose": "Kattints a becsukáshoz",
+    "locked": "Az esemény már lezajlott, ezért a kártya nem módosítható. Letölteni továbbra is tudod."
   },
   "ConcertinaPanel": {
     "shows": "mi legyen ezen az oldalon",
@@ -714,9 +722,10 @@
     "contactTitle": "kapcsolat címe",
     "replyTitle": "válasz címe",
     "steps": [
-      "Egy képet töltesz le: a teljes csíkot, amelyet csak az egyik oldalra kell nyomtatni.",
-      "Papírméret: 14,8 × 42 cm, vagyis négy A6-os oldal. A legtöbb otthoni nyomtatóhoz túl hosszú, ezért nyomdában nyomtattasd ki. Egy A3-as lapra két csík fér.",
-      "Hajtsd meg háromszor, előre-hátra, mint egy harmonikát, úgy, hogy a borító elöl, a válasz hátul legyen."
+      "Egyetlen PDF-et töltesz le: a teljes csíkot, amelyet csak az egyik oldalra kell nyomtatni.",
+      "Papírméret: 14,8 × 42 cm, vagyis négy A6-os oldal. A legtöbb otthoni nyomtatóhoz túl hosszú, ezért nyomdában nyomtattasd ki. Egy SRA3-as lapra két csík fér.",
+      "Hajtsd meg háromszor, előre-hátra, mint egy harmonikát, úgy, hogy a borító elöl, a válasz hátul legyen.",
+      "A fájl minden oldalon 3 mm-rel nagyobb. Ezt a részt a nyomda levágja, ezért a szegélyek a fájlban vastagabbnak tűnnek, mint a kész kártyán."
     ]
   },
   "Notices": {

@@ -1,22 +1,20 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import type { QrCode } from "@/lib/qr";
+import { ScaledStage } from "@/components/invitation/ScaledStage";
+import type { InvitationTemplate } from "@/types/invitation";
 import type { PrintSettings } from "@/types/print";
-import { PrintedQr } from "./PrintedQr";
-import front from "@/mock/inv-img/Screenshot 2026-07-27 213629.png";
+import type { WayIn } from "./card-page";
+import { SimpleFront } from "./SimpleFront";
+import { Written } from "./Written";
 
-interface PrintPreviewProps {
+interface PrintPreviewProps extends WayIn {
   settings: PrintSettings;
-  /** The guest-facing address, printed under the host's own two lines. */
-  link: string;
-  /** The code that opens the invitation. */
-  qr: QrCode;
-  /** Printed under the link on Protected invitations; absent otherwise. */
-  passwordLine?: string;
+  template: InvitationTemplate;
+  /** The template's `Card`, with the event's words. */
+  front: ReactNode;
 }
 
 /**
@@ -80,7 +78,7 @@ interface CardProps extends PrintPreviewProps {
 }
 
 /** One sheet, printed both sides and turned over. */
-function FlatCard({ settings, demo, ...written }: CardProps) {
+function FlatCard({ settings, demo, template, front, ...written }: CardProps) {
   const t = useTranslations("PrintPanel");
   const { open, toggle } = useTurn(demo);
 
@@ -94,7 +92,7 @@ function FlatCard({ settings, demo, ...written }: CardProps) {
       <span className="sheet-view" data-pages={1}>
         <span className="flip" data-open={open}>
           <span className="leaf elevation-print">
-            <Front />
+            <Front template={template} front={front} />
           </span>
           <span
             className="leaf elevation-print"
@@ -114,7 +112,13 @@ function FlatCard({ settings, demo, ...written }: CardProps) {
  * page wide shut. Only the right-hand page never moves; the cover and its
  * reverse are the two faces of the half that swings.
  */
-function FoldedCard({ settings, demo, ...written }: CardProps) {
+function FoldedCard({
+  settings,
+  demo,
+  template,
+  front,
+  ...written
+}: CardProps) {
   const t = useTranslations("PrintPanel");
   const { open, toggle } = useTurn(demo);
 
@@ -136,7 +140,7 @@ function FoldedCard({ settings, demo, ...written }: CardProps) {
 
           <span className="fold-page fold-flap" data-open={open}>
             <span className="leaf elevation-print">
-              <Front />
+              <Front template={template} front={front} />
             </span>
             {/* The back of the cover — bare paper, or the template's colour. */}
             <span
@@ -195,51 +199,20 @@ function Caption({ children }: { children: string }) {
   );
 }
 
-/** The artwork, which is not edited here. */
-function Front() {
+/** The invitation's own card, which is not edited here: as large as the face, never scrolling in it. */
+function Front({
+  template,
+  front,
+}: Pick<PrintPreviewProps, "template" | "front">) {
+  const { width, height } = template.design;
   return (
-    <Image
-      src={front}
-      alt=""
-      fill
-      sizes="(width >= 1000px) 40vw, 90vw"
-      className="object-cover"
-      priority
-    />
-  );
-}
-
-/**
- * The face the host writes: their two lines above, and the way to the page —
- * code and address — along the foot. Every size is in `em` off the face's own
- * font size, so a face reads at the same proportions on a flat card, on a
- * folded one, and at any width.
- *
- * Two groups rather than one centred column: the foot is placed against the
- * bottom edge, and the host's lines take whatever is left and centre
- * themselves in that, so they stay in the middle of the space they can see
- * rather than in the middle of the paper.
- */
-function Written({ settings, link, qr, passwordLine }: PrintPreviewProps) {
-  return (
-    <span className="flex h-full flex-col px-[2.5em] py-[1.8em] text-center">
-      <span className="flex flex-1 flex-col items-center justify-center gap-[1.1em]">
-        <span className="font-[family-name:var(--font-primary)] text-[1.5em] leading-[1.3] text-balance">
-          {settings.headline}
-        </span>
-        <span className="text-[1em] leading-[1.5] text-balance">
-          {settings.note}
-        </span>
-      </span>
-
-      <span className="flex flex-col items-center gap-[0.7em]">
-        {/* 21 mm on an A6 card, the smallest it prints, margin included. */}
-        <PrintedQr code={qr} className="size-[6em]" />
-        <span className="flex flex-col items-center gap-[0.3em] text-[0.8em] tracking-[0.08em]">
-          <span>{link}</span>
-          {passwordLine ? <span>{passwordLine}</span> : null}
-        </span>
-      </span>
-    </span>
+    <SimpleFront
+      template={template}
+      className="flex size-full bg-(--print-edge) *:overflow-hidden!"
+    >
+      <ScaledStage width={width} height={height}>
+        {front}
+      </ScaledStage>
+    </SimpleFront>
   );
 }

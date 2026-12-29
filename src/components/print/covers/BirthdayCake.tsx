@@ -19,11 +19,12 @@ export function BirthdayCake({ values, basics, language }: PrintCoverProps) {
     formatDay(basics.date, language, options);
   const date = `${PRINT_SERIF} text-mm-[4.75] leading-[1.26]`;
   return (
-    <div className="absolute inset-0 bg-(--m-surface)">
-      <div className="absolute inset-x-0 top-0 [--bunting-h:calc(20.5*var(--spacing))]">
+    <div className="absolute inset-0">
+      <div className="absolute -inset-3 bg-(--m-surface)" />
+      <div className="absolute -inset-x-3 top-0 [--bunting-h:calc(20.5*var(--spacing))]">
         <Bunting />
       </div>
-      <div className="absolute inset-x-0 top-20 h-16.25 bg-(--m-secondary)" />
+      <div className="absolute -inset-x-3 top-20 h-16.25 bg-(--m-secondary)" />
       <FitWords className="inset-x-8 top-20 h-14.25 justify-center text-center text-(--m-secondary-ink)">
         {names.length > 0 || second ? (
           <p
@@ -41,7 +42,7 @@ export function BirthdayCake({ values, basics, language }: PrintCoverProps) {
         <Line className={date}>{String(yearOf(basics.date))}</Line>
         <Details>{text(values, "details").trim()}</Details>
       </FitWords>
-      <div className="absolute inset-x-0 bottom-0 h-13.75 bg-(--m-accent)" />
+      <div className="absolute -inset-x-3 -bottom-3 h-16.75 bg-(--m-accent)" />
       <Cake className="absolute top-32.75 left-24.5 h-67.75 w-auto" />
     </div>
   );

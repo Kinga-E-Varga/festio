@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { savePrintSettings } from "@/actions/event";
 import { printVars, templateFontVars } from "@/lib/invitation";
 import type { QrCode } from "@/lib/qr";
@@ -12,27 +12,17 @@ import { PrintPreview } from "./PrintPreview";
 
 interface PrintEditorProps {
   eventId: string;
-  /** The settings last saved; without them, the defaults. */
-  initial?: PrintSettings;
+  /** The settings last saved; without them, what the card starts as. */
+  initial: PrintSettings;
   template: InvitationTemplate;
-  /**
-   * The invitation's own RSVP message — where the printable's larger line
-   * starts. The two part company from the first keystroke; this is a default,
-   * not a binding.
-   */
-  rsvpMessage: string;
+  /** The card's front: the template's `Card`, with the event's words. */
+  front: ReactNode;
   /** The guest-facing address, printed on the card. */
   link: string;
   /** The code that opens the invitation. */
   qr: QrCode;
   /** Printed under the link on Protected invitations, in their language. */
   passwordLine?: string;
-  /**
-   * The line the second input opens on, until the host writes their own.
-   * Festio's copy, and it is printed, so it arrives already written in the
-   * invitation's language — never the locale the host reads Festio in.
-   */
-  defaultNote: string;
   /** Where Quit goes: the event's Overview. */
   backTo?: string;
   /** A kept invitation, its guest data deleted: export saves nothing (the event takes no saves). */
@@ -45,28 +35,20 @@ interface PrintEditorProps {
  * rather than the invitation itself, and the panel beside it settles the
  * paper rather than the copy.
  *
- * Save and Export keep the settings on the event; the file itself is not made yet.
+ * Save and Export keep the settings on the event; Export downloads its PDF (`PrintFrame`).
  */
 export function PrintEditor({
   eventId,
   initial,
   template,
-  rsvpMessage,
+  front,
   link,
   qr,
   passwordLine,
-  defaultNote,
   backTo,
   keepsake = false,
 }: PrintEditorProps) {
-  const [settings, setSettings] = useState<PrintSettings>(
-    initial ?? {
-      shape: "flat",
-      tinted: true,
-      headline: rsvpMessage,
-      note: defaultNote,
-    },
-  );
+  const [settings, setSettings] = useState(initial);
 
   function change<Key extends keyof PrintSettings>(
     key: Key,
@@ -77,6 +59,7 @@ export function PrintEditor({
 
   return (
     <PrintFrame
+      eventId={eventId}
       backTo={backTo}
       keepsake={keepsake}
       settings={settings}
@@ -87,6 +70,7 @@ export function PrintEditor({
         <PrintPanel
           settings={settings}
           open={open}
+          locked={keepsake}
           onChange={change}
           onClose={onClose}
         />
@@ -94,6 +78,8 @@ export function PrintEditor({
     >
       <PrintPreview
         settings={settings}
+        template={template}
+        front={front}
         link={link}
         qr={qr}
         passwordLine={passwordLine}

@@ -6,7 +6,7 @@ Types, tokens, shared bits, art, Cloud Functions, CI, scripts and config. Part o
 
 - `src/types/` — `draft.ts` (`Draft`, `CreateStep`, `DraftDetails`: an event being made), `actions.ts` (`ActionResult`, every Server Action's return), `envelope.ts` (the envelope's colour roles), `invitation.ts` (incl. `TemplateModule`, a union of simple and modular), `modular.ts` (sections, palettes, pairs, modular templates), `dashboard.ts`, `print.ts`, `guests.ts` (the guest list's view shapes)
 - `globals.css` tokens worth knowing: `--spacing-strip` (the editors' strip at the right edge, `EditorFrame`, and its skeleton), `--spacing-reply-peek` (a simple invitation's reply peeking at the foot below the invite breakpoint; the template page's floating bar sits above it).
-- `src/mock/dashboard.ts` — the nav, account and footer keys only; `src/mock/inv-img/` — the print preview's placeholder front
+- `src/mock/dashboard.ts` — the nav, account and footer keys only
 - `src/components/icons.tsx` — app-wide icons
 - `src/components/MissingPage.tsx` — a page that isn't there, in Festio's look: an invitation link that opens nothing, one no longer available, any other address. Drawn by `NoticeCard.tsx` (the logo over a small card with a title and a line), which the contact page uses too
 - `art/` — Inkscape sources of the drawn art, outside `public/` so they're never served and outside Tailwind's scan: `covers/` (a cover's own, Wildflower's corners), `drawings/` (the drawings hosts pick, `src/modular/drawings/`) and `landing/` (the home page's pictures: the wolves, the cat, the monkeys, built by hand into `public/landing/`). Built into `public/modular/cover/` and `public/modular/drawings/` by `.claude/skills/cover/svg.py`

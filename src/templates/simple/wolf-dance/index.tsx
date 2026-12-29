@@ -39,12 +39,13 @@ export const template: InvitationTemplate = {
     maxScale: 0.65,
     shadow: "light",
   },
-  printSize: "A5 portrait — 148 × 210 mm at 300 dpi",
+  printSize: "A6 portrait — 105 × 148 mm, up to A5",
 
   /* The tinted face and the host's lines on it. See `TemplatePrint`. */
   print: {
     background: "color3",
     ink: "color1",
+    edge: "color3",
   },
 
   /*
