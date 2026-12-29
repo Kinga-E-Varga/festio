@@ -5,9 +5,12 @@ import {
   CONCERTINA_NOTE_BODY_MAX,
   CONCERTINA_NOTE_TITLE_MAX,
   CONCERTINA_NOTES_MAX,
+  CONCERTINA_PEOPLE_MAX,
+  CONCERTINA_PERSON_MAX,
+  CONCERTINA_PLACE_LABEL_MAX,
   CONCERTINA_PLACE_MAX,
   CONCERTINA_TEXT_MAX,
-  CONCERTINA_TIMES_MAX,
+  CONCERTINA_PLACES_MAX,
   CONCERTINA_TITLE_MAX,
   FREEZE_MESSAGE_MAX,
   PASSWORD_PATTERN,
@@ -212,7 +215,7 @@ export const concertinaSchema = z.object({
   second: z.enum(["text", "textLocation", "location"]),
   third: z.enum(["location", "schedule", "notes"]),
   last: z.enum(["reply", "replyContact"]),
-  /** The card's own words: they open on the invitation's text box, and part from it once saved. */
+  /** The card's own words: they open on the invitation's text box, or Festio's words without one, and part from it once saved. */
   text: z.string().max(CONCERTINA_TEXT_MAX),
   /** When each location starts, printed while the schedule isn't on the card; `place` is `placeKey`. */
   times: z
@@ -225,8 +228,18 @@ export const concertinaSchema = z.object({
         date: dateSchema.optional(),
       }),
     )
-    .max(CONCERTINA_TIMES_MAX)
+    .max(CONCERTINA_PLACES_MAX)
     .default([]),
+  /** What happens at each location (its small line), once the host edits it for the card: until then, the invitation's. An empty one isn't printed; `place` as in `times`. */
+  placeLabels: z
+    .array(
+      z.object({
+        place: z.string().max(CONCERTINA_PLACE_MAX),
+        label: z.string().max(CONCERTINA_PLACE_LABEL_MAX),
+      }),
+    )
+    .max(CONCERTINA_PLACES_MAX)
+    .optional(),
   /** The card's own helpful notes, once the host edits them: until then, the invitation's. An empty one, or one switched off, isn't printed. */
   noteTexts: z.array(concertinaNoteSchema).max(CONCERTINA_NOTES_MAX).optional(),
   /** Whether the dress code's colours are printed under the first. */
@@ -236,6 +249,11 @@ export const concertinaSchema = z.object({
     .array(z.string().max(CONCERTINA_EVENT_MAX))
     .max(CONCERTINA_EVENTS_MAX)
     .default([]),
+  /** The contacts the host left off the card, by `PaperPerson`'s ids. */
+  hiddenPeople: z
+    .array(z.string().max(CONCERTINA_PERSON_MAX))
+    .max(CONCERTINA_PEOPLE_MAX)
+    .optional(),
   /** The pages' titles on the card, once the host edits them: until then, the invitation's. */
   scheduleTitle: z.string().max(CONCERTINA_TITLE_MAX).optional(),
   locationTitle: z.string().max(CONCERTINA_TITLE_MAX).optional(),

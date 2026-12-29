@@ -61,7 +61,17 @@ export interface PaperSwatches {
   colors: string[];
 }
 
-/** The invitation's words as the paper prints them; empty or null for what it doesn't show. */
+/** Someone guests can ask. */
+export interface PaperPerson {
+  /** Its own words, as it has none: changed online, it is another contact. */
+  id: string;
+  role: string;
+  name: string;
+  /** The phone, or the email without one. */
+  reach: string;
+}
+
+/** The invitation's words as the paper prints them; empty or null for what it doesn't show, Festio's own once `withGeneric` has filled in. */
 export interface PaperContent {
   /** The text box's larger words: what the card's own text starts as. */
   text: string;
@@ -76,10 +86,10 @@ export interface PaperContent {
   nextNote: PaperNote | null;
   /** The dress code's colours, printed when the host wants them. */
   swatches: PaperSwatches | null;
-  reply: { heading: string; note: string };
+  reply: { heading: string };
   contact: {
     heading: string;
-    people: { role: string; name: string; reach: string }[];
+    people: PaperPerson[];
   } | null;
 }
 
@@ -159,9 +169,24 @@ export function paperContent(
     swatches,
     reply: {
       heading: reply ? headingOf(reply) : "",
-      note: reply?.text("note") ?? "",
     },
     contact: contactOf(section("contact")),
+  };
+}
+
+/** Festio's own words, in the invitation's language, where it has no text or no location title. */
+export function withGeneric(
+  content: PaperContent,
+  generic: { text: string; locationTitle: string },
+): PaperContent {
+  const { text, location } = content;
+  return {
+    ...content,
+    text: text || generic.text,
+    location: {
+      ...location,
+      heading: location.heading || generic.locationTitle,
+    },
   };
 }
 
@@ -258,20 +283,22 @@ function swatchesOf(
 function contactOf(section: Shown | null): PaperContent["contact"] {
   if (!section) return null;
   const people = list(section.values, "people")
-    .map((person) => ({
-      role: section.item("people", person, "role"),
-      name: section.item("people", person, "name"),
-      reach:
+    .map((person) => {
+      const role = section.item("people", person, "role");
+      const name = section.item("people", person, "name");
+      const reach =
         section.item("people", person, "phone") ||
-        section.item("people", person, "email"),
-    }))
+        section.item("people", person, "email");
+      return { id: [role, name, reach].join("\n"), role, name, reach };
+    })
     .filter(({ reach }) => reach);
   return people.length > 0 ? { heading: headingOf(section), people } : null;
 }
 
-type Place = PaperContent["location"]["places"][number];
+/** A location as printed. */
+export type Place = PaperContent["location"]["places"][number];
 
-/** What a location's start time is kept under: its words, as it has no id, numbered when another says the same. Reworded, its time is asked again. */
+/** What a location's start time and small line are kept under: its words online, as it has no id, numbered when another says the same. Reworded there, its time is asked again and its line is the online one. */
 function placeKey({ location: { places } }: PaperContent, place: Place) {
   const words = ({ label, venue, address }: Place) =>
     `${label}\n${venue || address}`;
@@ -326,6 +353,42 @@ export function withTime(
         ...(date && { date }),
       })),
   };
+}
+
+/** What the card says happens at a location: the host's words once edited, until then the invitation's. */
+export function placeLabel(
+  { placeLabels = [] }: Pick<ConcertinaSettings, "placeLabels">,
+  content: PaperContent,
+  place: Place,
+): string {
+  const key = placeKey(content, place);
+  return placeLabels.find((each) => each.place === key)?.label ?? place.label;
+}
+
+/** The settings with what happens at one location reworded; the words of locations no longer there go. */
+export function withPlaceLabel(
+  settings: ConcertinaSettings,
+  content: PaperContent,
+  place: Place,
+  label: string,
+): ConcertinaSettings {
+  const key = placeKey(content, place);
+  const there = content.location.places.map((each) => placeKey(content, each));
+  const others = (settings.placeLabels ?? []).filter(
+    (each) => each.place !== key && there.includes(each.place),
+  );
+  return { ...settings, placeLabels: [...others, { place: key, label }] };
+}
+
+/** The locations as printed. */
+export function printedPlaces(
+  settings: Pick<ConcertinaSettings, "placeLabels">,
+  content: PaperContent,
+): Place[] {
+  return content.location.places.map((place) => ({
+    ...place,
+    label: placeLabel(settings, content, place).trim(),
+  }));
 }
 
 /** Without the schedule on it, the card says when each location starts. */
@@ -387,15 +450,54 @@ export function withEvent(
   on: boolean,
 ): ConcertinaSettings {
   const online = schedule?.days.flatMap(({ items }) => items) ?? [];
-  const hidden = online
-    .map((event) => event.id)
-    .filter((each) =>
-      each === id ? !on : settings.hiddenEvents.includes(each),
-    );
-  return { ...settings, hiddenEvents: [...new Set(hidden)] };
+  return {
+    ...settings,
+    hiddenEvents: leftOut(online, settings.hiddenEvents, id, on),
+  };
 }
 
-/** The pages' titles on the card: the host's once edited, until then the invitation's. */
+/** What is left off the card, of what is online, with one switched on or off. */
+function leftOut(
+  online: { id: string }[],
+  hidden: string[],
+  id: string,
+  on: boolean,
+): string[] {
+  const left = online
+    .map((each) => each.id)
+    .filter((each) => (each === id ? !on : hidden.includes(each)));
+  return [...new Set(left)];
+}
+
+/** The contacts as printed, without the ones the host left out; null with none left. */
+export function printedContact(
+  { hiddenPeople = [] }: Pick<ConcertinaSettings, "hiddenPeople">,
+  { contact }: Pick<PaperContent, "contact">,
+): PaperContent["contact"] {
+  if (!contact) return null;
+  const people = contact.people.filter(({ id }) => !hiddenPeople.includes(id));
+  return people.length > 0 ? { ...contact, people } : null;
+}
+
+/** The settings with one contact left out or put back; those no longer online go. */
+export function withPerson(
+  settings: ConcertinaSettings,
+  { contact }: Pick<PaperContent, "contact">,
+  id: string,
+  on: boolean,
+): ConcertinaSettings {
+  return {
+    ...settings,
+    hiddenPeople: leftOut(
+      contact?.people ?? [],
+      settings.hiddenPeople ?? [],
+      id,
+      on,
+    ),
+  };
+}
+
+/** The pages' titles on the card: the host's once edited, until then `content`'s. */
 export function cardTitles(
   settings: Partial<ConcertinaSettings>,
   content: PaperContent,
@@ -453,6 +555,9 @@ export function pageProblem(
   }
   if (id === "notes" && printedNotes(settings, content).length === 0) {
     return "emptyNotes";
+  }
+  if (id === "replyContact" && !printedContact(settings, content)) {
+    return "emptyContact";
   }
   return null;
 }
@@ -513,42 +618,20 @@ export function thirdChoices(
   return second === "text" ? [{ value: "location" }, ...others] : others;
 }
 
-/** Page 4. */
-export function lastChoices(
-  content: PaperContent,
-  fits: PaperFits,
-): PaperChoice<Last>[] {
+/** Page 4. Contacts can be left out once picked, so too long doesn't shut them out. */
+export function lastChoices(content: PaperContent): PaperChoice<Last>[] {
   return content.contact
-    ? [
-        { value: "reply" },
-        choice("replyContact", tooLong(fits, "replyContact")),
-      ]
+    ? [{ value: "reply" }, { value: "replyContact" }]
     : [{ value: "reply" }];
 }
 
-/** The card before the host touches it, on the invitation's own words. */
-export function startConcertina(
-  content: PaperContent,
-  fits: PaperFits,
-): ConcertinaSettings {
-  const hasText = Boolean(content.text);
-  const others = extras(content).filter((id) => fits[id] !== null);
-  const share = hasText && fits.textLocation !== null;
-  let second: Second = "text";
-  let third: Third = "location";
-  if (others[0] === "schedule") {
-    second = share ? "textLocation" : "location";
-    third = "schedule";
-  } else if (!hasText && others[0]) {
-    second = "location";
-    third = others[0];
-  }
+/** The card before the host touches it: the text, the location, the reply. */
+export function startConcertina(content: PaperContent): ConcertinaSettings {
   return {
     tinted: true,
-    second,
-    third,
-    last:
-      content.contact && fits.replyContact !== null ? "replyContact" : "reply",
+    second: "text",
+    third: "location",
+    last: "reply",
     text: content.text,
     times: [],
     noteColors: false,

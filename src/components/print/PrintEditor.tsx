@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { savePrintSettings } from "@/actions/event";
 import { printVars, templateFontVars } from "@/lib/invitation";
+import type { QrCode } from "@/lib/qr";
 import type { InvitationTemplate } from "@/types/invitation";
 import type { PrintSettings } from "@/types/print";
 import { PrintFrame } from "./PrintFrame";
@@ -22,6 +23,8 @@ interface PrintEditorProps {
   rsvpMessage: string;
   /** The guest-facing address, printed on the card. */
   link: string;
+  /** The code that opens the invitation. */
+  qr: QrCode;
   /** Printed under the link on Protected invitations, in their language. */
   passwordLine?: string;
   /**
@@ -50,6 +53,7 @@ export function PrintEditor({
   template,
   rsvpMessage,
   link,
+  qr,
   passwordLine,
   defaultNote,
   backTo,
@@ -91,6 +95,7 @@ export function PrintEditor({
       <PrintPreview
         settings={settings}
         link={link}
+        qr={qr}
         passwordLine={passwordLine}
       />
     </PrintFrame>

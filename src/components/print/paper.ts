@@ -129,9 +129,6 @@ export function paperVars(
     "--paper-band": band.fill,
     "--paper-band-ink": band.ink,
     "--paper-band-muted": band.muted,
-    /* The QR code: always dark on light, which is what phones read best. */
-    "--paper-qr": role(dark ? "ink" : "surface"),
-    "--paper-qr-ink": role(dark ? "surface" : "ink"),
   } as CSSProperties;
 }
 

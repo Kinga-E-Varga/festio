@@ -3,9 +3,15 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ConcertinaEditor } from "@/components/print/ConcertinaEditor";
 import { PrintEditor } from "@/components/print/PrintEditor";
-import { paperContent } from "@/lib/concertina";
-import { eventPath, invitationLink, isReadOnly } from "@/lib/event";
+import { paperContent, withGeneric } from "@/lib/concertina";
+import {
+  eventPath,
+  invitationLink,
+  invitationUrl,
+  isReadOnly,
+} from "@/lib/event";
 import { invitationValues } from "@/lib/invitation";
+import { qrCode } from "@/lib/qr";
 import { eventMetadata, openEvent } from "@/db/reads/access";
 import { loadInvitation, modularStart } from "@/db/reads/invitation";
 import { loadLibrary } from "@/modular";
@@ -52,6 +58,7 @@ export default async function PrintPage({ params }: Props) {
   const shared = {
     eventId: event.id,
     link: invitationLink(event),
+    qr: qrCode(invitationUrl(event)),
     passwordLine:
       event.visibility === "protected" && event.password
         ? t("password", { password: event.password })
@@ -71,7 +78,10 @@ export default async function PrintPage({ params }: Props) {
         {...shared}
         initial={event.concertina}
         cover={cover}
-        content={paperContent(state, library, language)}
+        content={withGeneric(paperContent(state, library, language), {
+          text: t("text"),
+          locationTitle: t("locationTitle"),
+        })}
         basics={{ date: event.date }}
         language={language}
       />

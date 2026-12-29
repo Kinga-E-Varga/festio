@@ -4,14 +4,17 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import type { QrCode } from "@/lib/qr";
 import type { PrintSettings } from "@/types/print";
-import { QrStandIn } from "./QrStandIn";
+import { PrintedQr } from "./PrintedQr";
 import front from "@/mock/inv-img/Screenshot 2026-07-27 213629.png";
 
 interface PrintPreviewProps {
   settings: PrintSettings;
   /** The guest-facing address, printed under the host's own two lines. */
   link: string;
+  /** The code that opens the invitation. */
+  qr: QrCode;
   /** Printed under the link on Protected invitations; absent otherwise. */
   passwordLine?: string;
 }
@@ -217,7 +220,7 @@ function Front() {
  * themselves in that, so they stay in the middle of the space they can see
  * rather than in the middle of the paper.
  */
-function Written({ settings, link, passwordLine }: PrintPreviewProps) {
+function Written({ settings, link, qr, passwordLine }: PrintPreviewProps) {
   return (
     <span className="flex h-full flex-col px-[2.5em] py-[1.8em] text-center">
       <span className="flex flex-1 flex-col items-center justify-center gap-[1.1em]">
@@ -230,7 +233,8 @@ function Written({ settings, link, passwordLine }: PrintPreviewProps) {
       </span>
 
       <span className="flex flex-col items-center gap-[0.7em]">
-        <QrStandIn className="size-[5em]" />
+        {/* 21 mm on an A6 card, the smallest it prints, margin included. */}
+        <PrintedQr code={qr} className="size-[6em]" />
         <span className="flex flex-col items-center gap-[0.3em] text-[0.8em] tracking-[0.08em]">
           <span>{link}</span>
           {passwordLine ? <span>{passwordLine}</span> : null}

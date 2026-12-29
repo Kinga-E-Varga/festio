@@ -8,7 +8,6 @@ import { ContentCard } from "@/components/editor/ContentCard";
 import { SidePanel } from "@/components/invitation/SidePanel";
 import { CONCERTINA_TITLE_MAX, CONCERTINA_TEXT_MAX } from "@/db/limits";
 import {
-  asksTimes,
   cardTitles,
   lastChoices,
   pageProblem,
@@ -17,17 +16,19 @@ import {
   type PaperFits,
   type PaperPageId,
   type PaperPageNumber,
+  type Place,
   type PlaceTime,
   secondChoices,
   thirdChoices,
 } from "@/lib/concertina";
 import type { ConcertinaSettings } from "@/types/print";
+import { ContactFields } from "./ContactFields";
 import { Instructions } from "./Instructions";
 import { LineField } from "./LineField";
 import { NoteFields } from "./NoteFields";
 import { PaperColour } from "./PaperColour";
 import { ScheduleFields } from "./ScheduleFields";
-import { VenueTimes } from "./VenueTimes";
+import { VenueFields } from "./VenueFields";
 
 interface ConcertinaPanelProps {
   settings: ConcertinaSettings;
@@ -39,14 +40,15 @@ interface ConcertinaPanelProps {
     key: Key,
     value: ConcertinaSettings[Key],
   ) => void;
+  /** What happens at a location, reworded for the card. */
+  onPlaceLabel: (place: Place, label: string) => void;
   /** A location's start time, by its place on the card. */
-  onTime: (
-    place: PaperContent["location"]["places"][number],
-    change: Partial<PlaceTime>,
-  ) => void;
+  onTime: (place: Place, change: Partial<PlaceTime>) => void;
   eventDate: string;
   /** One of the schedule's events, on the card or left out. */
   onEvent: (id: string, on: boolean) => void;
+  /** One of the contacts, on the card or left out. */
+  onPerson: (id: string, on: boolean) => void;
   /** The one page whose settings are out, as in the Content tab. */
   openPage: PaperPageNumber | null;
   onOpenPage: (page: PaperPageNumber | null) => void;
@@ -70,23 +72,26 @@ export function ConcertinaPanel({
   marked,
   eventDate,
   onChange,
+  onPlaceLabel,
   onTime,
   onEvent,
+  onPerson,
   onClose,
 }: ConcertinaPanelProps) {
   const t = useTranslations("ConcertinaPanel");
   const tHost = useTranslations("HostEditor");
   const { second, third, last, text } = settings;
   /* Under the page that holds the location. */
-  const times = asksTimes(settings) ? (
-    <VenueTimes
+  const places = (
+    <VenueFields
       settings={settings}
       content={content}
       marked={marked}
       eventDate={eventDate}
-      onChange={onTime}
+      onLabel={onPlaceLabel}
+      onTime={onTime}
     />
-  ) : null;
+  );
 
   /* What is typed, and the invitation's own behind it. */
   const titles = cardTitles(settings, content);
@@ -140,7 +145,7 @@ export function ConcertinaPanel({
               />
             ) : null}
             {second === "location" ? locationTitle : null}
-            {second !== "text" ? times : null}
+            {second !== "text" ? places : null}
           </PageCard>
           <PageCard
             {...card}
@@ -168,18 +173,25 @@ export function ConcertinaPanel({
               />
             ) : null}
             {second === "text" ? locationTitle : null}
-            {second === "text" ? times : null}
+            {second === "text" ? places : null}
           </PageCard>
           <PageCard
             {...card}
             page={4}
-            choices={lastChoices(content, fits)}
+            choices={lastChoices(content)}
             value={last}
             onPick={(id) => onChange("last", id)}
           >
-            {last === "replyContact" && content.contact
-              ? titleField("contactTitle")
-              : null}
+            {last === "replyContact" && content.contact ? (
+              <>
+                {titleField("contactTitle")}
+                <ContactFields
+                  settings={settings}
+                  people={content.contact.people}
+                  onPerson={onPerson}
+                />
+              </>
+            ) : null}
             {titleField("replyTitle")}
           </PageCard>
         </div>

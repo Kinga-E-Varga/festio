@@ -8,8 +8,9 @@ import type {
   PaperSwatches,
   printedNotes,
 } from "@/lib/concertina";
+import type { QrCode } from "@/lib/qr";
 import { HostWords } from "./HostWords";
-import { QrStandIn } from "./QrStandIn";
+import { PrintedQr } from "./PrintedQr";
 import {
   PAPER_BODY,
   PAPER_HEADING,
@@ -33,6 +34,8 @@ export interface PaperPageProps {
   /** The helpful notes, up to three. */
   notes: ReturnType<typeof printedNotes>;
   link: string;
+  /** The code that opens the invitation. */
+  qr: QrCode;
   /** On a Protected invitation, in its language. */
   passwordLine?: string;
 }
@@ -299,33 +302,28 @@ function Swatches({ label, colors }: PaperSwatches) {
   );
 }
 
-/** The way to the reply form: the host's words, the code, the link and the password; under each other, or the words beside the code. */
+/** The way to the reply form: its title, the code, the link and the password; under each other, or the words beside the code. */
 function Reply({
-  content: { reply },
   replyTitle,
   link,
+  qr,
   passwordLine,
   beside = false,
-}: Pick<PaperPageProps, "content" | "replyTitle" | "link" | "passwordLine"> & {
+}: Pick<PaperPageProps, "replyTitle" | "link" | "qr" | "passwordLine"> & {
   /** Under the contacts: in a band, the words beside the code. */
   beside?: boolean;
 }) {
   const heading = <Heading half={beside}>{replyTitle}</Heading>;
   const code = (
-    <span className="shrink-0 bg-(--paper-qr) text-(--paper-qr-ink)">
-      <QrStandIn className={beside ? "size-[7.8em]" : "size-[8em]"} />
-    </span>
+    <PrintedQr code={qr} className={beside ? "size-[7.8em]" : "size-[8em]"} />
   );
   const words = (
-    <>
-      {reply.note ? <p className={PAPER_BODY}>{reply.note}</p> : null}
-      <div>
-        <p className="text-[1.15em] leading-[1.4] font-medium [overflow-wrap:anywhere]">
-          {link}
-        </p>
-        {passwordLine ? <p className={PAPER_BODY}>{passwordLine}</p> : null}
-      </div>
-    </>
+    <div>
+      <p className="text-[1.15em] leading-[1.4] font-medium [overflow-wrap:anywhere]">
+        {link}
+      </p>
+      {passwordLine ? <p className={PAPER_BODY}>{passwordLine}</p> : null}
+    </div>
   );
   return beside ? (
     <div className="flex items-center gap-[2em] text-left">

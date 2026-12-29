@@ -62,12 +62,12 @@ test("a modular event's print page has its own cover, words and link", async () 
     await hostCookie(SEED_HOST),
   );
   expect(status).toBe(200);
-  /* The drawn card alone, not the page's data. The cover's names, the schedule it starts on, the address and the password under it. */
+  /* The drawn card alone, not the page's data. The cover's names, a location, on it from the start, the address and the password under it. */
   const card = body.slice(
     body.indexOf('class="strip-cover"'),
     body.indexOf('class="strip-measure"'),
   );
-  for (const words of [...NAMES, "The church ceremony", SLUG, PASSWORD]) {
+  for (const words of [...NAMES, "Chapelle Saint-Clair", SLUG, PASSWORD]) {
     expect(mentions(card, words), words).toBe(true);
   }
   /* A section that is off isn't printed. */

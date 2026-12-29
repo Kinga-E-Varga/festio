@@ -44,6 +44,8 @@
     "passwordWrong": "Ez a jelszó nem helyes."
   },
   "Print": {
+    "text": "Vannak napok, amelyek együtt a legszebbek. Ez is ilyen, és nélkületek nem lenne ugyanolyan.",
+    "locationTitle": "Hol találkozunk",
     "defaultNote": "Kérjük, 2024. augusztus 5-ig válaszolj az alábbi linken.",
     "password": "Jelszó: {password}"
   },
@@ -343,7 +345,7 @@
     "addressHint": "Ha már megosztottad a linket, a módosítása a vendégeidnél lévő összes példányt használhatatlanná teszi.",
     "copyLink": "Meghívólink másolása",
     "addressWarningTitle": "A cím módosítása",
-    "addressWarning": "A régi link a mentés pillanatában megszűnik működni. {count, plural, =0 {Minden kiküldött vagy kinyomtatott példánya} other {A link, amely <b># vendégednél</b> megvan,}} sehová sem vezet, az új továbbadása pedig a te feladatod.",
+    "addressWarning": "A régi link a mentés pillanatában megszűnik működni. {count, plural, =0 {Minden kiküldött vagy kinyomtatott példánya} other {A link, amely <b># vendégednél</b> megvan,}} sehová sem vezet, az új továbbadása pedig a te feladatod. A nyomtatott meghívón a link és a QR-kód is megváltozik: nyomtatás előtt exportáld újra.",
     "visibilityLegend": "Ki nyithatja meg a meghívót",
     "password": "Jelszó",
     "passwordAria": "A meghívó jelszava",
@@ -690,7 +692,9 @@
     "emptyText": "A 2. oldalról hiányzik a szöveg. Írd be alább.",
     "textLabel": "szöveg",
     "textPlaceholder": "Nagy örömünkre szolgálna, ha velünk ünnepelnétek",
-    "times": "kezdési időpontok",
+    "places": "helyszínek",
+    "placeLabel": "Mi lesz itt",
+    "placeLabelPlaceholder": "Szertartás",
     "timesHint": "A program nincs a kártyán, ezért minden helyszínhez kell egy kezdési időpont.",
     "date": "dátum",
     "time": "időpont",
@@ -702,6 +706,9 @@
     "events": "mi kerüljön a kártyára a programból",
     "eventsHint": "Kapcsold ki, amit nem szeretnél a kártyán. Az online meghívón mind megmarad.",
     "emptySchedule": "A 3. oldal üres. Kapcsolj be legalább egy programpontot.",
+    "people": "mely kapcsolattartók kerüljenek a kártyára",
+    "peopleHint": "Kapcsold ki, akit nem szeretnél a kártyán. Az online meghívón mindenki megmarad.",
+    "emptyContact": "A 4. oldalon nincs kapcsolattartó. Kapcsolj be egyet, vagy válaszd ezt: Válasz.",
     "pageFull": "A(z) {page}. oldalon több van, mint amennyi elfér. Rövidítsd le, vagy válassz mást.",
     "locationTitle": "helyszín címe",
     "contactTitle": "kapcsolat címe",

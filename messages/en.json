@@ -44,6 +44,8 @@
     "passwordWrong": "That password isn't right."
   },
   "Print": {
+    "text": "Some days are made to be shared with the people who matter most. This is one of them, and it wouldn't be the same without you.",
+    "locationTitle": "Where it all happens",
     "defaultNote": "Please reply before the 5th of august 2024 on the link provided below.",
     "password": "Password: {password}"
   },
@@ -343,7 +345,7 @@
     "addressHint": "If you have already shared the link, changing it will break every copy your guests are holding.",
     "copyLink": "Copy invitation link",
     "addressWarningTitle": "Changing the address",
-    "addressWarning": "The old link stops working the moment you save. Every copy {count, plural, =0 {you have shared or printed} one {<b># guest is holding</b>} other {<b># guests are holding</b>}} leads nowhere, and passing on the new one is yours to do.",
+    "addressWarning": "The old link stops working the moment you save. Every copy {count, plural, =0 {you have shared or printed} one {<b># guest is holding</b>} other {<b># guests are holding</b>}} leads nowhere, and passing on the new one is yours to do. The link and QR code on your printed card change too: export the card again before you print it.",
     "visibilityLegend": "Who can open the invitation",
     "password": "Password",
     "passwordAria": "Invitation password",
@@ -690,7 +692,9 @@
     "emptyText": "Page 2 is missing its text. Write it below.",
     "textLabel": "text",
     "textPlaceholder": "We would be delighted if you could join us",
-    "times": "start times",
+    "places": "locations",
+    "placeLabel": "What happens here",
+    "placeLabelPlaceholder": "Ceremony",
     "timesHint": "The schedule isn't on the card, so each location needs its start time.",
     "date": "date",
     "time": "time",
@@ -702,6 +706,9 @@
     "events": "what to print from the schedule",
     "eventsHint": "Switch off the lines you don't want on the card. The online invitation keeps them all.",
     "emptySchedule": "Page 3 is empty. Switch on at least one line of the schedule.",
+    "people": "which contacts to print",
+    "peopleHint": "Switch off anyone you don't want on the card. The online invitation keeps them all.",
+    "emptyContact": "Page 4 has no contacts. Switch one on, or choose Reply.",
     "pageFull": "Page {page} holds more than fits. Shorten it, or choose something else for it.",
     "locationTitle": "location title",
     "contactTitle": "contact title",

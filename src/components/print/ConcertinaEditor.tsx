@@ -12,16 +12,21 @@ import {
   type PaperPageId,
   type PaperPageNumber,
   placeTimes,
+  printedContact,
   printedNotes,
+  printedPlaces,
   printedSchedule,
   secondChoices,
   settleConcertina,
   startConcertina,
   thirdChoices,
   withEvent,
+  withPerson,
+  withPlaceLabel,
   withTime,
 } from "@/lib/concertina";
 import type { Language } from "@/lib/language";
+import type { QrCode } from "@/lib/qr";
 import { fontClasses } from "@/modular/vars";
 import type { InvitationBasics, ModularDesign } from "@/types/modular";
 import type { ConcertinaSettings } from "@/types/print";
@@ -35,7 +40,7 @@ import { usePaperFits } from "./usePaperFits";
 
 interface ConcertinaEditorProps {
   eventId: string;
-  /** The settings last saved; without them, a start worked out from the invitation. */
+  /** The settings last saved; without them, the start (`startConcertina`). */
   initial?: ConcertinaSettings;
   /** The invitation's cover alone (`coverDesign`): page 1, and the palette and fonts of the rest. */
   cover: ModularDesign;
@@ -45,6 +50,8 @@ interface ConcertinaEditorProps {
   language: Language;
   /** The guest-facing address, printed on the card. */
   link: string;
+  /** The code that opens the invitation. */
+  qr: QrCode;
   /** Printed under the link on Protected invitations, in their language. */
   passwordLine?: string;
   /** Where Quit goes: the event's Overview. */
@@ -62,34 +69,43 @@ export function ConcertinaEditor({
   basics,
   language,
   link,
+  qr,
   passwordLine,
   backTo,
   keepsake = false,
 }: ConcertinaEditorProps) {
   const t = useTranslations("ConcertinaPanel");
-  /* The host's picks; until there are any, the start follows what fits. */
+  /* The host's picks, none until they change something. */
   const [own, setOwn] = useState<ConcertinaSettings | null>(
     initial ? settleConcertina(initial, content) : null,
   );
-  const text = own?.text ?? content.text;
-  const times = own ? placeTimes(own, content, language, basics.date) : [];
-  const titles = cardTitles(own ?? {}, content);
-  const schedule = own ? printedSchedule(own, content) : content.schedule;
-  const notes = printedNotes(own ?? { noteColors: false }, content);
+  const settings = own ?? startConcertina(content);
+  const { text } = settings;
+  const times = placeTimes(settings, content, language, basics.date);
+  const titles = cardTitles(settings, content);
+  const schedule = printedSchedule(settings, content);
+  const notes = printedNotes(settings, content);
+  const contact = printedContact(settings, content);
+  const places = printedPlaces(settings, content);
   const [measured, fits] = usePaperFits(
-    JSON.stringify([text, times, notes, schedule, titles]),
+    JSON.stringify([text, places, times, notes, schedule, contact, titles]),
   );
-  const settings = own ?? startConcertina(content, fits);
   /* Export was tried with a start time missing: the empty fields say so. */
   const [marked, setMarked] = useState(false);
   const [openPage, setOpenPage] = useState<PaperPageNumber | null>(null);
   const page = {
-    content: { ...content, schedule },
+    content: {
+      ...content,
+      schedule,
+      contact,
+      location: { ...content.location, places },
+    },
     notes,
     ...titles,
     text,
     times,
     link,
+    qr,
     passwordLine,
   };
 
@@ -146,6 +162,10 @@ export function ConcertinaEditor({
           eventDate={basics.date}
           onChange={change}
           onEvent={(id, on) => setOwn(withEvent(settings, content, id, on))}
+          onPerson={(id, on) => setOwn(withPerson(settings, content, id, on))}
+          onPlaceLabel={(place, label) =>
+            setOwn(withPlaceLabel(settings, content, place, label))
+          }
           onTime={(place, change) =>
             setOwn(withTime(settings, content, place, change))
           }
@@ -177,6 +197,6 @@ function offered(content: PaperContent): PaperPageId[] {
   return [
     ...secondChoices(content, {}),
     ...thirdChoices(content, "location"),
-    ...lastChoices(content, {}),
+    ...lastChoices(content),
   ].map(({ value }) => value);
 }

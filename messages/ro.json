@@ -44,6 +44,8 @@
     "passwordWrong": "Parola nu este corectă."
   },
   "Print": {
+    "text": "Unele zile sunt făcute să fie trăite alături de oamenii dragi. Aceasta este una dintre ele și n-ar fi la fel fără voi.",
+    "locationTitle": "Unde ne vedem",
     "defaultNote": "Te rugăm să răspunzi până pe 5 august 2024 la linkul de mai jos.",
     "password": "Parolă: {password}"
   },
@@ -343,7 +345,7 @@
     "addressHint": "Dacă ai trimis deja linkul, modificarea lui va invalida copiile pe care le au invitații.",
     "copyLink": "Copiază link",
     "addressWarningTitle": "Schimbarea adresei",
-    "addressWarning": "Din momentul în care salvezi, linkul vechi nu va mai fi valabil. Fiecare copie {count, plural, =0 {pe care ai trimis-o sau tipărit-o} one {pe care <b>o are # invitat</b>} few {pe care <b>o au # invitați</b>} other {pe care <b>o au # de invitați</b>}} nu va mai funcționa, iar trimiterea celui nou rămâne în grija ta.",
+    "addressWarning": "Din momentul în care salvezi, linkul vechi nu va mai fi valabil. Fiecare copie {count, plural, =0 {pe care ai trimis-o sau tipărit-o} one {pe care <b>o are # invitat</b>} few {pe care <b>o au # invitați</b>} other {pe care <b>o au # de invitați</b>}} nu va mai funcționa, iar trimiterea celui nou rămâne în grija ta. Se schimbă și linkul și codul QR de pe cardul tipărit: exportă-l din nou înainte să îl tipărești.",
     "visibilityLegend": "Cine poate vizualiza",
     "password": "Parolă",
     "passwordAria": "Parolă invitație",
@@ -690,7 +692,9 @@
     "emptyText": "Paginii 2 îi lipsește textul. Scrie-l mai jos.",
     "textLabel": "text",
     "textPlaceholder": "Ne-am bucura să fiți alături de noi",
-    "times": "ora de început",
+    "places": "locații",
+    "placeLabel": "Ce are loc aici",
+    "placeLabelPlaceholder": "Ceremonia",
     "timesHint": "Programul nu este pe invitația tipărită, așa că fiecare locație are nevoie de ora de început.",
     "date": "data",
     "time": "ora",
@@ -702,6 +706,9 @@
     "events": "ce se tipărește din program",
     "eventsHint": "Dezactivează ce nu vrei pe invitația tipărită. Cea online le păstrează pe toate.",
     "emptySchedule": "Pagina 3 este goală. Activează cel puțin un punct din program.",
+    "people": "ce contacte se tipăresc",
+    "peopleHint": "Dezactivează pe cine nu vrei pe invitația tipărită. Cea online îi păstrează pe toți.",
+    "emptyContact": "Pagina 4 nu are niciun contact. Activează unul sau alege Răspuns.",
     "pageFull": "Pagina {page} are mai mult decât încape. Scurteaz-o sau alege altceva pentru ea.",
     "locationTitle": "titlu locație",
     "contactTitle": "titlu contact",

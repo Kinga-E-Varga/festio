@@ -6,18 +6,24 @@ vi.mock("@/lib/fonts", () => ({
 }));
 
 import {
+  cardTitles,
   lastChoices,
   missingTimes,
   pageProblem,
   paperContent,
   placeTimes,
+  printedContact,
   printedNotes,
+  printedPlaces,
   printedSchedule,
   secondChoices,
   settleConcertina,
   startConcertina,
   thirdChoices,
   withEvent,
+  withGeneric,
+  withPerson,
+  withPlaceLabel,
   withTime,
   type PaperContent,
 } from "@/lib/concertina";
@@ -59,10 +65,10 @@ const FULL: PaperContent = {
   notes: [{ title: "None, please", body: "" }],
   nextNote: null,
   swatches: null,
-  reply: { heading: "Coming?", note: "" },
+  reply: { heading: "Coming?" },
   contact: {
     heading: "Call",
-    people: [{ role: "", name: "Ana", reach: "0700" }],
+    people: [{ id: "ana", role: "", name: "Ana", reach: "0700" }],
   },
 };
 const NOTHING_ELSE: PaperContent = {
@@ -194,54 +200,50 @@ test("a page that doesn't fit is blocked, and says so", () => {
     value: "textLocation",
     blocked: "tooLong",
   });
-  expect(lastChoices(FULL, { replyContact: null })).toContainEqual({
-    value: "replyContact",
-    blocked: "tooLong",
-  });
 });
 
 test("the contact is offered beside the reply only when there is one", () => {
-  expect(values(lastChoices(FULL, {}))).toEqual(["reply", "replyContact"]);
-  expect(values(lastChoices(NOTHING_ELSE, {}))).toEqual(["reply"]);
+  expect(values(lastChoices(FULL))).toEqual(["reply", "replyContact"]);
+  expect(values(lastChoices(NOTHING_ELSE))).toEqual(["reply"]);
 });
 
 /* Where a card starts. */
 
-test("starts with text and location together, then the schedule", () => {
-  expect(startConcertina(FULL, {})).toEqual({
+test("starts with the text, the location and the reply, whatever else there is", () => {
+  expect(startConcertina(FULL)).toEqual({
     tinted: true,
-    second: "textLocation",
-    third: "schedule",
-    last: "replyContact",
+    second: "text",
+    third: "location",
+    last: "reply",
     text: "Join us",
     times: [],
     noteColors: false,
     hiddenEvents: [],
   });
-});
-
-test("a text too long to share gives way to the location", () => {
-  const start = startConcertina(FULL, { textLocation: null });
-  expect([start.second, start.third]).toEqual(["location", "schedule"]);
-});
-
-test("without a schedule: text, then the location", () => {
-  const start = startConcertina({ ...FULL, schedule: null }, {});
-  expect([start.second, start.third]).toEqual(["text", "location"]);
-});
-
-test("without text or schedule: the location, then what there is", () => {
-  const start = startConcertina({ ...NOTHING_ELSE, notes: FULL.notes }, {});
-  expect([start.second, start.third]).toEqual(["location", "notes"]);
-});
-
-test("with only a location: a text to write, then the location", () => {
-  const start = startConcertina(NOTHING_ELSE, {});
-  expect([start.second, start.third, start.last]).toEqual([
+  const bare = startConcertina(NOTHING_ELSE);
+  expect([bare.second, bare.third, bare.last]).toEqual([
     "text",
     "location",
     "reply",
   ]);
+});
+
+const GENERIC = { text: "Come and celebrate", locationTitle: "The place" };
+
+test("Festio's words stand in for a text and a location title the invitation lacks", () => {
+  const untitled = { ...FULL.location, heading: "" };
+  const filled = withGeneric(
+    { ...FULL, text: "", location: untitled },
+    GENERIC,
+  );
+  expect(startConcertina(filled).text).toBe("Come and celebrate");
+  expect(cardTitles({}, filled).locationTitle).toBe("The place");
+  /* Cleared by the host, it stays so. */
+  expect(cardTitles({ locationTitle: "" }, filled).locationTitle).toBe("");
+});
+
+test("the invitation's own text and location title come before Festio's", () => {
+  expect(withGeneric(FULL, GENERIC)).toEqual(FULL);
 });
 
 /* Saved choices, after the invitation changed. */
@@ -387,6 +389,62 @@ test("a date set before its time is kept, and the time still missing", () => {
   ]);
 });
 
+/* What happens at each location: the online words until the host writes the card's own. */
+
+const labels = (settings: ConcertinaSettings, content: PaperContent) =>
+  printedPlaces(settings, content).map(({ label }) => label);
+
+test("a location says what happens there as online, until the host rewords it", () => {
+  expect(printedPlaces(SAVED, TWO)).toEqual([CHURCH, PARTY]);
+  const own = withPlaceLabel(SAVED, TWO, PARTY, "Dinner");
+  expect(printedPlaces(own, TWO)).toEqual([
+    CHURCH,
+    { ...PARTY, label: "Dinner" },
+  ]);
+});
+
+test("a location without it online can have one on the card", () => {
+  const bare = { ...CHURCH, label: "" };
+  const content = {
+    ...FULL,
+    location: { heading: "Where", places: [bare, PARTY] },
+  };
+  const own = withPlaceLabel(SAVED, content, bare, "Ceremony");
+  expect(labels(own, content)).toEqual(["Ceremony", "Party"]);
+});
+
+test("emptied on the card, it stays empty", () => {
+  for (const empty of ["", " "]) {
+    const own = withPlaceLabel(SAVED, TWO, PARTY, empty);
+    expect(labels(own, TWO)).toEqual(["Church", ""]);
+  }
+});
+
+test("the card's own stays with its location, and leaves its start time alone", () => {
+  const timed = withTime(NO_SCHEDULE, TWO, PARTY, { time: "18:00" });
+  const own = withPlaceLabel(timed, TWO, PARTY, "Dinner");
+  const swapped = {
+    ...TWO,
+    location: { heading: "Where", places: [PARTY, CHURCH] },
+  };
+  expect(labels(own, swapped)).toEqual(["Dinner", "Church"]);
+  expect(missingTimes(own, TWO)).toEqual([CHURCH]);
+});
+
+test("a location reworded online takes the online words again", () => {
+  const own = withPlaceLabel(SAVED, TWO, PARTY, "Dinner");
+  const moved = { ...PARTY, venue: "Garden" };
+  const content = {
+    ...TWO,
+    location: { heading: "Where", places: [CHURCH, moved] },
+  };
+  expect(labels(own, content)).toEqual(["Church", "Party"]);
+  /* The next edit drops what was kept for the one that is gone. */
+  expect(withPlaceLabel(own, content, CHURCH, "Mass").placeLabels).toEqual([
+    { place: "Church\nSt Ana", label: "Mass" },
+  ]);
+});
+
 /* Helpful notes: the online words until the host writes the card's own. */
 
 test("the notes print the online words, then the host's own once edited", () => {
@@ -460,6 +518,48 @@ test("an event reworded online prints again", () => {
   );
 });
 
+/* The contacts: every person until the host leaves some out. */
+
+const ANA = { id: "ana", role: "", name: "Ana", reach: "0700" };
+const DAN = { id: "dan", role: "Best man", name: "Dan", reach: "0711" };
+const PAIR: PaperContent = {
+  ...FULL,
+  contact: { heading: "Call", people: [ANA, DAN] },
+};
+
+test("a contact switched off leaves the card, and comes back switched on", () => {
+  expect(printedContact(SAVED, PAIR)?.people).toEqual([ANA, DAN]);
+  const less = withPerson(SAVED, PAIR, "ana", false);
+  expect(printedContact(less, PAIR)?.people).toEqual([DAN]);
+  const back = withPerson(less, PAIR, "ana", true);
+  expect(printedContact(back, PAIR)?.people).toEqual([ANA, DAN]);
+});
+
+test("with every contact switched off, there is none to print", () => {
+  const less = withPerson(SAVED, PAIR, "ana", false);
+  expect(printedContact(withPerson(less, PAIR, "dan", false), PAIR)).toBeNull();
+});
+
+test("a contact whose number changed online prints again", () => {
+  const shown = {
+    ...olive,
+    sections: olive.sections.map((each) =>
+      each.section === "contact" ? { ...each, on: true } : each,
+    ),
+  };
+  const phone = (number: string) =>
+    contentOf(
+      setValue(shown, "contact", "people", [
+        { role: "", name: "Ana", phone: number, email: "" },
+      ]),
+    );
+  const before = phone("0700");
+  const id = before.contact?.people[0].id ?? "";
+  const less = withPerson(SAVED, before, id, false);
+  expect(printedContact(less, before)).toBeNull();
+  expect(printedContact(less, phone("0722"))?.people).toHaveLength(1);
+});
+
 /* What stops an export. */
 
 test("a page with nothing on it, or too much, is a problem", () => {
@@ -473,6 +573,10 @@ test("a page with nothing on it, or too much, is a problem", () => {
   expect(problem("textLocation", { text: " " })).toBe("emptyText");
   expect(problem("schedule", { hiddenEvents: ["cake"] })).toBe("emptySchedule");
   expect(problem("notes", { noteTexts: [] })).toBe("emptyNotes");
+  expect(problem("replyContact")).toBeNull();
+  expect(problem("replyContact", { hiddenPeople: ["ana"] })).toBe(
+    "emptyContact",
+  );
   const nowhere = { ...FULL, location: { heading: "Where", places: [] } };
   expect(problem("location", {}, nowhere)).toBe("emptyLocation");
   expect(problem("textLocation", {}, nowhere)).toBe("emptyLocation");
