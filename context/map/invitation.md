@@ -8,7 +8,7 @@ The invitation, its editors and print. Part of `context/repo-map.md`.
 - `HostInvitationEditor.tsx` — host editing wrapper; `EditPanel.tsx` — the edit surface.
 - `EditorFrame.tsx` — the editors' page: the invitation or sheet, and the labelled strip at its right edge (Save or Export, the panel's views, Quit; Save last in the phone's top bar); the side panel opens beside it (the strip's width is `--spacing-strip`). Shared by the simple and modular editors and the print page; `StripButton` is one strip button (also the preview's Finalize). `SidePanel.tsx` — the panel itself: the open view's title and an X, then the caller's fields.
 - `RsvpPanel.tsx` / `RsvpForm.tsx` / `useRsvpForm.ts` — guest RSVP. `RsvpQuestion.tsx` — one question in the form, suggested or the host's own (text, yes/no, choice).
-- `KeepsakeView.tsx` / `KeepsakeInvitation.tsx` — a kept invitation once its guest data is deleted: view only, reply form closed, a bar back to the event.
+- `KeepsakeView.tsx` / `KeepsakeInvitation.tsx` — a past or kept invitation: the invitation alone, view only, reply form closed, no bar; its links open a new tab.
 - `InviteNotice.tsx` — a guest page in the invitation's look standing in for it: `PasswordGate.tsx` (Protected), `FrozenNotice.tsx` (frozen). Its look (`NoticeLook`): `notice-look.ts` for a simple template, `src/components/modular/notice-look.ts` for a modular design. `useReplySend.ts` — a reply form's Send and its outcomes, shared by `RsvpPanel` and the modular RSVP section. A link whose event's data is deleted gets `MissingPage` (`src/components/MissingPage.tsx`, Festio's look) instead; an unknown or Hidden one, `invite/[invite]/not-found.tsx` (the same page).
 - `ScaledStage.tsx` — scales the invitation to its container; `scale` given, it doesn't measure (the gallery). `stageScale` — the fit itself.
 - `useInvitationSave.ts` — Save for both invitation editors: the confirm, then an optional `prepare` (the modular editor's photo upload), one save at a time, the version, the toast.
@@ -35,7 +35,7 @@ What every editor's side panel shares: the modular Design and Content tabs, the 
 
 ## Print — `src/components/print/`
 
-- `PrintFrame.tsx` — the page both kinds share: the editors' frame, the page's palette, Save (finished or not; leaving unsaved asks) and Export (saves too, then `download-pdf.ts` gets the PDF: `context/map/printer.md`), the panel beside the paper, its fields locked on a past or kept event (`PrintFields.tsx`).
+- `PrintFrame.tsx` — the page both kinds share: the editors' frame, the page's palette, Save (finished or not; leaving unsaved asks) and Export (saves too, then `downloadFile` gets the PDF: `context/map/printer.md`), the panel beside the paper, its fields locked on a past or kept event (`PrintFields.tsx`).
 - **Simple:** `PrintEditor.tsx` — its state in the frame.
 - `PrintPanel.tsx` — the print settings form; `PrintPreview.tsx` — the card, flipped or folded. `SimpleFront.tsx` (the event's own `Card`) and `Written.tsx` (the host's lines, the code and link) — its faces, on the page and in the PDF.
 - **Signature:** a concertina card, four A6 landscape pages on one strip, printed on one side. The rules (what is offered, the start, a card that holds) are in `src/lib/concertina.ts`.

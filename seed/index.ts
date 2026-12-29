@@ -138,16 +138,14 @@ function seedEvent(writer: BulkWriter, seed: SeedEvent) {
     summary: summaryOf(seed.replies),
     version: 0,
     dataVersion: 0,
-    invitationVersion: seed.invitation?.version ?? 0,
+    invitationVersion: seed.invitation.version,
     createdAt: momentFromNow(-60),
   });
   writer.set(db.doc(paths.event(seed.id)), event);
   writer.set(db.doc(paths.slug(event.slug)), slugCard(seed));
 
-  if (seed.invitation) {
-    const invitation = invitationSchema.parse(seed.invitation);
-    writer.set(db.doc(paths.invitation(seed.id)), invitation);
-  }
+  const invitation = invitationSchema.parse(seed.invitation);
+  writer.set(db.doc(paths.invitation(seed.id)), invitation);
   for (const { id, ...reply } of seed.replies) {
     writer.set(replyRef(seed.id, id, HOST.uid), replySchema.parse(reply));
   }

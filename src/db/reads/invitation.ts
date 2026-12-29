@@ -39,13 +39,11 @@ const shownInvitations = createMemo<InvitationDoc | null>();
  * The invitation as read-only views show it (the guest page, the Overview's
  * preview): `loadInvitation`, kept on this server by the event card's
  * `invitationVersion`. Editors and the print page read it fresh instead.
- * Nothing is kept or served for an event whose invitation is gone; a kept
- * one is the host's alone (the guest page never opens a closed event).
+ * A closed event's is the host's alone (the guest page never opens one).
  */
 export const loadShownInvitation = cache(
   async (event: DashboardEvent): Promise<InvitationDoc | null> => {
     await connection();
-    if (event.closed && !event.invitationKept) return null;
     const key = `${event.id}:${event.invitationVersion}`;
     const kept = shownInvitations.get(key);
     if (kept !== undefined) return kept;

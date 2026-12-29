@@ -21,8 +21,8 @@ import type { DashboardEvent } from "@/types/dashboard";
 interface ArchivedOverviewProps {
   event: DashboardEvent;
   login: HostLogin;
-  /** The kept invitation drawn and shrunk, View and Print on its corner; null without one. */
-  picture: ReactNode | null;
+  /** The kept invitation drawn and shrunk, View and Print on its corner. */
+  picture: ReactNode;
 }
 
 /**
@@ -67,14 +67,14 @@ export function ArchivedOverview({
                   })}
                 </p>
                 <p className="muted-text">{t("closedToGuests")}</p>
-                {event.invitationKept ? (
-                  <Link
-                    href={`/invitations/${event.id}`}
-                    className={`mt-2 inline-block ${LINK_TEXT}`}
-                  >
-                    {t("viewInvitation")}
-                  </Link>
-                ) : null}
+                <Link
+                  href={`/invitations/${event.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`mt-2 inline-block ${LINK_TEXT}`}
+                >
+                  {t("viewInvitation")}
+                </Link>
               </div>
             </section>
             {picture}

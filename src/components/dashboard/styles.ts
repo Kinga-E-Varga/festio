@@ -246,7 +246,7 @@ export const BANNER_TITLE = "mb-[3px] block item-face leading-[1.5]";
 export const CART_LIST = "flex flex-col divide-y divide-neutral-200";
 
 /**
- * The dark bar's back link (the template page, a kept invitation): the bar's gold arrow and its words, at every
+ * The dark bar's back link (the template page): the bar's gold arrow and its words, at every
  * width, in the header links' capitals (`bar-caps`), one rounded link.
  */
 export const BACK_LINK =

@@ -3,11 +3,11 @@
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { usePathname } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Icon } from "@/components/icons";
 import { NAV_HOVER, NAV_ITEM, NavLink } from "@/components/dashboard/NavLink";
 import { EventPicker } from "@/components/dashboard/event-nav/EventPicker";
-import { eventPages, openHref } from "@/components/dashboard/event-nav/pages";
+import { navPages } from "@/components/dashboard/event-nav/pages";
 import { NAV_MARGIN, SIDE_ICON } from "@/components/dashboard/styles";
 import { resolvePicked, writePickedEvent } from "@/lib/picked-event";
 import type { PickerEvent } from "@/types/dashboard";
@@ -36,9 +36,11 @@ export function EventNav({ events, storedEventId }: EventNavProps) {
 
   /*
    * Opening an event anywhere makes it the picked one: kept here for the
-   * pages outside an event, and in the cookie for the next visit.
+   * pages outside an event, and in the cookie for the next visit. Not a
+   * closed one: there is nothing to work on, so the last one stays.
    */
-  const opened = routeId && picked?.id === routeId ? routeId : undefined;
+  const opened =
+    picked?.id === routeId && !picked?.archived ? routeId : undefined;
   if (opened && opened !== storedId) setStoredId(opened);
 
   useEffect(() => {
@@ -53,9 +55,9 @@ export function EventNav({ events, storedEventId }: EventNavProps) {
 
       {picked ? (
         <ul aria-label={t("Nav.eventPages")} className="flex flex-col gap-1">
-          {eventPages(picked).map((page) => {
+          {navPages(picked).map((page) => {
             const label = t(`Nav.${page.key}`);
-            const href = openHref(page);
+            const { href } = page;
             const reason = page.disabledKey ? t(page.disabledKey) : undefined;
 
             return (
@@ -71,8 +73,8 @@ export function EventNav({ events, storedEventId }: EventNavProps) {
                     <span className="sr-only">{`(${reason})`}</span>
                   </span>
                 ) : page.external ? (
-                  /* The guest page itself, in a tab of its own. */
-                  <a
+                  /* The guest page, or a past event's invitation, in a tab of its own. */
+                  <Link
                     href={href}
                     target="_blank"
                     rel="noreferrer"
@@ -84,7 +86,7 @@ export function EventNav({ events, storedEventId }: EventNavProps) {
                       name="arrowUpRight"
                       className="ml-auto size-3.5 text-neutral-700"
                     />
-                  </a>
+                  </Link>
                 ) : (
                   <NavLink
                     item={{

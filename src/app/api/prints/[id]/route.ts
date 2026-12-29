@@ -3,7 +3,6 @@ import { loadActiveHostId } from "@/db/reads/session";
 import { paperPass } from "@/db/secret";
 import type { SaveError } from "@/db/writes/save";
 import { countHostSave } from "@/db/writes/rate-limit";
-import { isGone } from "@/lib/event";
 import { makePdf } from "@/lib/printer";
 
 function refuse(error: SaveError, status: number) {
@@ -23,7 +22,7 @@ export async function POST(
   if (!host) return refuse("notFound", 401);
   const { id } = await params;
   const event = await hostEvent(id);
-  if (!event?.templateId || isGone(event)) return refuse("notFound", 404);
+  if (!event) return refuse("notFound", 404);
 
   const now = new Date();
   if ((await countHostSave(host, now, "export")) !== "ok") {

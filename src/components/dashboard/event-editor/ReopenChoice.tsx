@@ -9,7 +9,7 @@ import {
   useConfirmIdentity,
 } from "@/components/dashboard/event-editor/ConfirmPassword";
 import { RollOut } from "@/components/dashboard/event-editor/RollOut";
-import { ExportLink } from "@/components/dashboard/ExportLink";
+import { ExportGuestLink } from "@/components/dashboard/ExportGuestData";
 import { browserZone, tomorrowIn } from "@/components/create/zone";
 import {
   BTN_DANGER,
@@ -127,7 +127,7 @@ function ReopenFields({
       {fresh ? (
         <>
           <p className="hint-text">{t("reopenFreshBody")}</p>
-          <ExportLink className="self-start" />
+          <ExportGuestLink event={event} className="self-start" />
           <ConfirmPassword
             id="reopen-password"
             login={login}

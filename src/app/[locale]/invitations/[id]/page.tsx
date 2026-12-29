@@ -81,8 +81,6 @@ async function keepsakePage(event: DashboardEvent) {
   }
   return (
     <KeepsakeView
-      eventId={event.id}
-      title={event.title}
       language={language}
       questions={resolveQuestions(event.questions, language)}
       shown={shown}
@@ -101,8 +99,7 @@ export default async function HostInvitationPage({
     getLocale(),
   ]);
 
-  /* Unknown is not found; deleted goes Home, unless its invitation is kept. */
-  const event = await openEvent(id, { archived: "kept" });
+  const event = await openEvent(id, { archived: true });
   /* Past (unless frozen) or closed: view only. */
   if (isReadOnly(event)) return keepsakePage(event);
   const [{ template: saved }, stored] = await Promise.all([

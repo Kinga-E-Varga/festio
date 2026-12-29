@@ -148,7 +148,7 @@ function EventRow({ event }: { event: HomeEventRow }) {
   const t = useTranslations("Dashboard");
   const tEvent = useTranslations("Event");
   const locale = useLocale() as Language;
-  const { status, archived } = event;
+  const { status } = event;
   const row = "flex items-center gap-4 py-3.5";
   const cells = (
     <>
@@ -175,9 +175,7 @@ function EventRow({ event }: { event: HomeEventRow }) {
                 ? tEvent("deletedShort", {
                     date: formatDay(event.deletedOn, locale),
                   })
-                : archived
-                  ? tEvent("recordDeleted")
-                  : t("came", { count: event.rsvp.attending })}
+                : t("came", { count: event.rsvp.attending })}
           </span>
         }
       />

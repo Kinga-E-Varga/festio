@@ -36,7 +36,7 @@ export const HOST_SAVE_LIMIT_PER_HOUR = 150;
 /** Sent ticks on pre-loaded names one host can make in an hour, counted apart from saves. */
 export const SENT_MARK_LIMIT_PER_HOUR = 600;
 
-/** PDFs of a printable one host account can export in an hour, counted apart from saves. */
+/** Exports one host account can make in an hour, a printable's PDF and the guest data counted together, apart from saves. */
 export const EXPORT_LIMIT_PER_HOUR = 20;
 
 /** How long the pass that opens an event's paper page to the PDF service lasts. */

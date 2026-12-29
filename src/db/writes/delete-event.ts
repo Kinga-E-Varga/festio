@@ -62,13 +62,9 @@ async function readCard(eventId: string): Promise<EventDoc | null> {
  * host's past events, with its history (the totals that came), and what the
  * kept invitation is drawn and printed with (template, questions, print
  * settings). No password, counts, summary or freeze: a frozen event never
- * closes (Delete event closes one only on its way out). A kept invitation is one the host saved.
+ * closes (Delete event closes one only on its way out).
  */
-export function leftoverEvent(
-  doc: EventDoc,
-  now: Date,
-  invitationKept: boolean,
-): EventDoc {
+function leftoverEvent(doc: EventDoc, now: Date): EventDoc {
   return {
     hostId: doc.hostId,
     title: doc.title,
@@ -90,7 +86,6 @@ export function leftoverEvent(
     dataDeleted: true,
     ...(doc.dataDeletedAt && { dataDeletedAt: doc.dataDeletedAt }),
     closedAt: Timestamp.fromDate(now),
-    invitationKept,
     history: doc.history,
     version: doc.version,
     dataVersion: doc.dataVersion,
@@ -102,7 +97,7 @@ export function leftoverEvent(
 /**
  * Once the event takes no saves, the photos its kept invitation doesn't show
  * go at once: ones the host replaced or removed, the other type's it kept
- * (with that card), or an upload that raced the close; with no invitation kept, every one. An unreadable card keeps them.
+ * (with that card), or an upload that raced the close; with no invitation ever saved, every one. An unreadable card keeps them.
  */
 async function deleteStrayPhotos(eventId: string, now: Date): Promise<void> {
   const snap = await db.doc(paths.invitation(eventId)).get();
@@ -216,9 +211,8 @@ export async function closeEvent(
     const fresh = parseCard(eventSchema, ref.path, (await tx.get(ref)).data());
     if (!fresh) throw new Error(`No readable event card at ${ref.path}.`);
     if (fresh.closedAt || !stillDue(fresh)) return false;
-    const invitation = await tx.get(db.doc(paths.invitation(eventId)));
     await blockOwnLink(tx, fresh.slug, eventId, now);
-    tx.set(ref, leftoverEvent(fresh, now, invitation.exists));
+    tx.set(ref, leftoverEvent(fresh, now));
     return true;
   });
 

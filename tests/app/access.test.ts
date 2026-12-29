@@ -32,15 +32,11 @@ const FREEZE_MESSAGE = "Ne pare rău, petrecerea se amână.";
 const NEWEST_GUEST = "Panel Check Newest";
 
 beforeAll(async () => {
-  /* With a template, so only Hidden can keep its page away (no template is "not found" anyway). */
-  await db.doc(paths.event(HIDDEN.id)).update({ templateId: "wolf-dance" });
   /*
-   * Its seed card has no template either; and its own text, to look for,
-   * written straight to the card, so the event card names its version as a save would.
+   * Its own text, to look for, written straight to the card, so the event
+   * card names its version as a save would.
    */
-  await db
-    .doc(paths.event(FROZEN.id))
-    .update({ templateId: "wolf-dance", invitationVersion: 1 });
+  await db.doc(paths.event(FROZEN.id)).update({ invitationVersion: 1 });
   await db.doc(paths.invitation(FROZEN.id)).set({
     kind: "simple",
     values: { title1: FROZEN_TEXT },
@@ -169,22 +165,20 @@ test("creating an event signed out goes to sign-in", async () => {
 });
 
 /**
- * Runs a check on the cached event with a template, then puts its cards back
- * as seeded: the event, its link, no invitation and no other link.
+ * Runs a check on the cached event, then puts its cards back as seeded: the
+ * event, its link, its invitation and no other link.
  */
 async function onCachedEvent(check: () => Promise<void>, newSlug?: string) {
   const eventRef = db.doc(paths.event(CACHED.id));
   const slugRef = db.doc(paths.slug(CACHED.event.slug));
   const [event, link] = await Promise.all([eventRef.get(), slugRef.get()]);
-  /* Its seed card has no template, and the guest page needs one. */
-  await eventRef.update({ templateId: "wolf-dance" });
   try {
     await check();
   } finally {
     await Promise.all([
       eventRef.set(event.data() ?? {}),
       slugRef.set(link.data() ?? {}),
-      db.doc(paths.invitation(CACHED.id)).delete(),
+      db.doc(paths.invitation(CACHED.id)).set(CACHED.invitation),
       newSlug && db.doc(paths.slug(newSlug)).delete(),
     ]);
   }

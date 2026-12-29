@@ -115,7 +115,6 @@ function keptOf(
 ): KeptInvitation | undefined {
   if (!stored) return undefined;
   if (stored.kind === next.kind) return stored.kept;
-  if (!templateId) return undefined;
   /* Parsed to the kept shape: its version and its own kept one left out. */
   /* A card that doesn't fit the kept shape is left behind, never a failed save. */
   return keptSchema.safeParse({ templateId, language, card: stored }).data;

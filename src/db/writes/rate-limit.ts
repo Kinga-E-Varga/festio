@@ -79,7 +79,7 @@ export async function unlockAttempt(
   });
 }
 
-/** What a host's try is counted as: a save, a sent tick (cheap, so more of them), or an exported PDF (dear, so fewer). */
+/** What a host's try is counted as: a save, a sent tick (cheap, so more of them), or an export, a PDF or the guest data (dear, so fewer). */
 export type HostLimit = "save" | "sent" | "export";
 
 const HOST_LIMITS: Record<HostLimit, number> = {

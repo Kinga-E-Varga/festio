@@ -1,5 +1,6 @@
 "use client";
 
+import { downloadFile } from "@/lib/download";
 import { useTranslations } from "next-intl";
 import { type CSSProperties, type ReactNode, useState } from "react";
 import type { SaveError } from "@/db/writes/save";
@@ -7,7 +8,6 @@ import { orFailed } from "@/lib/action";
 import { useLeaveWarning } from "@/lib/leave-warning";
 import { useToast } from "@/components/dashboard/Toast";
 import { EditorFrame } from "@/components/invitation/EditorFrame";
-import { downloadPdf } from "./download-pdf";
 import { useEditing } from "@/components/invitation/useEditing";
 import type { ActionResult } from "@/types/actions";
 
@@ -30,12 +30,6 @@ const PRINT_PALETTE = {
   "--c6": "#7B2C30",
   "--print-ground": "var(--color-neutral-50)",
 } as CSSProperties;
-
-/** What the host is told when no PDF came. */
-const EXPORT_ERRORS = {
-  tooMany: "exportTooMany",
-  failed: "exportFailed",
-} as const;
 
 /**
  * A print page, simple or Signature: the invitation editor's frame, the
@@ -115,9 +109,14 @@ export function PrintFrame({
     setExporting(true);
     toast.show(t("exportingLong"), "neutral");
     if (keepsake || (await keep())) {
-      const result = await downloadPdf(eventId);
+      const result = await downloadFile(`/api/prints/${eventId}`);
       if (result === "done") toast.show(t("exported"));
-      else toast.show(t(EXPORT_ERRORS[result]), "error");
+      else {
+        toast.show(
+          t(result === "tooMany" ? "exportTooMany" : "exportFailed"),
+          "error",
+        );
+      }
     }
     setExporting(false);
   }
@@ -134,9 +133,8 @@ export function PrintFrame({
         kind: "export",
         busy: exporting,
         onExport: exportPrint,
-        save: keepsake
-          ? undefined
-          : { dirty: dirty && !sending && !exporting, onSave: savePrint },
+        /* Never on for a past or kept event: nothing there changes. */
+        save: { dirty: dirty && !sending && !exporting, onSave: savePrint },
       }}
       toast={toast}
     >

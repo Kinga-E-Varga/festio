@@ -18,14 +18,10 @@ import { hostCookie, OTHER_HOST } from "./session";
 
 /* Read by no other page test: its guest data is deleted here. */
 const KEPT = seedEvent("majorat-ana");
-/* Seed: deleted before the invitation was kept, so none is. */
-const GONE = seedEvent("cumetrie-luca");
 const KEPT_TEXT = "Keepsake check line";
 
 beforeAll(async () => {
-  await db
-    .doc(paths.event(KEPT.id))
-    .update({ templateId: "wolf-dance", invitationVersion: 1 });
+  await db.doc(paths.event(KEPT.id)).update({ invitationVersion: 1 });
   await db.doc(paths.invitation(KEPT.id)).set({
     kind: "simple",
     values: { title1: KEPT_TEXT },
@@ -41,12 +37,19 @@ test("a kept invitation opens from the dashboard", async () => {
   expect(overview.status).toBe(200);
   expect(mentions(overview.body, KEPT.event.title)).toBe(true);
   /* Words are in the page's message catalog anyway: the link is what is drawn. */
-  expect(overview.body).toContain(`href="/invitations/${KEPT.id}"`);
+  const links = (overview.body.match(/<a [^>]*>/g) ?? []).filter((link) =>
+    link.includes(`href="/invitations/${KEPT.id}"`),
+  );
+  expect(links.length).toBeGreaterThan(0);
+  /* The invitation has no way back of its own: it opens in a new tab. */
+  for (const link of links) expect(link).toContain('target="_blank"');
 
   const view = await page(`/invitations/${KEPT.id}`, cookie);
   expect(view.status).toBe(200);
   expect(mentions(view.body, KEPT_TEXT)).toBe(true);
-  expect(view.body).toContain(`href="/dashboard/events/${KEPT.id}"`);
+  /* The invitation alone, no bar over it. */
+  expect(view.body).not.toContain("<header");
+  expect(view.body).not.toContain(`href="/dashboard/events/${KEPT.id}"`);
 
   expect((await page(`/prints/${KEPT.id}`, cookie)).status).toBe(200);
 });
@@ -55,20 +58,6 @@ test("a kept invitation is never at its link", async () => {
   const { body } = await guestPage(KEPT.event.slug);
   expect(mentions(body, KEPT_TEXT)).toBe(false);
   expect(body).toContain("This invitation is no longer available.");
-});
-
-test("a deleted event without its invitation shows only its facts", async () => {
-  const cookie = await hostCookie(SEED_HOST);
-  const overview = await page(`/dashboard/events/${GONE.id}`, cookie);
-  expect(overview.status).toBe(200);
-  expect(mentions(overview.body, GONE.event.title)).toBe(true);
-  expect(overview.body).not.toContain(`href="/invitations/${GONE.id}"`);
-  expect(overview.body).not.toContain(`href="/prints/${GONE.id}"`);
-  for (const path of [`/invitations/${GONE.id}`, `/prints/${GONE.id}`]) {
-    const { status, location } = await page(path, cookie);
-    expect([302, 303, 307, 308], path).toContain(status);
-    expect(location, path).toMatch(/\/dashboard$/);
-  }
 });
 
 test("a deleted event's guest list goes Home", async () => {

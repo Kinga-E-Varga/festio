@@ -68,6 +68,9 @@ Lists active events with edit / print / guest list actions.
 
 - Full CRUD; the host is the only one who can ever correct an RSVP. Add from scratch (phone RSVPs), edit every field, delete any RSVP.
 - Optional pre-loaded guest list by name; incoming RSVPs are matched against it, unmatched names get an `UNKNOWN` tag. Host can add the unknown guest or match them to an existing (mistyped) name.
+- **Export guest data** (every package): one Excel file with a summary, every reply and who hasn't
+  replied yet. Any time until the guest data is deleted, frozen and past events too. Made on
+  request, never stored; limited per account and hour.
 - Same name as an earlier reply → saved as sent, shown to the host as `DUPLICATE` to sort out. The guest is never told: they must not learn who already replied.
 
 ## Print
@@ -150,7 +153,7 @@ only for circles. **Invitations keep their own corners.**
 
 ## Out of scope for v1
 
-Conditional RSVP logic, exports other than the printable's PDF, add-to-calendar / guest reminders, photo gallery, free-form print layouts.
+Conditional RSVP logic, exports other than the printable's PDF and the guest data's Excel file, add-to-calendar / guest reminders, photo gallery, free-form print layouts.
 
 ## Unsettled — ask, don't assume
 

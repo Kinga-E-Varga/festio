@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { SettingRow } from "@/components/dashboard/event-editor/SettingRow";
-import { ExportLink } from "@/components/dashboard/ExportLink";
+import { ExportGuestLink } from "@/components/dashboard/ExportGuestData";
 import { GUEST_DATA_RETENTION_DAYS } from "@/lib/config";
 import { deletionDate, formatDay, formatEventDate } from "@/lib/event";
 import type { DashboardEvent } from "@/types/dashboard";
@@ -45,7 +45,7 @@ export function RetentionInfo({ event }: { event: DashboardEvent }) {
 
       <SettingRow tight title={t(gone ? "keepTitlePast" : "keepTitle")}>
         {t(gone ? "keepBodyPast" : "keepBody")}
-        {gone ? null : <ExportLink className="mt-2 block" />}
+        {gone ? null : <ExportGuestLink event={event} className="mt-2 block" />}
       </SettingRow>
 
       {/* The legal side, for whoever looks. */}

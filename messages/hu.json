@@ -201,14 +201,12 @@
   },
   "Event": {
     "reportFlood": "Gyanús válaszok jelentése",
-    "noDesign": "Előbb válassz dizájnt ehhez a meghívóhoz",
     "hidden": "Rejtett",
     "public": "Nyilvános",
     "protected": "Védett",
     "hiddenNote": "Csak te látod a meghívót.",
     "publicNote": "Bárki, akinél ott van a link, megnézheti a meghívót és válaszolhat rá, azok is, akiket nem hívtál meg. Látni fogják az esemény címét, dátumát és minden más részletet is, amit megadsz.",
     "protectedNote": "A vendégeknek jelszó kell a meghívó megtekintéséhez, így csak azok látják, akikkel megosztod. A jelszó a nyomtatott kártyán, a link alatt szerepel.",
-    "recordDeleted": "Adatok törlése",
     "replyFormCloses": "Válaszűrlap zárása",
     "meter": "<big>{replied}</big>/{expected} meghívott vendég válaszolt · {percent}%",
     "meterAria": "{expected} meghívott vendégből {replied} válaszolt",
@@ -253,7 +251,6 @@
     "viewInvitation": "Meghívó megtekintése",
     "heldOn": "Megtartva: {date}",
     "deletedShort": "Törölve: {date}",
-    "backToEvent": "Vissza az eseményhez",
     "frozenFor": "{date} napjára tervezve, de {frozenOn} napján befagyasztva.",
     "guestDataGoes": "Vendégadatok törlése",
     "linkCloses": "A link lezárul",
@@ -362,7 +359,7 @@
     "deletedBody": "Minden válasz, a vendéglista és az ülésrend automatikusan törlődik, {days} nappal {date} után. Ugyanekkor a meghívó a vendégek elől is bezárul: a fiókodban marad, csak megtekintésre, amíg nem törlöd.",
     "deletedBodyPast": "Minden válasz, a vendéglista és az ülésrend végleg eltűnt. {days} nappal {date} után a meghívó a vendégek elől bezárul: a fiókodban marad, csak megtekintésre, amíg nem törlöd.",
     "keepTitle": "Mentsd el, amit meg akarsz tartani",
-    "keepBody": "Addig exportáld a vendégeidet, minden választ és az ülésrendet. Törlés után végleg eltűnnek a Festióból — nem tudjuk visszahozni őket.",
+    "keepBody": "Addig exportáld a vendégeidet és minden választ. Törlés után végleg eltűnnek a Festióból — nem tudjuk visszahozni őket.",
     "keepTitlePast": "Nincs már mit menteni",
     "keepBodyPast": "Ami addig nem lett exportálva, végleg eltűnt a Festióból — nincs módunk visszahozni.",
     "controllerTitle": "Te vagy az adatkezelő",
@@ -404,7 +401,6 @@
     "replies": "Visszajelzések",
     "passwordHint": "A nyomtatott meghívón, közvetlenül a link alatt szerepel.",
     "raiseButton": "Váltás erre: {name}",
-    "export": "Adatok exportálása",
     "edit": "Szerkesztés",
     "cancel": "Mégse",
     "unsavedChanges": "Mentetlen módosításaid vannak.",
@@ -766,8 +762,8 @@
       "why": "Amíg nem választasz, a válaszűrlap az esemény előtti napon záródik."
     },
     "deleting": {
-      "action": "Minden adat exportálása",
-      "task": "Exportáld az esemény adatait",
+      "action": "Vendégadatok exportálása",
+      "task": "Exportáld a vendégadatokat",
       "why": "A vendégadatok törlődnek: {date}."
     },
     "frozen": {
@@ -840,7 +836,6 @@
     "editList": "Meghívólista szerkesztése",
     "addReply": "Új válasz",
     "editReply": "Válasz szerkesztése",
-    "export": "Válaszok exportálása",
     "search": "Keresés név szerint",
     "detailsFor": "{name} részletei",
     "messageLabel": "Üzenet",
@@ -988,6 +983,18 @@
     "body": "{count, plural, =0 {Még senki nem válaszolt. A vendégeket nem értesítjük a módosításokról.} one {1 vendég válaszolt. Senkit nem értesítünk a módosításokról.} other {# vendég válaszolt. Senkit nem értesítünk a módosításokról.}}",
     "cancel": "Mégse",
     "agree": "Mentés mindenképp"
+  },
+  "GuestExport": {
+    "button": "Vendégadatok exportálása",
+    "making": "Készül a fájl…",
+    "done": "A vendégadatok letöltve.",
+    "failed": "Nem sikerült elkészíteni a fájlt. Próbáld újra.",
+    "tooMany": "Túl sok exportálás. Kérjük, próbáld újra egy óra múlva.",
+    "empty": "Még nincs mit exportálni.",
+    "repliedWith": "Együtt válaszolt",
+    "date": "Dátum",
+    "tag": "Ellenőrizendő",
+    "noAnswer": "Nincs válasz"
   },
   "SaveErrors": {
     "stale": "Ezt egy másik eszközön módosították. Töltsd újra az oldalt a legfrissebb változatért.",

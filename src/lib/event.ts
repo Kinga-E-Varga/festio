@@ -47,7 +47,6 @@ export function homeRows(events: DashboardEvent[]): HomeEventRow[] {
       rsvp: event.rsvp,
       expectedGuests: event.expectedGuests,
       status: eventStatus(event),
-      archived: isArchived(event),
       deletedOn: event.dataDeletedOn,
     }),
   );
@@ -75,17 +74,10 @@ export function isPast(event: { countdown: TimeSpan }): boolean {
 
 /**
  * Closed by the nightly job, the retention window after the event: the guest
- * data is gone and only the keepsake is left (`invitationKept`).
+ * data is gone and only the keepsake is left.
  */
 export function isArchived(event: { closed: boolean }): boolean {
   return event.closed;
-}
-
-/** Closed without its invitation: nothing of it is left to show or print. */
-export function isGone(
-  event: Pick<DashboardEvent, "closed" | "invitationKept">,
-): boolean {
-  return isArchived(event) && !event.invitationKept;
 }
 
 /**
@@ -140,6 +132,13 @@ export function replyCap(expectedGuests: number): number {
     REPLY_CAP_MIN_EXTRA,
   );
   return expectedGuests + extra;
+}
+
+/** Guest data there to export: a reply, or a name on the list (with the list on). */
+export function hasGuestData(
+  event: Pick<DashboardEvent, "rsvp" | "waiting" | "dataDeleted">,
+): boolean {
+  return !event.dataDeleted && (event.rsvp.replied > 0 || event.waiting > 0);
 }
 
 /** True once replies reach the hidden cap and the form stops taking more. */

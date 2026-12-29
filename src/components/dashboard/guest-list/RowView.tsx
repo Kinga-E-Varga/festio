@@ -24,10 +24,8 @@ import { AttentionTag } from "@/components/dashboard/AttentionTag";
 import { DeleteConfirm } from "@/components/dashboard/guest-list/DeleteConfirm";
 import { UnknownFix } from "@/components/dashboard/guest-list/UnknownFix";
 import { Icon, FoldChevron } from "@/components/icons";
-import type { NeedsAnswer } from "@/db/schemas/reply";
 import { rowName, showsUnknown } from "@/lib/guests";
 import type {
-  AnswerValue,
   GuestQuestion,
   GuestReply,
   GuestRow,
@@ -361,30 +359,8 @@ interface ReplyDetailsProps {
 /** What the person answered beyond their name and status. A question never asked shows nothing. */
 function ReplyDetails({ reply, questions, spaced }: ReplyDetailsProps) {
   const t = useTranslations("GuestList");
-  const locale = useLocale();
   const words = useQuestionWords();
   const { note } = reply;
-
-  function needsText(question: GuestQuestion, answer: NeedsAnswer) {
-    if (answer.needs.length === 0) return t("needsNone");
-    /* The row shows what the guest wrote for Other; the summary only counts it. */
-    const named = answer.needs.map((need) =>
-      need === "other" && answer.other
-        ? answer.other
-        : words.option(question, need),
-    );
-    return new Intl.ListFormat(locale).format(named);
-  }
-
-  /* A choice by its option's wording, a yes/no in words, text as written. */
-  function answerText(question: GuestQuestion, value: AnswerValue | null) {
-    if (value === null || value === "") return t("skipped");
-    if (typeof value === "boolean")
-      return t(value ? "summaryYes" : "summaryNo");
-    if (typeof value === "object") return needsText(question, value);
-    if (question.kind === "choice") return words.option(question, value);
-    return value;
-  }
 
   /* One line per question, so a form with many more still reads as a list. */
   const answers = [
@@ -395,7 +371,7 @@ function ReplyDetails({ reply, questions, spaced }: ReplyDetailsProps) {
         : {
             key: question.id,
             label: words.title(question),
-            value: answerText(question, value),
+            value: words.answer(question, value, t("skipped")),
           };
     }),
     note !== null

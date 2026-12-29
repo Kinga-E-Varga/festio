@@ -16,6 +16,7 @@ function event(over: Partial<DashboardEvent>): DashboardEvent {
     countdown: { value: 100, unit: "week" },
     visibility: "hidden",
     package: "free",
+    templateId: "wolf-dance",
     language: "en",
     slug: "maria-birthday",
     rsvp: { replied: 0, attending: 0, declined: 0 },
@@ -30,7 +31,6 @@ function event(over: Partial<DashboardEvent>): DashboardEvent {
     closed: false,
     history: [],
     dataDeletedOn: null,
-    invitationKept: false,
     version: 1,
     dataVersion: 0,
     invitationVersion: 0,
@@ -94,4 +94,22 @@ test("past its old date, a frozen event still has only the freeze to-do, and not
   const over = { ...FROZEN, countdown: { value: -1, unit: "day" as const } };
   expect(eventTodos(over).map((n) => n.key)).toEqual(["frozen"]);
   expect(hostNotices([over])).toEqual([]);
+});
+
+const PAST = event({
+  countdown: { value: -1, unit: "day" },
+  visibility: "public",
+});
+const THREE = { replied: 3, attending: 2, declined: 1 };
+
+test("past with replies, or names still on the list: a to-do to export the guest data", () => {
+  expect(keys({ ...PAST, rsvp: THREE })).toContain("deleting");
+  expect(keys({ ...PAST, preloaded: true, waiting: 2 })).toContain("deleting");
+});
+
+test("past with no guest data, or with it deleted: nothing to export", () => {
+  expect(keys(PAST)).not.toContain("deleting");
+  expect(keys({ ...PAST, rsvp: THREE, dataDeleted: true })).not.toContain(
+    "deleting",
+  );
 });

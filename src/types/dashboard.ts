@@ -115,8 +115,6 @@ export interface HomeEventRow extends Pick<
   "id" | "title" | "date" | "countdown" | "rsvp" | "expectedGuests"
 > {
   status: EventStatus;
-  /** Its guest data deleted: the Overview shows what is left. */
-  archived: boolean;
   /** The day the guest data went, on the event's clock; null while it is there. */
   deletedOn: string | null;
 }
@@ -128,10 +126,8 @@ export interface PickerEvent {
   date: string;
   countdown: TimeSpan;
   status: EventStatus;
-  /** Past and its data deleted: nothing left to open. */
+  /** Closed: only its Overview is left in the nav. */
   archived: boolean;
-  /** A template draws its invitation, so there is something to edit, print and show. */
-  hasDesign: boolean;
   seatingAvailable: boolean;
   slug: string;
 }
@@ -172,7 +168,7 @@ export interface DashboardEvent {
   visibility: Visibility;
   package: PackageId;
   /** Which template file draws this invitation; see `src/templates/`. */
-  templateId?: string;
+  templateId: string;
   /**
    * The language the invitation itself is written in — RSVP labels, Festio's
    * own section copy, the dates guests read. Never the host's app locale: a
@@ -214,8 +210,6 @@ export interface DashboardEvent {
   closed: boolean;
   /** The day the guest data went, on the event's clock; null while it is there. */
   dataDeletedOn: string | null;
-  /** The guest data is gone, the invitation kept for the host (view, print, delete). */
-  invitationKept: boolean;
   /** Frozen by the host: the reply form is closed and the invitation shows their message instead. */
   frozen?: boolean;
   /** The day it was frozen, on the event's clock. */

@@ -201,14 +201,12 @@
   },
   "Event": {
     "reportFlood": "Report issue",
-    "noDesign": "Pick a design for this invitation first",
     "hidden": "Hidden",
     "public": "Public",
     "protected": "Protected",
     "hiddenNote": "Only you can see the invitation.",
     "publicNote": "Anyone with the link can see the invitation and reply, even people you didn't invite. They'll also see the event's address, date and any other detail you add.",
     "protectedNote": "Guests need a password to see the invitation, so only people you share it with see it. The password is printed on the card under the link.",
-    "recordDeleted": "Record deleted",
     "replyFormCloses": "Reply form closes",
     "meter": "<big>{replied}</big>/{expected} guests invited answered · {percent}%",
     "meterAria": "{replied} of {expected} guests invited answered",
@@ -253,7 +251,6 @@
     "viewInvitation": "View invitation",
     "heldOn": "Held on {date}",
     "deletedShort": "Deleted {date}",
-    "backToEvent": "Back to the event",
     "frozenFor": "Planned for {date}, but frozen on {frozenOn}.",
     "guestDataGoes": "Guest data deleted",
     "linkCloses": "Link closed",
@@ -362,7 +359,7 @@
     "deletedBody": "Every reply, the guest list and the seating chart are deleted automatically, {days} days after {date}. That day the invitation also closes to guests: it stays in your account, view only, until you delete it.",
     "deletedBodyPast": "Every reply, the guest list and the seating chart are gone for good. {days} days after {date}, the invitation closes to guests: it stays in your account, view only, until you delete it.",
     "keepTitle": "Save what you want to keep",
-    "keepBody": "Export your guests, every reply and your seating chart before then. Once deleted they are gone from Festio for good — we have no way to bring them back.",
+    "keepBody": "Export your guests and every reply before then. Once deleted they are gone from Festio for good — we have no way to bring them back.",
     "keepTitlePast": "Nothing left to save",
     "keepBodyPast": "Anything not exported before that date is gone from Festio for good — we have no way to bring it back.",
     "controllerTitle": "You are the data controller",
@@ -404,7 +401,6 @@
     "replies": "Replies",
     "passwordHint": "Printed on the card, right under the link.",
     "raiseButton": "Raise to {name}",
-    "export": "Export data",
     "edit": "Edit",
     "cancel": "Cancel",
     "unsavedChanges": "You have unsaved changes.",
@@ -766,8 +762,8 @@
       "why": "Until you choose, the reply form closes the day before the event."
     },
     "deleting": {
-      "action": "Export all event data",
-      "task": "Export your event data",
+      "action": "Export guest data",
+      "task": "Export your guest data",
       "why": "The guest data is deleted on {date}."
     },
     "frozen": {
@@ -840,7 +836,6 @@
     "editList": "Edit invite list",
     "addReply": "New reply",
     "editReply": "Edit reply",
-    "export": "Export replies",
     "search": "Search by name",
     "detailsFor": "Details for {name}",
     "messageLabel": "Message",
@@ -988,6 +983,18 @@
     "body": "{count, plural, =0 {Nobody has replied yet. Guests won't be told about your changes.} one {1 guest has replied. Nobody is told about your changes.} other {# guests have replied. Nobody is told about your changes.}}",
     "cancel": "Cancel",
     "agree": "Save anyway"
+  },
+  "GuestExport": {
+    "button": "Export guest data",
+    "making": "Making your file…",
+    "done": "Your guest data is downloaded.",
+    "failed": "We couldn't make your file. Please try again.",
+    "tooMany": "Too many exports. Please try again in an hour.",
+    "empty": "There is nothing to export yet.",
+    "repliedWith": "Replied with",
+    "date": "Date",
+    "tag": "To sort out",
+    "noAnswer": "No answer"
   },
   "SaveErrors": {
     "stale": "This was changed on another device. Reload to see the latest version.",

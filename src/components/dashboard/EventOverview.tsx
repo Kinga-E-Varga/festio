@@ -26,12 +26,7 @@ interface EventOverviewProps {
   todos: AttentionNotice[];
   /** Its latest replies, newest first. */
   latest: RsvpActivity[];
-  /** The invitation drawn live and shrunk, Edit and Print on its corner; none before a design is picked. */
-  preview: OverviewPreview | null;
-}
-
-/** The Overview's invitation picture. */
-export interface OverviewPreview {
+  /** The invitation drawn live and shrunk, Edit and Print on its corner. */
   picture: ReactNode;
 }
 
@@ -46,7 +41,7 @@ export function EventOverview({
   event,
   todos,
   latest,
-  preview,
+  picture,
 }: EventOverviewProps) {
   const t = useTranslations("Event");
   const tNav = useTranslations("Nav");
@@ -61,7 +56,7 @@ export function EventOverview({
           <div className="flex flex-col gap-4">
             <EventBox event={event} />
             {/* A box of its own, Edit and Print on its corner. */}
-            {preview?.picture}
+            {picture}
             <ShareBox event={event} />
             <PackageBox event={event} />
           </div>

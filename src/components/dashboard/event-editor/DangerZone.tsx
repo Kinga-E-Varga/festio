@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { deleteEventNow } from "@/actions/event";
 import { DeleteEventForm } from "@/components/dashboard/event-editor/DeleteEventForm";
 import { FreezeEventForm } from "@/components/dashboard/event-editor/FreezeEventForm";
-import { ExportLink } from "@/components/dashboard/ExportLink";
+import { ExportGuestLink } from "@/components/dashboard/ExportGuestData";
 import { DeleteRecordForm } from "@/components/dashboard/event-editor/DeleteRecordForm";
 import { FreezeNoteForm } from "@/components/dashboard/event-editor/FreezeNoteForm";
 import { ReopenChoice } from "@/components/dashboard/event-editor/ReopenChoice";
@@ -116,7 +116,7 @@ export function DangerZone({ event, login, onAction }: DangerZoneProps) {
       icon: "trash",
       label: t("deleteNow"),
     }),
-    aside: <ExportLink />,
+    aside: <ExportGuestLink event={event} />,
     below: (
       <DeleteRecordForm
         open={deletingRecord}
@@ -251,7 +251,7 @@ export function DangerZone({ event, login, onAction }: DangerZoneProps) {
               icon: "trash",
               label: t("deleteEventButton"),
             })}
-            aside={<ExportLink />}
+            aside={dataGone ? null : <ExportGuestLink event={event} />}
             below={
               <DeleteEventForm
                 eventId={event.id}

@@ -15,6 +15,7 @@ import {
   replyWindow,
   repliesPaused,
   shortTitle,
+  hasGuestData,
 } from "@/lib/event";
 import type {
   AttentionNotice,
@@ -96,9 +97,9 @@ function closingOnRail(event: DashboardEvent): boolean {
   );
 }
 
-/** Over, with its data not yet deleted: the last chance to export it. */
+/** Over, with guest data not yet deleted: the last chance to export it. */
 function deletingNotice(event: DashboardEvent): AttentionNotice[] {
-  if (!isPast(event) || event.dataDeleted) return [];
+  if (!isPast(event) || !hasGuestData(event)) return [];
   return [
     {
       id: `deleting-${event.id}`,

@@ -2,23 +2,16 @@ import { useTranslations } from "next-intl";
 import { BoxHead } from "@/components/dashboard/BoxHead";
 import { EventWhen } from "@/components/dashboard/EventWhen";
 import { StatusTag } from "@/components/dashboard/StatusTag";
-import {
-  eventPage,
-  openHref,
-  type EventPageLink,
-} from "@/components/dashboard/event-nav/pages";
 import { CARD_FRAME, ICON_BASE, PAGE_BOX } from "@/components/dashboard/styles";
 import { Icon } from "@/components/icons";
 import { Link } from "@/i18n/navigation";
-import { eventStatus } from "@/lib/event";
+import { eventStatus, isReadOnly } from "@/lib/event";
 import type { DashboardEvent, IconName } from "@/types/dashboard";
 
 /** Edit and Print floating 12px in from the picture's top right corner, side by side. */
 const CORNER = "absolute top-3 right-3 flex gap-1.5";
 /** One of them: an icon on the boxes' own fill and edge. */
 const CORNER_ICON = `${ICON_BASE} ${CARD_FRAME} text-neutral-800 hover:bg-neutral-200 hover:text-neutral-950`;
-/** One that can't open now: greyed, its reason on hover. */
-const CORNER_OFF = `${ICON_BASE} ${CARD_FRAME} cursor-not-allowed text-neutral-500`;
 
 /** The event itself: its name and status, its day. */
 export function EventBox({
@@ -40,79 +33,49 @@ export function EventBox({
   );
 }
 
-/** One icon on the picture's corner: the page's link, or greyed with the nav's reason. */
+/** One icon on the picture's corner. */
 function CornerLink({
-  page,
+  href,
   icon,
   label,
+  newTab = false,
 }: {
-  page: EventPageLink | undefined;
+  href: string;
   icon: IconName;
   label: string;
+  newTab?: boolean;
 }) {
-  const t = useTranslations();
-  const href = openHref(page);
-  const glyph = <Icon name={icon} className="size-[18px]" strokeWidth={1.75} />;
-  if (!href) {
-    const reason = page?.disabledKey ? t(page.disabledKey) : label;
-    return (
-      <span
-        aria-disabled="true"
-        aria-label={`${label}: ${reason}`}
-        data-tip={reason}
-        className={CORNER_OFF}
-      >
-        {glyph}
-      </span>
-    );
-  }
   return (
     <Link
       href={href}
+      {...(newTab && { target: "_blank", rel: "noreferrer" })}
       aria-label={label}
       data-tip={label}
       className={CORNER_ICON}
     >
-      {glyph}
+      <Icon name={icon} className="size-[18px]" strokeWidth={1.75} />
     </Link>
   );
 }
 
 /**
- * Edit (View on a past or kept invitation) and Print on the Overview's invitation
- * picture, which places them on its corner.
+ * Edit (View, in a tab of its own, on a past or closed event) and Print on
+ * the Overview's invitation picture, which places them on its corner.
  */
-export function PreviewActions({
-  event,
-  keepsake = false,
-}: {
-  event: DashboardEvent;
-  /** A past or closed event's invitation: view only. */
-  keepsake?: boolean;
-}) {
+export function PreviewActions({ event }: { event: DashboardEvent }) {
   const t = useTranslations("Event");
+  const viewOnly = isReadOnly(event);
 
   return (
     <div className={CORNER}>
-      {keepsake ? (
-        <CornerLink
-          page={{
-            key: "invitation",
-            icon: "eye",
-            href: `/invitations/${event.id}`,
-          }}
-          icon="eye"
-          label={t("viewInvitation")}
-        />
-      ) : (
-        <CornerLink
-          page={eventPage(event, "invitation")}
-          icon="pencil"
-          label={t("editInvitation")}
-        />
-      )}
       <CornerLink
-        page={eventPage(event, "print")}
+        href={`/invitations/${event.id}`}
+        icon={viewOnly ? "eye" : "pencil"}
+        label={t(viewOnly ? "viewInvitation" : "editInvitation")}
+        newTab={viewOnly}
+      />
+      <CornerLink
+        href={`/prints/${event.id}`}
         icon="printer"
         label={t("printInvitation")}
       />

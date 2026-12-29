@@ -58,7 +58,6 @@ function toDashboardEvent(
     dataDeletedOn: doc.dataDeletedAt
       ? todayIn(doc.timeZone, doc.dataDeletedAt.toDate())
       : null,
-    invitationKept: doc.invitationKept,
     frozen: Boolean(doc.frozen),
     freezeMessage: doc.frozen?.message,
     frozenOn: doc.frozen

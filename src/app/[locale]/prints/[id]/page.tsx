@@ -21,15 +21,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * invitation editor, and reached the same way: from the event's card. A
  * simple invitation prints as a card; a Signature one as a concertina card,
  * its cover the invitation's own.
- *
- * An event with no design has no printable either, which is the same guard
- * the editor keeps and the same one the card's Print link is gated on.
  */
 export default async function PrintPage({ params }: Props) {
   const { id } = await params;
 
-  /* Unknown is not found; deleted goes Home, unless its invitation is kept. */
-  const event = await openEvent(id, { archived: "kept" });
+  const event = await openEvent(id, { archived: true });
   const printable = await loadPrintable(event);
   /* A palette or pair id that names nothing: nothing to draw. */
   if (!printable) notFound();

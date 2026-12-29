@@ -23,11 +23,10 @@ async function loadSimpleTemplate(
   }
 }
 
-/** An event's template, or the 404 page: for an event with no design yet and for a template that isn't found. */
+/** An event's template, or the 404 page when it isn't found. */
 export async function loadEventTemplate(event: {
-  templateId?: string;
+  templateId: string;
 }): Promise<TemplateModule> {
-  if (!event.templateId) notFound();
   return (await loadTemplate(event.templateId)) ?? notFound();
 }
 

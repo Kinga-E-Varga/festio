@@ -182,7 +182,6 @@ describe("what a deletion does", () => {
     expect(await replyCount(id)).toBe(0);
     const left = await storedEvent(id);
     expect(left.dataDeleted).toBe(true);
-    expect(left.invitationKept).toBe(true);
     expect(left.dataDeletedAt?.toDate()).toEqual(NOW);
   });
 
@@ -342,12 +341,11 @@ describe("what a deletion does", () => {
     ).toBeUndefined();
   });
 
-  test("closing an event whose invitation was never saved keeps nothing", async () => {
+  test("closing an event whose invitation was never saved deletes its uploads", async () => {
     const { id } = await createEvent({ date: DUE });
     const photo = `events/${id}/${randomUUID()}`;
     await upload(photo);
     await runCleanup(NOW);
-    expect((await storedEvent(id)).invitationKept).toBe(false);
     expect(await uploaded(photo)).toBe(false);
   });
 });

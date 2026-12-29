@@ -50,24 +50,19 @@ test("it is on the host app only, never on an invitation's address", async () =>
   expect((await page(path, undefined, inviteHost(doc.slug))).status).toBe(404);
 });
 
-test("a deleted event without its invitation has no paper page", async () => {
-  const status = async (invitationKept: boolean) => {
-    const { id } = await createEvent({
-      dataDeleted: true,
-      closedAt: Timestamp.now(),
-      invitationKept,
-    });
-    return (await page(paper(id, paperPass(id, new Date())))).status;
-  };
-  expect(await status(false)).toBe(404);
-  expect(await status(true)).toBe(200);
+test("a closed event's card still has its paper page", async () => {
+  const { id } = await createEvent({
+    dataDeleted: true,
+    closedAt: Timestamp.now(),
+  });
+  const { status } = await page(paper(id, paperPass(id, new Date())));
+  expect(status).toBe(200);
 });
 
 test("a closed event's photo opens with its event's pass alone", async () => {
   const { id } = await createEvent({
     dataDeleted: true,
     closedAt: Timestamp.now(),
-    invitationKept: true,
   });
   const other = await createEvent();
   const uuid = randomUUID();

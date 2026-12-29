@@ -24,25 +24,17 @@ export async function hostEvent(id: string): Promise<DashboardEvent | null> {
 }
 
 /**
- * Which deleted events a page opens: `any` (the Overview: what is left of
- * every one), `kept` (the invitation and print pages: only one whose
- * invitation is kept). Without it a deleted event goes Home.
- */
-type ArchivedOpens = "any" | "kept";
-
-/**
  * The event a host page is about. Unknown or not the host's, it is not found;
- * its guest data deleted, it goes Home unless the page opens it (`archived`).
+ * closed, it goes Home unless the page opens it (`archived`: the Overview,
+ * the invitation and its print page).
  */
 export async function openEvent(
   id: string,
-  { archived }: { archived?: ArchivedOpens } = {},
+  { archived = false }: { archived?: boolean } = {},
 ): Promise<DashboardEvent> {
   const event = await hostEvent(id);
   if (!event) notFound();
-  const opens =
-    archived === "any" || (archived === "kept" && event.invitationKept);
-  if (isArchived(event) && !opens) {
+  if (isArchived(event) && !archived) {
     redirect({ href: "/dashboard", locale: await getLocale() });
   }
   return event;

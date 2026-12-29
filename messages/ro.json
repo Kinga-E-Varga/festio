@@ -201,14 +201,12 @@
   },
   "Event": {
     "reportFlood": "Raportează răspunsuri suspecte",
-    "noDesign": "Alege un design mai întâi",
     "hidden": "Ascunsă",
     "public": "Publică",
     "protected": "Protejată",
     "hiddenNote": "Doar tu poți vedea invitația.",
     "publicNote": "Oricine are linkul poate vedea invitația și poate răspunde, chiar și persoane pe care nu le-ai invitat. Vor vedea și adresa, data și orice alt detaliu pe care îl adaugi despre eveniment.",
     "protectedNote": "Invitații au nevoie de o parolă ca să vadă invitația, așa că o văd doar cei cărora le dai parola. Parola este tipărită pe card, sub link.",
-    "recordDeleted": "Înregistrare ștearsă",
     "replyFormCloses": "Răspunsurile se închid",
     "meter": "<big>{replied}</big>/{expected} invitați au răspuns · {percent}%",
     "meterAria": "{replied} din {expected} invitați au răspuns",
@@ -253,7 +251,6 @@
     "viewInvitation": "Vezi invitația",
     "heldOn": "A avut loc pe {date}",
     "deletedShort": "Șters pe {date}",
-    "backToEvent": "Înapoi la eveniment",
     "frozenFor": "Programat pe {date}, dar înghețat pe {frozenOn}.",
     "guestDataGoes": "Datele invitaților se șterg",
     "linkCloses": "Linkul se închide",
@@ -362,7 +359,7 @@
     "deletedBody": "Fiecare răspuns, lista de invitați și planul de așezare se șterg automat la {days} de zile după {date}. Tot atunci invitația se închide pentru invitați: rămâne în contul tău, doar de văzut, până o ștergi.",
     "deletedBodyPast": "Fiecare răspuns, lista de invitați și planul de așezare au dispărut definitiv. La {days} de zile după {date}, invitația se închide pentru invitați: rămâne în contul tău, doar de văzut, până o ștergi.",
     "keepTitle": "Salvează ce vrei să păstrezi",
-    "keepBody": "Exportă invitații, fiecare răspuns și planul de așezare înainte de această dată. Odată șterse, dispar definitiv din Festio — nu le putem recupera.",
+    "keepBody": "Exportă invitații și fiecare răspuns înainte de această dată. Odată șterse, dispar definitiv din Festio — nu le putem recupera.",
     "keepTitlePast": "Nimic de salvat",
     "keepBodyPast": "Tot ce nu a fost exportat înainte de acea dată a dispărut din Festio definitiv — nu avem cum să-l recuperăm.",
     "controllerTitle": "Tu ești operatorul datelor",
@@ -404,7 +401,6 @@
     "replies": "Răspunsuri",
     "passwordHint": "Apare pe invitația tipărită, chiar sub link.",
     "raiseButton": "Treci la {name}",
-    "export": "Exportă datele",
     "edit": "Editează",
     "cancel": "Renunță",
     "unsavedChanges": "Ai modificări nesalvate.",
@@ -766,8 +762,8 @@
       "why": "Până alegi, formularul de răspuns se închide cu o zi înainte de eveniment."
     },
     "deleting": {
-      "action": "Exportă toate datele",
-      "task": "Exportă datele evenimentului",
+      "action": "Exportă",
+      "task": "Exportă datele invitaților",
       "why": "Datele invitaților se șterg pe {date}."
     },
     "frozen": {
@@ -840,7 +836,6 @@
     "editList": "Editează lista de invitații",
     "addReply": "Răspuns nou",
     "editReply": "Editează răspunsul",
-    "export": "Exportă răspunsurile",
     "search": "Caută după nume",
     "detailsFor": "Detalii pentru {name}",
     "messageLabel": "Mesaj",
@@ -988,6 +983,18 @@
     "body": "{count, plural, =0 {Nimeni nu a răspuns încă. Invitații nu vor fi anunțați despre modificări.} one {A răspuns 1 invitat. Nimeni nu este anunțat despre modificări.} few {Au răspuns # invitați. Nimeni nu este anunțat despre modificări.} other {Au răspuns # de invitați. Nimeni nu este anunțat despre modificări.}}",
     "cancel": "Anulează",
     "agree": "Salvează oricum"
+  },
+  "GuestExport": {
+    "button": "Exportă datele invitaților",
+    "making": "Pregătim fișierul…",
+    "done": "Datele invitaților s-au descărcat.",
+    "failed": "Nu am putut face fișierul. Încearcă din nou.",
+    "tooMany": "Prea multe exporturi. Te rugăm să încerci din nou peste o oră.",
+    "empty": "Încă nu este nimic de exportat.",
+    "repliedWith": "A răspuns împreună cu",
+    "date": "Data",
+    "tag": "De verificat",
+    "noAnswer": "Fără răspuns"
   },
   "SaveErrors": {
     "stale": "S-a schimbat pe alt dispozitiv. Reîncarcă pagina ca să vezi ultima versiune.",

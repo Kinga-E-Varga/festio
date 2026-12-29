@@ -66,7 +66,7 @@ export async function saveInvitation(
         eventId,
         async (event) => {
           const id = templateId ?? event.templateId;
-          const loaded = id ? await loadTemplate(id) : null;
+          const loaded = await loadTemplate(id);
           if (!loaded || loaded.template.kind !== data.kind) {
             throw new SaveRefused("invalid");
           }

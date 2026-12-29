@@ -17,6 +17,7 @@ import {
 /*
  * The seeded events, from the old `src/mock/dashboard.ts`: every status and
  * package, Protected and Hidden, over 100% replies, one past and one deleted.
+ * Every one has its invitation, as every real event does.
  * Counts, versions and the host are filled in by `index.ts`.
  */
 
@@ -32,7 +33,7 @@ export interface SeedEvent {
     | "invitationVersion"
     | "createdAt"
   >;
-  invitation?: InvitationDoc;
+  invitation: InvitationDoc;
   replies: SeedReply[];
   guestList: ListName[];
   /** Seats as person ID → table ID; `index.ts` copies the names in. */
@@ -101,7 +102,6 @@ const shared = {
   dataDeleted: false,
   frozen: null,
   closedAt: null,
-  invitationKept: false,
   history: [],
   timeZone: TIME_ZONE,
 };
@@ -196,7 +196,26 @@ export const SEED_EVENTS: SeedEvent[] = [
       expectedGuests: 70,
       preloaded: true,
       package: "standard",
+      templateId: "wolf-dance",
       questions: ANSWERED_QUESTIONS,
+    },
+    invitation: {
+      kind: "simple",
+      values: {
+        rsvpMessage: "Let us know if you can make it.",
+        title1: "Join us to celebrate",
+        title2: "our daughter's christening",
+        name1: "Sofia",
+        name2: "Pop",
+        dateFormat: DEFAULT_DATE_FORMAT,
+        text1: "Christening | 13:00",
+        text2: "St Michael's Church, Cluj-Napoca",
+        text3: "Party | 16:00",
+        text4: "Grădina Bunicii, Cluj-Napoca",
+      },
+      envelope: true,
+      opening: "slide",
+      version: 0,
     },
     /* More replies than expected: past 100%. */
     ...crowd({ coming: 94, notComing: 11, preloaded: true, seed: 2 }),
@@ -213,7 +232,26 @@ export const SEED_EVENTS: SeedEvent[] = [
       expectedGuests: 8,
       preloaded: true,
       package: "signature",
+      templateId: "wolf-dance",
       questions: anaVlad.questions,
+    },
+    invitation: {
+      kind: "simple",
+      values: {
+        rsvpMessage: "Ne-ar face mare plăcere să știm dacă poți veni.",
+        title1: "Vă invităm să",
+        title2: "sărbătoriți logodna noastră",
+        name1: "Ana",
+        name2: "Vlad",
+        dateFormat: DEFAULT_DATE_FORMAT,
+        text1: "Logodna | 17:00",
+        text2: "Vila Florilor, Cluj-Napoca",
+        text3: "Petrecerea | 19:00",
+        text4: "Grădina vilei",
+      },
+      envelope: true,
+      opening: "slide",
+      version: 0,
     },
     replies: anaVlad.replies,
     guestList: anaVlad.guestList,
@@ -315,7 +353,7 @@ export const SEED_EVENTS: SeedEvent[] = [
     guestList: [],
   },
   {
-    /* Past the retention window: closed, only the leftover event card is kept. */
+    /* Past the retention window: closed, its guest data gone, its invitation kept for the host. */
     id: "cumetrie-luca",
     event: {
       ...shared,
@@ -327,6 +365,7 @@ export const SEED_EVENTS: SeedEvent[] = [
       expectedGuests: 80,
       preloaded: true,
       package: "standard",
+      templateId: "wolf-dance",
       dataDeleted: true,
       dataDeletedAt: momentFromNow(-24),
       closedAt: momentFromNow(-24),
@@ -340,6 +379,24 @@ export const SEED_EVENTS: SeedEvent[] = [
           notComing: 9,
         },
       ],
+    },
+    invitation: {
+      kind: "simple",
+      values: {
+        rsvpMessage: "Let us know if you can make it.",
+        title1: "Join us to celebrate",
+        title2: "our son's christening",
+        name1: "Luca",
+        name2: "Moldovan",
+        dateFormat: DEFAULT_DATE_FORMAT,
+        text1: "Christening | 13:00",
+        text2: "St Michael's Church, Cluj-Napoca",
+        text3: "Party | 16:00",
+        text4: "Restaurant Salcia, Cluj-Napoca",
+      },
+      envelope: true,
+      opening: "slide",
+      version: 1,
     },
     replies: [],
     guestList: [],
@@ -358,6 +415,25 @@ export const SEED_EVENTS: SeedEvent[] = [
       preloaded: false,
       questions: ANSWERED_QUESTIONS,
       package: "free",
+      templateId: "wolf-dance",
+    },
+    invitation: {
+      kind: "simple",
+      values: {
+        rsvpMessage: "Let us know if you can make it.",
+        title1: "Join us to celebrate",
+        title2: "an 18th birthday",
+        name1: "Ana",
+        name2: "Rusu",
+        dateFormat: DEFAULT_DATE_FORMAT,
+        text1: "Dinner | 19:00",
+        text2: "Terasa Verde, Cluj-Napoca",
+        text3: "Party | 21:00",
+        text4: "The garden terrace",
+      },
+      envelope: true,
+      opening: "slide",
+      version: 0,
     },
     ...crowd({ coming: 30, notComing: 4, preloaded: false, seed: 3 }),
   },

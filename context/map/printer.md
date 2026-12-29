@@ -15,7 +15,7 @@
 
 ## How an export goes
 
-1. Export saves the settings, then asks `POST /api/prints/<id>` (`download-pdf.ts`).
+1. Export saves the settings, then asks `POST /api/prints/<id>` (`src/lib/download.ts`).
 2. The route checks the host, the event and the hour's limit (`EXPORT_LIMIT_PER_HOUR`), makes a
    pass for that one event (`paperPass`, `PAPER_PASS_SECONDS`) and asks the service
    (`src/lib/printer.ts`).
@@ -26,6 +26,8 @@
 
 By someone who owns the project. `P` is its id, `N` its number; staging's are filled in. Each
 command on its own.
+
+Staging: done 2026-12-29; its budget alert was already there, $5 a month.
 
 ```bash
 P=festio-staging

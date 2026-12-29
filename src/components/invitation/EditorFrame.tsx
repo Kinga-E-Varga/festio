@@ -9,7 +9,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useLeaveFestio } from "@/lib/history";
 import type { IconName } from "@/types/dashboard";
 
-/** The editor's main action. The editors save; the print page exports, with a quiet Save beside it while the event takes saves. */
+/** The editor's main action. The editors save; the print page exports, with a quiet Save beside it. */
 export type EditorAction =
   | {
       kind: "save";
@@ -24,7 +24,7 @@ export type EditorAction =
       onExport: () => void;
       /** The file is being made: the button waits. */
       busy: boolean;
-      save?: { dirty: boolean; onSave: () => void };
+      save: { dirty: boolean; onSave: () => void };
     };
 
 /** One of the side panel's views, as a button on the strip. */
@@ -151,7 +151,7 @@ function EditorStrip<Id extends string>({
             />
           );
         })}
-        {action.kind === "export" && action.save ? (
+        {action.kind === "export" ? (
           <StripButton
             icon="check"
             label={t("save")}

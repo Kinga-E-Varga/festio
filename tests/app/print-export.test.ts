@@ -76,12 +76,11 @@ test("nobody else gets it, and the PDF service is never asked", async () => {
   const cookie = await hostCookie(SEED_HOST);
   const { id } = await createEvent(mine);
   const theirs = await createEvent({ hostId: TEST_HOST });
-  const undesigned = await createEvent({ ...mine, templateId: undefined });
 
   const signedOut = await exportCard(id);
   expect(signedOut.status).toBe(401);
   expect(await signedOut.json()).toEqual({ error: "notFound" });
-  for (const other of [theirs.id, undesigned.id, "no-such-event"]) {
+  for (const other of [theirs.id, "no-such-event"]) {
     const refused = await exportCard(other, cookie);
     expect(refused.status, other).toBe(404);
     expect(await refused.json()).toEqual({ error: "notFound" });

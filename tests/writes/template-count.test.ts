@@ -85,10 +85,3 @@ test("two deletions of one event at once, and one more after, count once", async
   await deleteWholeEvent(id, null, NOW);
   expect(await counter(templateId)).toEqual({ deleted: 1 });
 });
-
-test("an event that never had a template is deleted without a count", async () => {
-  const { id } = await createEvent({ date: PAST, templateId: undefined });
-  await deleteOwnEvent(TEST_HOST, id, NOW);
-  expect((await db.doc(paths.event(id)).get()).exists).toBe(false);
-  expect(await counter("undefined")).toBeUndefined();
-});

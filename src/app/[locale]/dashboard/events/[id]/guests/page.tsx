@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ExportGuestData } from "@/components/dashboard/ExportGuestData";
 import { EventPageHeader } from "@/components/dashboard/EventPageHeader";
 import { BTN_LIST_OUTLINE } from "@/components/dashboard/guest-list/styles";
 import { GuestManager } from "@/components/dashboard/guest-list/GuestManager";
@@ -24,10 +25,11 @@ export default async function GuestsPage({ params }: Props) {
     openEvent((await params).id),
   ]);
   /* Read alongside the page's words; a deleted event has none left to read. */
-  const [t, tNav, tEvent, locale, initial] = await Promise.all([
+  const [t, tNav, tEvent, tExport, locale, initial] = await Promise.all([
     getTranslations("GuestList"),
     getTranslations("Nav"),
     getTranslations("Event"),
+    getTranslations("GuestExport"),
     getLocale(),
     event.dataDeleted ? null : loadGuests(event),
   ]);
@@ -60,11 +62,14 @@ export default async function GuestsPage({ params }: Props) {
         }}
         action={
           event.dataDeleted ? null : (
-            // Not wired yet: export comes in a later feature.
-            <button type="button" className={`shrink-0 ${BTN_LIST_OUTLINE}`}>
+            /* Never greyed: names added here show without a reload, so the page can't tell it is no longer empty. */
+            <ExportGuestData
+              eventId={event.id}
+              className={`shrink-0 ${BTN_LIST_OUTLINE}`}
+            >
               <ButtonIcon name="download" />
-              {t("export")}
-            </button>
+              {tExport("button")}
+            </ExportGuestData>
           )
         }
       />

@@ -335,8 +335,7 @@ export const eventFieldsSchema = z.object({
   preloaded: z.boolean(),
   /** What has been bought. Paid for = the template's package is no higher. */
   package: packageSchema,
-  /** Missing until the host picks a template. */
-  templateId: z.string().min(1).optional(),
+  templateId: z.string().min(1),
   questions: z.array(storedQuestionSchema),
   print: printSettingsSchema.optional(),
   concertina: concertinaSchema.optional(),
@@ -364,8 +363,6 @@ export const eventFieldsSchema = z.object({
    * so the job can query the open ones.
    */
   closedAt: momentSchema.nullable().default(null),
-  /** Closed with a saved invitation: the host's keepsake, until they delete it. */
-  invitationKept: z.boolean().default(false),
   /** What happened to the event, oldest first: every freeze, reopen and guest data deletion. */
   history: z.array(historyEntrySchema).default([]),
   version: versionSchema,

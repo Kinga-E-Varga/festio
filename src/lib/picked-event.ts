@@ -18,7 +18,6 @@ export function toPickerEvent(event: DashboardEvent): PickerEvent {
     countdown: event.countdown,
     status: eventStatus(event),
     archived: isArchived(event),
-    hasDesign: Boolean(event.templateId),
     seatingAvailable: event.seatingAvailable,
     slug: event.slug,
   };
@@ -27,8 +26,8 @@ export function toPickerEvent(event: DashboardEvent): PickerEvent {
 /**
  * The route's event first, then the one stored, then the soonest still
  * ahead with a date, then a frozen one. Expects the events soonest first; a stale or archived stored id
- * falls through. On a deleted event's own page none is picked: another
- * event's pages in the nav would act on that one.
+ * falls through. A closed event is picked on its own page only, so the nav
+ * never shows another event's pages beside it.
  */
 export function resolvePicked(
   events: PickerEvent[],
@@ -37,11 +36,8 @@ export function resolvePicked(
 ): PickerEvent | undefined {
   const find = (id: string | undefined) =>
     id ? events.find((event) => event.id === id && !event.archived) : undefined;
-  if (events.some((event) => event.id === routeId && event.archived)) {
-    return undefined;
-  }
   return (
-    find(routeId) ??
+    events.find((event) => event.id === routeId) ??
     find(storedId) ??
     nextDated(events) ??
     events.find((event) => event.status === "frozen")

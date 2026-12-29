@@ -84,8 +84,7 @@ export async function writeGuestReply(
       doc.dataDeleted ||
       doc.closedAt ||
       doc.visibility === "hidden" ||
-      doc.slug !== slug ||
-      !doc.templateId
+      doc.slug !== slug
     ) {
       throw new SaveRefused("notFound");
     }

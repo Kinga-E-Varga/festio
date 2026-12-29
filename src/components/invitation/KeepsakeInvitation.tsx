@@ -38,7 +38,7 @@ export function KeepsakeInvitation({
     );
   }
   return (
-    <main className="h-full">
+    <main className="h-dvh">
       <DirectPhotos>
         <ModularInvitation
           design={shown.design}

@@ -96,13 +96,8 @@ function hostHere(
 
 beforeAll(async () => {
   countDbUse(db, auth);
-  /*
-   * Its seed card has no template (the guest page and the editors need one),
-   * and its replies already reach the cap: 150 expected, the spec's big event.
-   */
-  await db
-    .doc(paths.event(BIG))
-    .update({ templateId: "wolf-dance", expectedGuests: 150 });
+  /* Its replies already reach the cap: 150 expected, the spec's big event. */
+  await db.doc(paths.event(BIG)).update({ expectedGuests: 150 });
   await db
     .doc(paths.event(MODULAR.id))
     .update({ visibility: "protected", password: MODULAR_PASSWORD });
